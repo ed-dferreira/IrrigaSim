@@ -1,6 +1,6 @@
 // Persistência do projeto de inundação (Fase 6): projeto versionado e anexos
 // (planejamento, seleção de vazão, volumes do arroz) atravessam o
-// CenarioSalvo e o exportarJson. Espelha border_persistence_test.dart.
+// CenarioSalvo e o exportarJson. Espelha faixa_persistencia_test.dart.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irrigasim/features/cenarios/models/cenario_salvo.dart';
 import 'package:irrigasim/shared/clima/models/clima_demanda.dart';
@@ -130,9 +130,7 @@ void main() {
       comCandidatas,
     );
     expect(rSelecao.selecaoVazao, isNotNull);
-    final selecao = AnexoSelecaoVazao.fromMap(
-      rSelecao.selecaoVazao!.toMap(),
-    );
+    final selecao = AnexoSelecaoVazao.fromMap(rSelecao.selecaoVazao!.toMap());
     expect(selecao.vazaoEscolhidaLs, rSelecao.selecaoVazao!.vazaoEscolhidaLs);
     expect(
       selecao.candidatasAvaliadas,

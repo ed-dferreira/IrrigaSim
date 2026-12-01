@@ -17,19 +17,19 @@ enum ManejoFaixa { vazaoConstante, vazaoReduzida, reuso }
 
 enum CenarioInfiltracaoFaixa { primeira, terceira, informado }
 
-class BorderInfiltrationScenario {
+class DadosInfiltracaoFaixa {
   final double? k, a, vibMMin;
-  const BorderInfiltrationScenario({this.k, this.a, this.vibMMin});
+  const DadosInfiltracaoFaixa({this.k, this.a, this.vibMMin});
   Map<String, dynamic> toMap() => {'k': k, 'a': a, 'vibMMin': vibMMin};
-  factory BorderInfiltrationScenario.fromMap(Map<String, dynamic> map) =>
-      BorderInfiltrationScenario(
+  factory DadosInfiltracaoFaixa.fromMap(Map<String, dynamic> map) =>
+      DadosInfiltracaoFaixa(
         k: (map['k'] as num?)?.toDouble(),
         a: (map['a'] as num?)?.toDouble(),
         vibMMin: (map['vibMMin'] as num?)?.toDouble(),
       );
 }
 
-class BorderAlternativeRecord {
+class RegistroAlternativaFaixa {
   final double comprimentoM, vazaoLsM;
   final double? eficienciaPercentual, erPercentual, ppPercentual, pePercentual;
   final double? demandaLs;
@@ -39,9 +39,9 @@ class BorderAlternativeRecord {
   final bool selecionada;
 
   /// Código canônico da rejeição (null para candidata viável/antiga).
-  final BorderStatus? status;
+  final StatusValidacao? status;
 
-  const BorderAlternativeRecord({
+  const RegistroAlternativaFaixa({
     required this.comprimentoM,
     required this.vazaoLsM,
     this.eficienciaPercentual,
@@ -63,7 +63,7 @@ class BorderAlternativeRecord {
     'vazaoLsM': vazaoLsM,
     'eficienciaPercentual': eficienciaPercentual,
     'motivoRejeicao': motivoRejeicao,
-    'status': status?.codigo,
+    'situacao': status?.codigo,
     'erPercentual': erPercentual,
     'ppPercentual': ppPercentual,
     'pePercentual': pePercentual,
@@ -75,15 +75,18 @@ class BorderAlternativeRecord {
     'selecionada': selecionada,
   };
 
-  factory BorderAlternativeRecord.fromMap(Map<String, dynamic> data) =>
-      BorderAlternativeRecord(
+  factory RegistroAlternativaFaixa.fromMap(Map<String, dynamic> data) =>
+      RegistroAlternativaFaixa(
         comprimentoM: (data['comprimentoM'] as num).toDouble(),
         vazaoLsM: (data['vazaoLsM'] as num).toDouble(),
-        eficienciaPercentual: (data['eficienciaPercentual'] as num?)?.toDouble(),
+        eficienciaPercentual: (data['eficienciaPercentual'] as num?)
+            ?.toDouble(),
         motivoRejeicao: data['motivoRejeicao'] as String?,
-        status: data['status'] == null
+        status: data['situacao'] == null && data['status'] == null
             ? null
-            : BorderStatus.deNome(data['status'] as String?),
+            : StatusValidacao.deNome(
+                (data['situacao'] ?? data['status']) as String?,
+              ),
         erPercentual: (data['erPercentual'] as num?)?.toDouble(),
         ppPercentual: (data['ppPercentual'] as num?)?.toDouble(),
         pePercentual: (data['pePercentual'] as num?)?.toDouble(),
@@ -95,7 +98,7 @@ class BorderAlternativeRecord {
         selecionada: data['selecionada'] == true,
       );
 
-  BorderAlternativeRecord copyWithMetrics({
+  RegistroAlternativaFaixa copyWithMetrics({
     double? erPercentual,
     double? ppPercentual,
     double? pePercentual,
@@ -105,7 +108,7 @@ class BorderAlternativeRecord {
     double? gradePassoLsM,
     String? objetivo,
     bool? selecionada,
-  }) => BorderAlternativeRecord(
+  }) => RegistroAlternativaFaixa(
     comprimentoM: comprimentoM,
     vazaoLsM: vazaoLsM,
     eficienciaPercentual: eficienciaPercentual,
@@ -125,27 +128,27 @@ class BorderAlternativeRecord {
 
 /// Entradas de projeto; valores nulos representam dados ainda não informados.
 /// Comprimentos e lâminas em m (IRN em mm), tempos em min e q0 em L/s/m.
-class BorderProject implements ProjetoMetodo {
+class ProjetoFaixa implements ProjetoMetodo {
   static const versaoAtual = 1;
 
   /// Segmentos do perfil longitudinal; o pacote de referência usa 2000.
-  static const nSegmentosPadrao = BorderNumericConfig.nSegmentosPadrao;
+  static const nSegmentosPadrao = ConfiguracaoNumericaFaixa.nSegmentosPadrao;
   final int versao;
 
   /// Grupo numérico declarado (tolerâncias, iterações, segmentos, versão dos
   /// expoentes da recessão e método de integração).
-  final BorderNumericConfig numerico;
+  final ConfiguracaoNumericaFaixa numerico;
   final bool legado;
   final CondicaoJusanteFaixa jusante;
   final CoberturaFaixa cobertura;
   final ManejoFaixa manejo;
   final CenarioInfiltracaoFaixa cenarioInfiltracao;
-  final BorderInfiltrationScenario? dadosPrimeira, dadosTerceira;
+  final DadosInfiltracaoFaixa? dadosPrimeira, dadosTerceira;
   final OrigemIrnFaixa origemIrn;
   final TexturaSolo? textura;
-  final BorderAgronomy? agronomia;
-  final List<BorderStake> estacas;
-  final List<BorderTerrainPoint> perfilLongitudinal;
+  final AgronomiaFaixa? agronomia;
+  final List<EstacaFaixa> estacas;
+  final List<PontoTerrenoFaixa> perfilLongitudinal;
   final String? dataEnsaioIso, referenciaRelogioEnsaio, observacoesEnsaio;
   final double? corteEnsaioMin;
   final double? comprimentoAreaM, larguraAreaM, comprimentoM, larguraM;
@@ -161,7 +164,7 @@ class BorderProject implements ProjetoMetodo {
   final double? inicioFornecimentoH;
   final int? periodoDias, faixasSimultaneas;
   final List<int> diasFornecimento;
-  final List<BorderAlternativeRecord> alternativas;
+  final List<RegistroAlternativaFaixa> alternativas;
   final double? dispositivoDiametroCm, dispositivoCargaCm;
   final String? cultura;
   final String? tipoDique;
@@ -171,9 +174,9 @@ class BorderProject implements ProjetoMetodo {
   /// Apenas em registros rápidos antigos; nunca controla o corte dimensionado.
   final double? tempoAplicacaoLegadoMin;
 
-  const BorderProject({
+  const ProjetoFaixa({
     this.versao = versaoAtual,
-    this.numerico = BorderNumericConfig.padrao,
+    this.numerico = ConfiguracaoNumericaFaixa.padrao,
     this.legado = false,
     this.jusante = CondicaoJusanteFaixa.aberta,
     this.cobertura = CoberturaFaixa.soloExposto,
@@ -231,7 +234,7 @@ class BorderProject implements ProjetoMetodo {
   });
 
   /// Exemplo apenas ilustrativo, não representa dimensionamento recomendado.
-  static const ilustrativo = BorderProject(
+  static const ilustrativo = ProjetoFaixa(
     cenarioInfiltracao: CenarioInfiltracaoFaixa.terceira,
     comprimentoAreaM: 400,
     larguraAreaM: 100,
@@ -267,7 +270,7 @@ class BorderProject implements ProjetoMetodo {
 
   /// Primeiro impedimento do modelo com código canônico §10.3 e, quando a
   /// fonte dita a exigência, a página correspondente.
-  BorderNotice? get impedimento =>
+  AvisoValidacao? get impedimento =>
       _validarEntradasOpcionais() ??
       _validarPerfilLongitudinal() ??
       _validarCenariosDeIrrigacao() ??
@@ -275,7 +278,7 @@ class BorderProject implements ProjetoMetodo {
       _validarConfiguracaoNumerica();
 
   /// Campos opcionais: precisam ser finitos e positivos quando informados.
-  BorderNotice? _validarEntradasOpcionais() {
+  AvisoValidacao? _validarEntradasOpcionais() {
     final opcionaisPositivos = <(String, double?)>[
       ('altura real do dique', alturaDiqueM),
       ('hn superficial', laminaSuperficialM),
@@ -294,8 +297,8 @@ class BorderProject implements ProjetoMetodo {
     for (final entry in opcionaisPositivos) {
       final value = entry.$2;
       if (value != null && (!value.isFinite || value <= 0)) {
-        return BorderNotice(
-          BorderStatus.entradaInvalida,
+        return AvisoValidacao(
+          StatusValidacao.entradaInvalida,
           '${entry.$1} deve ser finito e positivo quando informado.',
         );
       }
@@ -304,21 +307,21 @@ class BorderProject implements ProjetoMetodo {
         comprimentoAreaM != null &&
         larguraAreaM != null &&
         areaUtilM2! > comprimentoAreaM! * larguraAreaM! + 1e-6) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Área útil não pode exceder a área bruta informada.',
       );
     }
     if (rho2F02 == 2) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'ρ2 da F02 não pode ser 2 na forma transcrita.',
         pagina: 'p. 53',
       );
     }
     if (mudancaMin != null && (!mudancaMin!.isFinite || mudancaMin! < 0)) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Tempo de mudança deve ser finito e não negativo.',
       );
     }
@@ -326,16 +329,16 @@ class BorderProject implements ProjetoMetodo {
         (!inicioFornecimentoH!.isFinite ||
             inicioFornecimentoH! < 0 ||
             inicioFornecimentoH! >= 24)) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Início do fornecimento deve estar entre 0 e 24 h.',
       );
     }
     if (inicioFornecimentoH != null &&
         janelaFornecimentoHorasDia != null &&
         inicioFornecimentoH! + janelaFornecimentoHorasDia! > 24) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'A janela de fornecimento não pode ultrapassar o dia civil.',
       );
     }
@@ -343,14 +346,14 @@ class BorderProject implements ProjetoMetodo {
         diasFornecimento.any(
           (day) => day < 1 || (periodoDias != null && day > periodoDias!),
         )) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Dias de fornecimento devem ser distintos e estar dentro do PI.',
       );
     }
     if (dataEnsaioIso != null && DateTime.tryParse(dataEnsaioIso!) == null) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Data do ensaio deve usar formato ISO (AAAA-MM-DD).',
       );
     }
@@ -358,13 +361,13 @@ class BorderProject implements ProjetoMetodo {
   }
 
   /// Perfil topográfico: estacas crescentes e declive único compatível com S0.
-  BorderNotice? _validarPerfilLongitudinal() {
+  AvisoValidacao? _validarPerfilLongitudinal() {
     if (perfilLongitudinal.isEmpty) return null;
     if (declividadeLongitudinal == null ||
         !declividadeLongitudinal!.isFinite ||
         declividadeLongitudinal! <= 0) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Perfil topográfico longitudinal requer S0 médio positivo informado.',
       );
     }
@@ -378,8 +381,8 @@ class BorderProject implements ProjetoMetodo {
         List.generate(perfilLongitudinal.length - 1, (i) => i).any(
           (i) => perfilLongitudinal[i + 1].xM <= perfilLongitudinal[i].xM,
         )) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Perfil longitudinal requer estacas crescentes, iniciando em 0 e terminando no comprimento total da área.',
       );
     }
@@ -392,8 +395,8 @@ class BorderProject implements ProjetoMetodo {
       segmentSlopes.add(delta.abs() / (right.xM - left.xM));
     }
     if (directions.length != 1 || directions.single == 0) {
-      return const BorderNotice(
-        BorderStatus.modeloNaoImplementado,
+      return const AvisoValidacao(
+        StatusValidacao.modeloNaoImplementado,
         'Perfil com inversão de declive ou trecho plano não é representado pelo modelo de declive único.',
         pagina: 'p. 12',
       );
@@ -401,8 +404,8 @@ class BorderProject implements ProjetoMetodo {
     if (segmentSlopes.any(
       (slope) => (slope - declividadeLongitudinal!).abs() > 1e-6,
     )) {
-      return const BorderNotice(
-        BorderStatus.modeloNaoImplementado,
+      return const AvisoValidacao(
+        StatusValidacao.modeloNaoImplementado,
         'Perfil longitudinal variável/terminal plano exige modelo por trechos; o motor usa S0 único.',
         pagina: 'p. 12',
       );
@@ -411,23 +414,23 @@ class BorderProject implements ProjetoMetodo {
   }
 
   /// Cenários e manejos suportados pelo motor (IRN, jusante, manejo, corte).
-  BorderNotice? _validarCenariosDeIrrigacao() {
+  AvisoValidacao? _validarCenariosDeIrrigacao() {
     if (origemIrn == OrigemIrnFaixa.calculada && agronomia?.irnMm == null) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'IRN calculada requer dados agronômicos completos.',
       );
     }
     if (jusante != CondicaoJusanteFaixa.aberta) {
-      return const BorderNotice(
-        BorderStatus.foraDoDominio,
+      return const AvisoValidacao(
+        StatusValidacao.foraDoDominio,
         'Faixa fechada ainda não possui modelo de simulação.',
         pagina: '§2.1, pp. 2–11',
       );
     }
     if (manejo != ManejoFaixa.vazaoConstante) {
-      return const BorderNotice(
-        BorderStatus.modeloNaoImplementado,
+      return const AvisoValidacao(
+        StatusValidacao.modeloNaoImplementado,
         'Redução de vazão e reuso ainda não são simuláveis.',
         pagina: '§2.1, pp. 2–11',
       );
@@ -436,14 +439,14 @@ class BorderProject implements ProjetoMetodo {
       if (!fracaoCortePlanejada!.isFinite ||
           fracaoCortePlanejada! < 2 / 3 ||
           fracaoCortePlanejada! > .75) {
-        return const BorderNotice(
-          BorderStatus.entradaInvalida,
+        return const AvisoValidacao(
+          StatusValidacao.entradaInvalida,
           'A referência de corte precoce deve estar entre 2/3 e 3/4 de L.',
           pagina: 'p. 21',
         );
       }
-      return const BorderNotice(
-        BorderStatus.modeloNaoImplementado,
+      return const AvisoValidacao(
+        StatusValidacao.modeloNaoImplementado,
         'Corte antes do avanço completo requer modelar a água armazenada e o avanço restante; regra condicional não aplicada automaticamente.',
         pagina: 'pp. 21, 28–29, 64',
       );
@@ -452,12 +455,12 @@ class BorderProject implements ProjetoMetodo {
   }
 
   /// Geometria da faixa e parâmetros de infiltração/avanço obrigatórios.
-  BorderNotice? _validarDimensoesESolo() {
+  AvisoValidacao? _validarDimensoesESolo() {
     if (declividadeLongitudinal == null ||
         !declividadeLongitudinal!.isFinite ||
         declividadeLongitudinal! <= 0) {
-      return const BorderNotice(
-        BorderStatus.foraDoDominio,
+      return const AvisoValidacao(
+        StatusValidacao.foraDoDominio,
         'O modelo requer declive longitudinal positivo (S0 > 0).',
         pagina: 'pp. 53–55',
       );
@@ -465,8 +468,8 @@ class BorderProject implements ProjetoMetodo {
     if (declividadeTransversal == null ||
         !declividadeTransversal!.isFinite ||
         desnivelTransversalM == null) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Informe desnível e base de medida transversal (St).',
       );
     }
@@ -474,8 +477,8 @@ class BorderProject implements ProjetoMetodo {
         comprimentoM! <= 0 ||
         larguraM == null ||
         larguraM! <= 0) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Informe comprimento e largura da faixa.',
       );
     }
@@ -486,8 +489,8 @@ class BorderProject implements ProjetoMetodo {
         a! >= 1 ||
         vibMMin == null ||
         vibMMin! < 0) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Informe k > 0, 0 < a < 1 e VIB ≥ 0.',
         pagina: 'pp. 47, 56',
       );
@@ -498,8 +501,8 @@ class BorderProject implements ProjetoMetodo {
         vazaoUnitariaLsM! <= 0 ||
         rugosidadeN == null ||
         rugosidadeN! <= 0) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Informe IRN, vazão unitária e rugosidade positivos.',
       );
     }
@@ -507,13 +510,13 @@ class BorderProject implements ProjetoMetodo {
   }
 
   /// Grupo numérico declarado (tolerâncias, iterações, expoentes).
-  BorderNotice? _validarConfiguracaoNumerica() {
+  AvisoValidacao? _validarConfiguracaoNumerica() {
     final numeroInvalido = numerico.impedimento;
     if (numeroInvalido == null) return null;
-    return BorderNotice(
+    return AvisoValidacao(
       numerico.versaoExpoentesImplementada
-          ? BorderStatus.entradaInvalida
-          : BorderStatus.modeloNaoImplementado,
+          ? StatusValidacao.entradaInvalida
+          : StatusValidacao.modeloNaoImplementado,
       numeroInvalido,
     );
   }
@@ -523,18 +526,18 @@ class BorderProject implements ProjetoMetodo {
   double? get irnEfetivaMm =>
       origemIrn == OrigemIrnFaixa.informada ? irnMm : agronomia?.irnMm;
 
-  BorderProject copyWith({
+  ProjetoFaixa copyWith({
     CondicaoJusanteFaixa? jusante,
     CoberturaFaixa? cobertura,
     ManejoFaixa? manejo,
     CenarioInfiltracaoFaixa? cenarioInfiltracao,
-    BorderInfiltrationScenario? dadosPrimeira,
-    BorderInfiltrationScenario? dadosTerceira,
+    DadosInfiltracaoFaixa? dadosPrimeira,
+    DadosInfiltracaoFaixa? dadosTerceira,
     OrigemIrnFaixa? origemIrn,
     TexturaSolo? textura,
-    BorderAgronomy? agronomia,
-    List<BorderStake>? estacas,
-    List<BorderTerrainPoint>? perfilLongitudinal,
+    AgronomiaFaixa? agronomia,
+    List<EstacaFaixa>? estacas,
+    List<PontoTerrenoFaixa>? perfilLongitudinal,
     String? dataEnsaioIso,
     String? referenciaRelogioEnsaio,
     String? observacoesEnsaio,
@@ -568,16 +571,16 @@ class BorderProject implements ProjetoMetodo {
     double? mudancaMin,
     int? periodoDias,
     int? faixasSimultaneas,
-    BorderNumericConfig? numerico,
+    ConfiguracaoNumericaFaixa? numerico,
     List<int>? diasFornecimento,
-    List<BorderAlternativeRecord>? alternativas,
+    List<RegistroAlternativaFaixa>? alternativas,
     double? dispositivoDiametroCm,
     double? dispositivoCargaCm,
     String? cultura,
     String? tipoDique,
     String? orientacaoArea,
     double? areaUtilM2,
-  }) => BorderProject(
+  }) => ProjetoFaixa(
     versao: versao,
     numerico: numerico ?? this.numerico,
     legado: legado,
@@ -698,7 +701,7 @@ class BorderProject implements ProjetoMetodo {
     'tempoAplicacaoLegadoMin': tempoAplicacaoLegadoMin,
   };
 
-  factory BorderProject.fromMap(Map<String, dynamic> map) {
+  factory ProjetoFaixa.fromMap(Map<String, dynamic> map) {
     double? n(String key) => (map[key] as num?)?.toDouble();
     int? inteiro(String key) {
       final value = map[key];
@@ -711,9 +714,9 @@ class BorderProject implements ProjetoMetodo {
 
     T choice<T extends Enum>(List<T> values, String key, T fallback) =>
         values.where((v) => v.name == map[key]).firstOrNull ?? fallback;
-    return BorderProject(
+    return ProjetoFaixa(
       versao: (map['versao'] as num?)?.toInt() ?? versaoAtual,
-      numerico: BorderNumericConfig.fromMap(
+      numerico: ConfiguracaoNumericaFaixa.fromMap(
         map['numerico'] is Map
             ? Map<String, dynamic>.from(map['numerico'] as Map)
             : map,
@@ -736,12 +739,12 @@ class BorderProject implements ProjetoMetodo {
         CenarioInfiltracaoFaixa.informado,
       ),
       dadosPrimeira: map['dadosPrimeira'] is Map
-          ? BorderInfiltrationScenario.fromMap(
+          ? DadosInfiltracaoFaixa.fromMap(
               Map<String, dynamic>.from(map['dadosPrimeira'] as Map),
             )
           : null,
       dadosTerceira: map['dadosTerceira'] is Map
-          ? BorderInfiltrationScenario.fromMap(
+          ? DadosInfiltracaoFaixa.fromMap(
               Map<String, dynamic>.from(map['dadosTerceira'] as Map),
             )
           : null,
@@ -754,21 +757,21 @@ class BorderProject implements ProjetoMetodo {
           .where((e) => e.name == map['textura'])
           .firstOrNull,
       agronomia: map['agronomia'] is Map
-          ? BorderAgronomy.fromMap(
+          ? AgronomiaFaixa.fromMap(
               Map<String, dynamic>.from(map['agronomia'] as Map),
             )
           : null,
       estacas:
           (map['estacas'] as List<dynamic>?)
               ?.map(
-                (e) => BorderStake.fromMap(Map<String, dynamic>.from(e as Map)),
+                (e) => EstacaFaixa.fromMap(Map<String, dynamic>.from(e as Map)),
               )
               .toList() ??
           const [],
       perfilLongitudinal:
           (map['perfilLongitudinal'] as List?)
               ?.map(
-                (item) => BorderTerrainPoint.fromMap(
+                (item) => PontoTerrenoFaixa.fromMap(
                   Map<String, dynamic>.from(item as Map),
                 ),
               )
@@ -815,7 +818,7 @@ class BorderProject implements ProjetoMetodo {
       alternativas:
           (map['alternativas'] as List?)
               ?.map(
-                (e) => BorderAlternativeRecord.fromMap(
+                (e) => RegistroAlternativaFaixa.fromMap(
                   Map<String, dynamic>.from(e as Map),
                 ),
               )
@@ -836,26 +839,25 @@ class BorderProject implements ProjetoMetodo {
   /// ⚠️ `IrrigationParameters.sigmaZ` é aqui tratado como o expoente inicial
   /// de avanço `r` (§8: r₍ᵢ₎ ≈ 0,7), não como o fator de forma σz — a
   /// nomenclatura legada é confusa, mas o valor alimenta `rInicial`.
-  factory BorderProject.fromLegacy(IrrigationParameters params) =>
-      BorderProject(
-        versao: 0,
-        legado: true,
-        comprimentoM: params.comprimento,
-        larguraM: params.larguraOuEspacamento,
-        desnivelLongitudinalM: params.declividade * params.comprimento,
-        baseLongitudinalM: params.comprimento,
-        desnivelTransversalM:
-            params.declividadeTransversal * params.larguraOuEspacamento,
-        baseTransversalM: params.larguraOuEspacamento,
-        k: params.k,
-        a: params.a,
-        vibMMin: params.vib,
-        rugosidadeN: params.manningN,
-        vazaoUnitariaLsM: params.vazao,
-        irnMm: params.laminaRequerida,
-        rInicial: params.sigmaZ,
-        tempoAplicacaoLegadoMin: params.tempoAplicacao,
-      );
+  factory ProjetoFaixa.fromLegacy(IrrigationParameters params) => ProjetoFaixa(
+    versao: 0,
+    legado: true,
+    comprimentoM: params.comprimento,
+    larguraM: params.larguraOuEspacamento,
+    desnivelLongitudinalM: params.declividade * params.comprimento,
+    baseLongitudinalM: params.comprimento,
+    desnivelTransversalM:
+        params.declividadeTransversal * params.larguraOuEspacamento,
+    baseTransversalM: params.larguraOuEspacamento,
+    k: params.k,
+    a: params.a,
+    vibMMin: params.vib,
+    rugosidadeN: params.manningN,
+    vazaoUnitariaLsM: params.vazao,
+    irnMm: params.laminaRequerida,
+    rInicial: params.sigmaZ,
+    tempoAplicacaoLegadoMin: params.tempoAplicacao,
+  );
 
   /// Reexporta os campos para compatibilidade com a API legada
   /// (sigmaZ recebe o expoente inicial `r`, ver [fromLegacy]).
@@ -878,7 +880,7 @@ class BorderProject implements ProjetoMetodo {
   );
 }
 
-extension BaseProjetoFaixas on BorderProject {
+extension BaseProjetoFaixas on ProjetoFaixa {
   BaseIrrigacao get baseComum => BaseIrrigacao(
     identificacao: IdentificacaoIrrigacao.superficie(SistemaSuperficie.faixas),
     area: CaracterizacaoArea(
@@ -921,8 +923,8 @@ extension BaseProjetoFaixas on BorderProject {
 }
 
 extension ProjetoFaixaEmParametros on IrrigationParameters {
-  BorderProject? get projetoFaixa => switch (projetoMetodo) {
-    final BorderProject projeto => projeto,
+  ProjetoFaixa? get projetoFaixa => switch (projetoMetodo) {
+    final ProjetoFaixa projeto => projeto,
     _ => null,
   };
 }

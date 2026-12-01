@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:irrigasim/app/theme/app_theme.dart';
 import 'package:irrigasim/features/cenarios/models/cenario_salvo.dart';
 import 'package:irrigasim/features/cenarios/providers/scenario_providers.dart';
 import 'package:irrigasim/features/perfil/perfil.dart';
@@ -12,6 +13,7 @@ Future<void> _pumpPerfil(
   WidgetTester tester, {
   List<CenarioSalvo> cenarios = const [],
   Size size = const Size(800, 900),
+  ThemeData? theme,
 }) async {
   SharedPreferences.setMockInitialValues({});
   await PreferenciasApp.init();
@@ -23,7 +25,7 @@ Future<void> _pumpPerfil(
       overrides: [
         cenariosProvider.overrideWith((ref) => Stream.value(cenarios)),
       ],
-      child: const MaterialApp(home: PerfilScreen()),
+      child: MaterialApp(theme: theme, home: const PerfilScreen()),
     ),
   );
   await tester.pumpAndSettle();
@@ -89,6 +91,44 @@ void main() {
       find.descendant(of: favoriteCard, matching: find.text('Faixas')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('slider de fonte ocupa a largura e chega ao valor máximo', (
+    tester,
+  ) async {
+    await _pumpPerfil(
+      tester,
+      size: const Size(360, 800),
+      theme: AppTheme.light(fontScale: 1.3),
+    );
+
+    await tester.ensureVisible(find.byType(Slider));
+    await tester.pumpAndSettle();
+
+    final sliderFinder = find.byType(Slider);
+    final slider = tester.widget<Slider>(sliderFinder);
+    expect(slider.padding, const EdgeInsets.symmetric(vertical: 14));
+    expect(
+      tester.getSize(sliderFinder).height,
+      greaterThanOrEqualTo(48),
+      reason: 'O slider deve manter uma área de toque confortável.',
+    );
+    expect(slider.divisions, TamanhoFonte.values.length - 1);
+    expect(find.text('Pequeno'), findsOneWidget);
+    expect(find.text('Muito grande'), findsOneWidget);
+
+    final sliderRect = tester.getRect(sliderFinder);
+    final leftLabel = tester.getRect(find.text('Pequeno'));
+    final rightLabel = tester.getRect(find.text('Muito grande'));
+    expect((leftLabel.left - sliderRect.left).abs(), lessThan(1));
+    expect((rightLabel.right - sliderRect.right).abs(), lessThan(1));
+
+    await tester.tapAt(Offset(sliderRect.right - 1, sliderRect.center.dy));
+    await tester.pumpAndSettle();
+
+    final updated = tester.widget<Slider>(sliderFinder);
+    expect(updated.value, updated.max);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('sobre usa duas colunas no desktop e uma no celular', (

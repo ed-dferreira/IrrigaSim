@@ -78,7 +78,7 @@ void main() {
   });
 
   test('faixa usa avanço e recessão para formar o perfil', () {
-    final result = RunBorderSimulation()(
+    final result = SimuladorFaixas()(
       base().copyWith(
         comprimento: 400,
         declividade: 0.001,
@@ -108,7 +108,7 @@ void main() {
   test(
     'faixa calcula cenário com resíduos e balanço integral, sem F02 presumida',
     () {
-      final result = RunBorderSimulation()(
+      final result = SimuladorFaixas()(
         base().copyWith(
           comprimento: 400,
           declividade: 0.001,
@@ -128,9 +128,9 @@ void main() {
         result.metricas['Tempo de oportunidade'],
         closeTo(195.13612, 0.001),
       );
-      expect(result.borderResult!.residualAvancoM3M, lessThan(0.00001));
+      expect(result.resultadoFaixa!.residualAvancoM3M, lessThan(0.00001));
       expect(
-        result.borderResult!.tiMin,
+        result.resultadoFaixa!.tiMin,
         greaterThanOrEqualTo(result.tempoAvanco),
       );
       expectPhysicalBalance(

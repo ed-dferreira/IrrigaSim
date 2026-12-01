@@ -63,16 +63,16 @@ void main() {
   });
 
   test('faixas: cm vira m, declive m/m vira %, recessão permanece', () {
-    final project = BorderProject(
+    final project = ProjetoFaixa(
       comprimentoM: 400,
       larguraM: 10,
       desnivelLongitudinalM: .8,
       baseLongitudinalM: 400,
-      agronomia: const BorderAgronomy(
+      agronomia: const AgronomiaFaixa(
         profundidadeRaizesCm: 40,
         evapotranspiracaoMmDia: 5,
       ),
-      estacas: const [BorderStake(0, 0, recessaoMin: 120)],
+      estacas: const [EstacaFaixa(0, 0, recessaoMin: 120)],
     );
     final base = BaseIrrigacao.fromMap(project.baseComum.toMap());
     expect(base.identificacao.sistema, 'faixas');

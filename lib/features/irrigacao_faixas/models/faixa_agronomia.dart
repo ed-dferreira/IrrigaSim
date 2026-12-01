@@ -1,6 +1,6 @@
 import 'package:irrigasim/shared/irrigacao/services/lamina_requerida.dart';
 
-class BorderAgronomy {
+class AgronomiaFaixa {
   final double? uccPercentual, upmpPercentual, densidadeGcm3;
 
   /// Fração de água disponível (0 a 1). As chaves de persistência e de edição
@@ -10,7 +10,7 @@ class BorderAgronomy {
   final double? kc, espacamentoFileirasM, espacamentoPlantasM;
   final double? evapotranspiracaoMmDia, precipitacaoEfetivaMmDia;
 
-  const BorderAgronomy({
+  const AgronomiaFaixa({
     this.uccPercentual,
     this.upmpPercentual,
     this.densidadeGcm3,
@@ -50,7 +50,7 @@ class BorderAgronomy {
     }
   }
 
-  BorderAgronomy withValue(String field, double value) => BorderAgronomy(
+  AgronomiaFaixa withValue(String field, double value) => AgronomiaFaixa(
     uccPercentual: field == 'uccPercentual' ? value : uccPercentual,
     upmpPercentual: field == 'upmpPercentual' ? value : upmpPercentual,
     densidadeGcm3: field == 'densidadeGcm3' ? value : densidadeGcm3,
@@ -88,9 +88,9 @@ class BorderAgronomy {
     'precipitacaoEfetivaMmDia': precipitacaoEfetivaMmDia,
   };
 
-  factory BorderAgronomy.fromMap(Map<String, dynamic> map) {
+  factory AgronomiaFaixa.fromMap(Map<String, dynamic> map) {
     double? n(String key) => (map[key] as num?)?.toDouble();
-    return BorderAgronomy(
+    return AgronomiaFaixa(
       uccPercentual: n('uccPercentual'),
       upmpPercentual: n('upmpPercentual'),
       densidadeGcm3: n('densidadeGcm3'),

@@ -6,16 +6,16 @@ import 'package:irrigasim/features/irrigacao_faixas/services/faixa_hidraulica.da
 import 'package:irrigasim/shared/irrigacao/services/performance_indicators.dart';
 
 /// Adapter de compatibilidade para telas e cenários rápidos existentes.
-class RunBorderSimulation {
-  const RunBorderSimulation();
+class SimuladorFaixas {
+  const SimuladorFaixas();
 
   SimulationResult call(IrrigationParameters params) {
-    final project = params.projetoFaixa ?? BorderProject.fromLegacy(params);
-    final result = const BorderHydraulics().dimensionar(project);
+    final project = params.projetoFaixa ?? ProjetoFaixa.fromLegacy(params);
+    final result = const HidraulicaFaixa().dimensionar(project);
     return toSimulationResult(result, project);
   }
 
-  static SimulationResult toSimulationResult(BorderResult r, BorderProject p) {
+  static SimulationResult toSimulationResult(ResultadoFaixa r, ProjetoFaixa p) {
     final depths = r.perfil.map((point) => point.infiltracaoM).toList();
     final mean = depths.reduce((a, b) => a + b) / depths.length;
     return SimulationResult(
@@ -37,7 +37,7 @@ class RunBorderSimulation {
           .toList(),
       perfilLongitudinal: depths,
       resumoTextual:
-          'Faixa aberta em declive; ${BorderResult.versaoEquacoes} · '
+          'Faixa aberta em declive; ${ResultadoFaixa.versaoEquacoes} · '
           '${r.status.codigo}. '
           '${r.avisos.map((notice) => notice.mensagem).join(' ')}',
       alertaVazaoExcedida: r.avisos.isEmpty

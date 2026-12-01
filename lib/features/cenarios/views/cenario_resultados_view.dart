@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:irrigasim/features/cenarios/models/cenario_salvo.dart';
 import 'package:irrigasim/features/irrigacao_faixas/models/faixa_projeto.dart';
-import 'package:irrigasim/features/irrigacao_faixas/views/border_results_screen.dart';
+import 'package:irrigasim/features/irrigacao_faixas/views/resultados_faixa_screen.dart';
 import 'package:irrigasim/features/irrigacao_inundacao/models/projeto_inundacao.dart';
 import 'package:irrigasim/features/irrigacao_inundacao/views/basin_results_screen.dart';
 import 'package:irrigasim/features/irrigacao_sulcos/views/project_results_screen.dart';
@@ -65,7 +65,7 @@ class _CenarioResultadosViewState extends ConsumerState<CenarioResultadosView> {
       case MetodoIrrigacao.sulco:
         return const ProjectResultsScreen();
       case MetodoIrrigacao.faixa:
-        return BorderResultsScreen(
+        return ResultadosFaixaScreen(
           projectOverride: widget.cenario.parametros.projetoFaixa,
           resultOverride: widget.cenario.resultado,
         );

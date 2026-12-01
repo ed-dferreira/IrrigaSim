@@ -13,15 +13,15 @@ class CodecFaixa extends CodecMetodo {
 
   @override
   Map<String, Object?>? codificarProjeto(IrrigationParameters base) =>
-      (base.projetoFaixa ?? BorderProject.fromLegacy(base)).toMap();
+      (base.projetoFaixa ?? ProjetoFaixa.fromLegacy(base)).toMap();
 
   @override
   ProjetoMetodo? decodificarProjeto(Map<String, Object?> parametros) {
     final data = parametros['projetoFaixa'];
     if (data is Map) {
-      return BorderProject.fromMap(Map<String, dynamic>.from(data));
+      return ProjetoFaixa.fromMap(Map<String, dynamic>.from(data));
     }
-    return BorderProject.fromLegacy(
+    return ProjetoFaixa.fromLegacy(
       IrrigationParameters(
         comprimento: (parametros['comprimento'] as num).toDouble(),
         declividade: (parametros['declividade'] as num).toDouble(),
@@ -54,7 +54,7 @@ class CodecFaixa extends CodecMetodo {
     final data = resultado[chaveAnexoResultadoFaixa];
     return data is Map
         ? {
-            chaveAnexoResultadoFaixa: BorderResult.fromMap(
+            chaveAnexoResultadoFaixa: ResultadoFaixa.fromMap(
               Map<String, dynamic>.from(data),
             ),
           }
@@ -63,5 +63,5 @@ class CodecFaixa extends CodecMetodo {
 
   @override
   BaseIrrigacao baseComum(IrrigationParameters base) =>
-      (base.projetoFaixa ?? BorderProject.fromLegacy(base)).baseComum;
+      (base.projetoFaixa ?? ProjetoFaixa.fromLegacy(base)).baseComum;
 }

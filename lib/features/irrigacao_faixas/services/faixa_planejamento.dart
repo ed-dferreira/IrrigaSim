@@ -5,12 +5,12 @@ import 'package:irrigasim/features/irrigacao_faixas/models/faixa_resultado.dart'
 
 import 'faixa_hidraulica.dart';
 
-class BorderGeometry {
+class GeometriaFaixa {
   /// Verificação geométrica §1–2: D = St·W, Dmáx = 0,4 hn e Lmáx = Dmáx/|St|.
   final double desnivelM;
   final double? limiteDesnivelM, larguraMaximaM;
   final bool? diqueSuficiente;
-  const BorderGeometry({
+  const GeometriaFaixa({
     required this.desnivelM,
     this.limiteDesnivelM,
     this.larguraMaximaM,
@@ -18,15 +18,15 @@ class BorderGeometry {
   });
 }
 
-class BorderCandidate {
+class CandidataFaixa {
   final double comprimentoM, vazaoLsM;
   final double larguraM;
-  final BorderResult? resultado;
+  final ResultadoFaixa? resultado;
   final String? motivoRejeicao;
 
   /// Código canônico da exclusão; null quando a candidata ficou viável.
-  final BorderStatus? status;
-  const BorderCandidate({
+  final StatusValidacao? status;
+  const CandidataFaixa({
     required this.comprimentoM,
     required this.vazaoLsM,
     required this.resultado,
@@ -36,12 +36,12 @@ class BorderCandidate {
   });
 }
 
-class BorderAlternatives {
-  final List<BorderCandidate> candidatos;
-  final BorderCandidate? melhor;
+class AlternativasFaixa {
+  final List<CandidataFaixa> candidatos;
+  final CandidataFaixa? melhor;
   final double menorLsM, maiorLsM, passoLsM;
   final String objetivo;
-  const BorderAlternatives({
+  const AlternativasFaixa({
     required this.candidatos,
     required this.melhor,
     this.menorLsM = 0,
@@ -49,10 +49,10 @@ class BorderAlternatives {
     this.passoLsM = 0,
     this.objetivo = 'Ea',
   });
-  List<BorderAlternativeRecord> toRecords({BorderCandidate? selected}) =>
+  List<RegistroAlternativaFaixa> toRecords({CandidataFaixa? selected}) =>
       candidatos
           .map(
-            (c) => BorderAlternativeRecord(
+            (c) => RegistroAlternativaFaixa(
               comprimentoM: c.comprimentoM,
               vazaoLsM: c.vazaoLsM,
               eficienciaPercentual: c.resultado?.ea,
@@ -72,7 +72,7 @@ class BorderAlternatives {
           .toList();
 }
 
-class BorderOperation {
+class OperacaoFaixa {
   /// Resultado do dimensionamento de parcelas §17: TIP, NPD, APP, W0 e NTF.
   final double tempoParcelaMin,
       parcelasDiaBruto,
@@ -84,7 +84,7 @@ class BorderOperation {
   final List<int> gruposPorDia;
   final List<String> agenda;
   final List<double> vazoesPorGrupoLs;
-  const BorderOperation({
+  const OperacaoFaixa({
     required this.tempoParcelaMin,
     required this.parcelasDiaBruto,
     required this.areaParcelaM2,
@@ -102,20 +102,20 @@ class BorderOperation {
   });
 }
 
-class BorderPlanning {
-  const BorderPlanning();
+class PlanejamentoFaixa {
+  const PlanejamentoFaixa();
 
-  BorderGeometry geometria(BorderProject p, BorderResult r) {
+  GeometriaFaixa geometria(ProjetoFaixa p, ResultadoFaixa r) {
     final st = p.declividadeTransversal;
     if (st == null || !st.isFinite || p.larguraM == null) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'Informe a base transversal e a largura.',
         pagina: 'pp. 13, 19',
       );
     }
     final hn = p.laminaSuperficialM;
-    return BorderGeometry(
+    return GeometriaFaixa(
       desnivelM: st.abs() * p.larguraM!,
       limiteDesnivelM: hn == null ? null : .4 * hn,
       larguraMaximaM: hn == null || st == 0 ? null : .4 * hn / st.abs(),
@@ -123,8 +123,8 @@ class BorderPlanning {
     );
   }
 
-  BorderAlternatives explorar(
-    BorderProject p, {
+  AlternativasFaixa explorar(
+    ProjetoFaixa p, {
     required double menorLsM,
     required double maiorLsM,
     double passoLsM = .05,
@@ -142,8 +142,8 @@ class BorderPlanning {
         passoLsM <= 0 ||
         !{'Ea', 'Er'}.contains(objetivo) ||
         [lt, wt, l, menorLsM, maiorLsM, passoLsM].any((v) => !v.isFinite)) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'Área e grade de vazão inválidas.',
       );
     }
@@ -153,12 +153,12 @@ class BorderPlanning {
     if (lastDivision > 100 ||
         flowSteps > 200 ||
         (lastDivision - firstDivision + 1) * flowSteps > 2000) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'Grade muito extensa; reduza o intervalo.',
       );
     }
-    final candidates = <BorderCandidate>[];
+    final candidates = <CandidataFaixa>[];
     for (
       var divisions = firstDivision;
       divisions <= lastDivision;
@@ -172,38 +172,38 @@ class BorderPlanning {
           vazaoUnitariaLsM: flow,
         );
         String? reason;
-        BorderStatus? reasonStatus;
-        BorderResult? result;
+        StatusValidacao? reasonStatus;
+        ResultadoFaixa? result;
         try {
           if (p.vazaoDisponivelLs != null &&
               flow * p.larguraM! > p.vazaoDisponivelLs!) {
             reason = 'Oferta de água insuficiente';
-            reasonStatus = BorderStatus.foraDoDominio;
+            reasonStatus = StatusValidacao.foraDoDominio;
           } else if (p.laminaSuperficialM == null || p.alturaDiqueM == null) {
             reason = 'Pendente: informe hn superficial e altura real do dique';
-            reasonStatus = BorderStatus.entradaInvalida;
+            reasonStatus = StatusValidacao.entradaInvalida;
           } else {
-            result = const BorderHydraulics().dimensionar(candidate);
+            result = const HidraulicaFaixa().dimensionar(candidate);
             final geo = geometria(candidate, result);
             if (geo.larguraMaximaM != null &&
                 p.larguraM! > geo.larguraMaximaM!) {
               reason = 'Desnível transversal acima de 0,4 hn';
-              reasonStatus = BorderStatus.foraDoDominio;
+              reasonStatus = StatusValidacao.foraDoDominio;
             }
             if (geo.diqueSuficiente == false) {
               reason = 'y0 acima da altura real do dique';
-              reasonStatus = BorderStatus.foraDoDominio;
+              reasonStatus = StatusValidacao.foraDoDominio;
             }
           }
-        } on BorderModelException catch (e) {
+        } on ExcecaoModeloFaixa catch (e) {
           reason = e.mensagem;
           reasonStatus = e.status;
         } on FormatException catch (e) {
           reason = e.message;
-          reasonStatus = BorderStatus.entradaInvalida;
+          reasonStatus = StatusValidacao.entradaInvalida;
         }
         candidates.add(
-          BorderCandidate(
+          CandidataFaixa(
             comprimentoM: length,
             vazaoLsM: flow,
             resultado: reason == null ? result : null,
@@ -220,7 +220,7 @@ class BorderPlanning {
             ? b.resultado!.ea.compareTo(a.resultado!.ea)
             : b.resultado!.er.compareTo(a.resultado!.er)),
       );
-    return BorderAlternatives(
+    return AlternativasFaixa(
       candidatos: candidates,
       melhor: viable.firstOrNull,
       menorLsM: menorLsM,
@@ -230,9 +230,9 @@ class BorderPlanning {
     );
   }
 
-  BorderOperation operacao(
-    BorderProject p,
-    BorderResult r, {
+  OperacaoFaixa operacao(
+    ProjetoFaixa p,
+    ResultadoFaixa r, {
     required int dias,
     required double jornadaHoras,
     required double mudancaMin,
@@ -263,15 +263,15 @@ class BorderPlanning {
           mudancaMin,
           janelaFornecimentoHorasDia,
         ].any((n) => !n.isFinite)) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'Cronograma pendente: informe área, PI, TDF, tmu, NFP e janela de fornecimento.',
       );
     }
     final nL = lt / p.comprimentoM!, nW = wt / p.larguraM!;
     if ((nL - nL.round()).abs() > 1e-8 || (nW - nW.round()).abs() > 1e-8) {
-      throw const BorderModelException(
-        BorderStatus.modeloNaoImplementado,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.modeloNaoImplementado,
         'L e W devem dividir as dimensões da área; lote parcial não modelado.',
         pagina: 'pp. 69–71',
       );
@@ -310,7 +310,7 @@ class BorderPlanning {
     final atendeOferta =
         p.vazaoDisponivelLs != null &&
         groupFlows.every((flow) => flow <= p.vazaoDisponivelLs!);
-    return BorderOperation(
+    return OperacaoFaixa(
       tempoParcelaMin: tip,
       parcelasDiaBruto: npd,
       areaParcelaM2: wt * lt / (npd * dias),

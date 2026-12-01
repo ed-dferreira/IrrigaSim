@@ -1,7 +1,9 @@
 import 'package:go_router/go_router.dart';
 
-import 'views/border_project_screen.dart';
-import 'views/border_results_screen.dart';
+import 'package:irrigasim/app/router/app_routes.dart';
+
+import 'views/projeto_faixa_screen.dart';
+import 'views/resultados_faixa_screen.dart';
 
 /// Rotas da feature de irrigação por faixas.
 ///
@@ -10,11 +12,20 @@ import 'views/border_results_screen.dart';
 /// via `children` para preservar os deep links existentes.
 final faixasRoutes = <RouteBase>[
   GoRoute(
+    path: 'irrigation/projeto-faixa',
+    builder: (context, state) => const ProjetoFaixaScreen(),
+  ),
+  // Deep links antigos (em inglês) continuam válidos.
+  GoRoute(
     path: 'irrigation/border-project',
-    builder: (context, state) => const BorderProjectScreen(),
+    redirect: (context, state) => AppRoutes.faixasProjeto,
+  ),
+  GoRoute(
+    path: 'irrigation/resultados-faixa',
+    builder: (context, state) => const ResultadosFaixaScreen(),
   ),
   GoRoute(
     path: 'irrigation/border-results',
-    builder: (context, state) => const BorderResultsScreen(),
+    redirect: (context, state) => AppRoutes.faixasResultados,
   ),
 ];

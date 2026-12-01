@@ -53,14 +53,14 @@ class CenariosDeExemplo {
       () => _faixa(
         'exemplo-faixa-1',
         'Exemplo Faixa · perfil ilustrativo',
-        BorderProject.ilustrativo,
+        ProjetoFaixa.ilustrativo,
       ),
     );
     adicionar(
       () => _faixa(
         'exemplo-faixa-2',
         'Exemplo Faixa · vazão 10/3 L/s/m',
-        BorderProject.ilustrativo.copyWith(
+        ProjetoFaixa.ilustrativo.copyWith(
           desnivelLongitudinalM: 0.4,
           vazaoUnitariaLsM: 10 / 3,
         ),
@@ -101,9 +101,9 @@ class CenariosDeExemplo {
     );
   }
 
-  CenarioSalvo _faixa(String id, String nome, BorderProject projeto) {
+  CenarioSalvo _faixa(String id, String nome, ProjetoFaixa projeto) {
     final now = DateTime.now();
-    final resultado = const RunBorderSimulation()(
+    final resultado = const SimuladorFaixas()(
       projeto.toCompatParameters(),
     );
     return CenarioSalvo(

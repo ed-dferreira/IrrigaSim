@@ -483,7 +483,7 @@ void main() {
           closeTo(numero(tabela['area_ha'][row.chaveJson]), 1e-12),
           reason: row.chaveJson,
         );
-        expect(row.status, BorderStatus.avisoOrientativo);
+        expect(row.status, StatusValidacao.avisoOrientativo);
       }
       expect(numero(tabela['vazao_base_l_s']), LinhaGuiaSolo.vazaoBaseLs);
       expect(
@@ -526,7 +526,7 @@ void main() {
             closeTo(valores[i][j], 1e-12),
             reason: 'Ø ${diametros[i]} × ${cargas[j]}',
           );
-          final suspeita = cell.status == BorderStatus.dadoFonteSuspeito;
+          final suspeita = cell.status == StatusValidacao.dadoFonteSuspeito;
           if (suspeita) suspeitas++;
           expect(tabela.sugestao(diametros[i], cargas[j]) == null, suspeita);
         }

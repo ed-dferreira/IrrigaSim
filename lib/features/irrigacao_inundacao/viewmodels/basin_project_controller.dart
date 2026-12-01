@@ -1,5 +1,5 @@
 // Controller do projeto de inundação (Fase 6 e Fase 2 do plano de
-// cultura/clima). Espelha lib/viewmodels/faixas/border_project_controller.dart:
+// cultura/clima). Espelha lib/viewmodels/faixas/controlador_projeto_faixa.dart:
 // StateNotifier com o projeto versionado como estado, setters tipados, edição
 // numérica por nome de campo, aplicação dos presets da Aula 8 (G5) e providers
 // que resetam o resultado sempre que o projeto muda.

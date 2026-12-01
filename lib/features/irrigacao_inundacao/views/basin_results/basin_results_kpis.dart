@@ -1,5 +1,5 @@
 // KPIs do resultado de inundação (Fase 6). Espelha a migração de faixas:
-// `border_results_kpis.dart`. Os itens preservam os rótulos da tela original
+// `kpis_resultados_faixa.dart`. Os itens preservam os rótulos da tela original
 // e o acento usa a cor da paleta de inundação.
 import 'package:material_ui/material_ui.dart';
 import 'package:irrigasim/core/theme/app_icons.dart';

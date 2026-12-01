@@ -1,5 +1,5 @@
 // Tela de resultado do projeto de inundação (Fase 6). Espelha
-// lib/views/irrigation/faixas/border_results_screen.dart: banner de status,
+// lib/views/irrigation/faixas/resultados_faixa_screen.dart: banner de status,
 // gráficos genéricos, seções auditáveis, exportação CSV e salvamento de
 // cenário, com anexos exclusivos do regime (planejamento em parcelas,
 // seleção de vazão e volumes do arroz).
@@ -51,7 +51,7 @@ class BasinResultsScreen extends ConsumerWidget {
       );
     }
     final r = result;
-    final status = project.impedimento?.status ?? BorderStatus.validoNoModelo;
+    final status = project.impedimento?.status ?? StatusValidacao.validoNoModelo;
     final save = ref.watch(resultsProvider);
     return Scaffold(
       appBar: AppBar(
@@ -149,14 +149,14 @@ class _BasinRecommendation extends StatelessWidget {
     required this.result,
   });
 
-  final BorderStatus status;
+  final StatusValidacao status;
   final ProjetoInundacao project;
   final SimulationResult result;
 
   @override
   Widget build(BuildContext context) {
     final blocked = status.bloqueia;
-    final advisory = status == BorderStatus.avisoOrientativo;
+    final advisory = status == StatusValidacao.avisoOrientativo;
     final title = blocked
         ? 'Revise as ressalvas do modelo'
         : advisory

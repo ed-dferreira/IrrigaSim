@@ -11,8 +11,8 @@ abstract final class AppRoutes {
   static const sulcosProjeto = '/home/irrigation/project';
   static const sulcosResultados = '/home/irrigation/project-results';
 
-  static const faixasProjeto = '/home/irrigation/border-project';
-  static const faixasResultados = '/home/irrigation/border-results';
+  static const faixasProjeto = '/home/irrigation/projeto-faixa';
+  static const faixasResultados = '/home/irrigation/resultados-faixa';
 
   static const inundacaoProjeto = '/home/irrigation/basin-project';
   static const inundacaoResultados = '/home/irrigation/basin-results';

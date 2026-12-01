@@ -3,7 +3,7 @@
 /// expoentes de recessão (p.43) e método de integração. Persistido como mapa
 /// próprio no projeto, no CSV e no cenário salvo; registros antigos (versões
 /// 0 e 1) leem os defaults explícitos abaixo sem reescrever valores salvos.
-class BorderNumericConfig {
+class ConfiguracaoNumericaFaixa {
   static const nSegmentosPadrao = 2000;
   static const toleranciaPassoPadrao = 1e-10;
   static const toleranciaResiduoPadrao = 1e-12;
@@ -17,7 +17,7 @@ class BorderNumericConfig {
   static const metodoIntegracaoPadrao = 'trapezios_cruzamento_irn';
   static const metodosIntegracao = {'trapezios_cruzamento_irn', 'trapezios'};
 
-  static const padrao = BorderNumericConfig();
+  static const padrao = ConfiguracaoNumericaFaixa();
 
   final double toleranciaPasso;
   final double toleranciaResiduo;
@@ -26,7 +26,7 @@ class BorderNumericConfig {
   final String versaoExpoentesRecessao;
   final String metodoIntegracao;
 
-  const BorderNumericConfig({
+  const ConfiguracaoNumericaFaixa({
     this.toleranciaPasso = toleranciaPassoPadrao,
     this.toleranciaResiduo = toleranciaResiduoPadrao,
     this.maxIteracoes = maxIteracoesPadrao,
@@ -35,14 +35,14 @@ class BorderNumericConfig {
     this.metodoIntegracao = metodoIntegracaoPadrao,
   });
 
-  BorderNumericConfig copyWith({
+  ConfiguracaoNumericaFaixa copyWith({
     double? toleranciaPasso,
     double? toleranciaResiduo,
     int? maxIteracoes,
     int? nSegmentos,
     String? versaoExpoentesRecessao,
     String? metodoIntegracao,
-  }) => BorderNumericConfig(
+  }) => ConfiguracaoNumericaFaixa(
     toleranciaPasso: toleranciaPasso ?? this.toleranciaPasso,
     toleranciaResiduo: toleranciaResiduo ?? this.toleranciaResiduo,
     maxIteracoes: maxIteracoes ?? this.maxIteracoes,
@@ -91,7 +91,7 @@ class BorderNumericConfig {
 
   /// Lê o mapa do grupo (ou o mapa do projeto antigo, que guardava
   /// `nSegmentos` na raiz); chaves ausentes caem nos defaults explícitos.
-  factory BorderNumericConfig.fromMap(Map<String, dynamic> map) {
+  factory ConfiguracaoNumericaFaixa.fromMap(Map<String, dynamic> map) {
     double? numero(String key) {
       final value = map[key];
       if (value == null) return null;
@@ -121,7 +121,7 @@ class BorderNumericConfig {
 
     final segmentos = inteiro('nSegmentos');
     final iteracoes = inteiro('maxIteracoes');
-    return BorderNumericConfig(
+    return ConfiguracaoNumericaFaixa(
       toleranciaPasso: numero('toleranciaPasso') ?? toleranciaPassoPadrao,
       toleranciaResiduo: numero('toleranciaResiduo') ?? toleranciaResiduoPadrao,
       maxIteracoes: iteracoes < 0 ? maxIteracoesPadrao : iteracoes,

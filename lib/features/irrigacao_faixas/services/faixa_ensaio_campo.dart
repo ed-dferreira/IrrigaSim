@@ -6,13 +6,13 @@ import 'package:irrigasim/features/irrigacao_faixas/models/faixa_resultado.dart'
 
 import 'faixa_hidraulica.dart';
 
-class BorderTrialResult {
+class ResultadoEnsaioFaixa {
   /// Ensaio medido: ajuste do avanço e perfil interpolado entre estacas.
-  final BorderMeasuredAdvance avanco;
-  final List<BorderProfilePoint> perfil;
+  final AvancoMedidoFaixa avanco;
+  final List<PontoPerfilFaixa> perfil;
   final double? entradaM3M, utilM3M, percoladoM3M, escoadoM3M, deficitM3M;
-  final List<BorderNotice> avisos;
-  const BorderTrialResult({
+  final List<AvisoValidacao> avisos;
+  const ResultadoEnsaioFaixa({
     required this.avanco,
     required this.perfil,
     required this.entradaM3M,
@@ -26,20 +26,20 @@ class BorderTrialResult {
       ? null
       : 100 * utilM3M! / entradaM3M!;
 
-  BorderStatus get status =>
-      BorderStatus.pior(avisos.map((notice) => notice.status));
+  StatusValidacao get status =>
+      StatusValidacao.pior(avisos.map((notice) => notice.status));
 }
 
-class BorderFieldTrial {
-  const BorderFieldTrial();
+class EnsaioCampoFaixa {
+  const EnsaioCampoFaixa();
 
   /// Ajusta x = p·t^r (§6.1) por mínimos quadrados em escala logarítmica.
-  BorderMeasuredAdvance ajustar(List<BorderStake> points) {
+  AvancoMedidoFaixa ajustar(List<EstacaFaixa> points) {
     if (points.length < 3 ||
         points.first.xM != 0 ||
         points.first.avancoMin != 0) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'Informe a origem (0,0) e ao menos duas estacas medidas.',
       );
     }
@@ -51,8 +51,8 @@ class BorderFieldTrial {
           p.avancoMin <= prev.avancoMin ||
           (p.recessaoMin != null &&
               (!p.recessaoMin!.isFinite || p.recessaoMin! <= p.avancoMin))) {
-        throw const BorderModelException(
-          BorderStatus.entradaInvalida,
+        throw const ExcecaoModeloFaixa(
+          StatusValidacao.entradaInvalida,
           'Estacas devem ter distâncias e instantes crescentes; recessão posterior ao avanço.',
         );
       }
@@ -66,15 +66,15 @@ class BorderFieldTrial {
     final sxy = List.generate(n, (i) => xs[i] * ys[i]).reduce((a, b) => a + b);
     final den = n * sxx - sx * sx;
     if (den.abs() < 1e-12) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'Estacas insuficientes para ajustar o avanço.',
       );
     }
     final r = (n * sxy - sx * sy) / den, p = math.exp((sy - r * sx) / n);
     if (!r.isFinite || r <= 0 || !p.isFinite || p <= 0) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'Curva de avanço inválida.',
       );
     }
@@ -87,20 +87,20 @@ class BorderFieldTrial {
               .reduce((a, b) => a + b) /
           n,
     );
-    return BorderMeasuredAdvance(List.unmodifiable(points), p, r, rmse);
+    return AvancoMedidoFaixa(List.unmodifiable(points), p, r, rmse);
   }
 
   /// Avalia o ensaio: perfil τ/I, volumes por trapézios e Ea (§6.2–6.3).
-  BorderTrialResult avaliar(
-    BorderProject project,
-    List<BorderStake> stakes, {
+  ResultadoEnsaioFaixa avaliar(
+    ProjetoFaixa project,
+    List<EstacaFaixa> stakes, {
     double? cutoffMin,
   }) {
     final avanco = ajustar(stakes);
     if (project.comprimentoM == null ||
         stakes.last.xM != project.comprimentoM) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'A última estaca deve coincidir com L; não extrapolar medições.',
       );
     }
@@ -110,36 +110,36 @@ class BorderFieldTrial {
         project.k != null &&
         project.a != null &&
         project.vibMMin != null;
-    final avisos = <BorderNotice>[
+    final avisos = <AvisoValidacao>[
       for (var i = 1; i < stakes.length; i++)
         if ((stakes[i].xM - stakes[i - 1].xM) < 10 ||
             (stakes[i].xM - stakes[i - 1].xM) > 30)
-          BorderNotice(
-            BorderStatus.avisoOrientativo,
+          AvisoValidacao(
+            StatusValidacao.avisoOrientativo,
             'Espaçamento entre estacas ${stakes[i - 1].xM}–${stakes[i].xM} m fora da recomendação de 10–30 m.',
             pagina: 'pp. 33–41',
           ),
       if (!recessionAvailable)
-        const BorderNotice(
-          BorderStatus.avisoOrientativo,
+        const AvisoValidacao(
+          StatusValidacao.avisoOrientativo,
           'Ensaio sem recessão: exibidos apenas os indicadores de avanço.',
           pagina: 'p. 45',
         ),
       if (!agronomiaDisponivel)
-        const BorderNotice(
-          BorderStatus.entradaInvalida,
+        const AvisoValidacao(
+          StatusValidacao.entradaInvalida,
           'Ensaio sem IRN ou parâmetros de infiltração: volumes não calculados.',
           pagina: 'pp. 47, 56',
         ),
       if (cutoffMin == null || project.vazaoUnitariaLsM == null)
-        const BorderNotice(
-          BorderStatus.avisoOrientativo,
+        const AvisoValidacao(
+          StatusValidacao.avisoOrientativo,
           'Sem corte e vazão do ensaio: volumes e Ea não são calculados.',
           pagina: 'p. 45',
         ),
     ];
     if (!recessionAvailable || !agronomiaDisponivel) {
-      return BorderTrialResult(
+      return ResultadoEnsaioFaixa(
         avanco: avanco,
         perfil: const [],
         entradaM3M: null,
@@ -154,13 +154,13 @@ class BorderFieldTrial {
         project.a! >= 1 ||
         project.k! <= 0 ||
         project.vibMMin! < 0) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'Infiltração do ensaio inválida.',
         pagina: 'pp. 47, 56',
       );
     }
-    final perfil = <BorderProfilePoint>[];
+    final perfil = <PontoPerfilFaixa>[];
     final length = project.comprimentoM!;
     var interval = 0;
     for (var i = 0; i <= 400; i++) {
@@ -177,19 +177,19 @@ class BorderFieldTrial {
           (right.recessaoMin! - left.recessaoMin!) * portion;
       final oportunidade = recessao - chegada;
       if (oportunidade < 0 || !oportunidade.isFinite) {
-        throw const BorderModelException(
-          BorderStatus.foraDoDominio,
+        throw const ExcecaoModeloFaixa(
+          StatusValidacao.foraDoDominio,
           'Ensaio: oportunidade local negativa entre estacas.',
           pagina: 'pp. 45, 68',
         );
       }
       perfil.add(
-        BorderProfilePoint(
+        PontoPerfilFaixa(
           x,
           chegada,
           recessao,
           oportunidade,
-          BorderHydraulics.infiltracao(
+          HidraulicaFaixa.infiltracao(
             oportunidade,
             project.k!,
             project.a!,
@@ -203,8 +203,8 @@ class BorderFieldTrial {
       if (!cutoffMin.isFinite ||
           cutoffMin <= 0 ||
           project.vazaoUnitariaLsM! <= 0) {
-        throw const BorderModelException(
-          BorderStatus.entradaInvalida,
+        throw const ExcecaoModeloFaixa(
+          StatusValidacao.entradaInvalida,
           'Corte e vazão medidos devem ser positivos.',
         );
       }
@@ -229,13 +229,13 @@ class BorderFieldTrial {
     }
     final escoado = entrada == null ? null : entrada - util - percolado;
     if (escoado != null && escoado < -1e-7 * entrada!) {
-      throw const BorderModelException(
-        BorderStatus.balancoInconsistente,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.balancoInconsistente,
         'Balanço medido inconsistente.',
         pagina: 'pp. 46–47',
       );
     }
-    return BorderTrialResult(
+    return ResultadoEnsaioFaixa(
       avanco: avanco,
       perfil: perfil,
       entradaM3M: entrada,

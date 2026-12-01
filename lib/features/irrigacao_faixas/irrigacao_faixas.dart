@@ -4,4 +4,4 @@
 library;
 
 export 'routes.dart';
-export 'viewmodels/border_project_controller.dart';
+export 'viewmodels/controlador_projeto_faixa.dart';

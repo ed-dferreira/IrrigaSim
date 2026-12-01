@@ -702,16 +702,19 @@ class _FontSizeControl extends StatelessWidget {
   final TamanhoFonte value;
   final ValueChanged<TamanhoFonte> onChanged;
   const _FontSizeControl({required this.value, required this.onChanged});
+
   @override
   Widget build(BuildContext context) {
     final options = TamanhoFonte.values;
     final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 42,
@@ -731,44 +734,57 @@ class _FontSizeControl extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Tamanho da fonte',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+                    Text('Tamanho da fonte', style: text.titleMedium),
                     Text(
                       'Ajusta o texto em todo o aplicativo',
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: colors.onSurfaceVariant),
+                      style: text.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Slider(
             value: value.index.toDouble(),
             min: 0,
             max: (options.length - 1).toDouble(),
             divisions: options.length - 1,
             label: value.label,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            semanticFormatterCallback: (next) =>
+                options[next.round().clamp(0, options.length - 1)].label,
             onChanged: (next) =>
                 onChanged(options[next.round().clamp(0, options.length - 1)]),
           ),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 12,
-            runSpacing: 4,
-            children: options.map((option) {
-              final selected = option == value;
-              return Text(
-                option.label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: selected ? colors.primary : colors.onSurfaceVariant,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  options.first.label,
+                  style: text.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              );
-            }).toList(),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  options.last.label,
+                  style: text.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
         ],
       ),

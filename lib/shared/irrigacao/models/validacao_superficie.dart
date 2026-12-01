@@ -1,7 +1,7 @@
 /// Status canônicos da extração §10.3. O código snake_case é o que circula em
 /// CSV, cenário salvo e camada de entrada/candidato/ensaio/célula de tabela;
 /// a mensagem humana fica ao lado do código, nunca no lugar dele.
-enum BorderStatus {
+enum StatusValidacao {
   validoNoModelo('valido_no_modelo'),
   avisoOrientativo('aviso_orientativo'),
   entradaInvalida('entrada_invalida'),
@@ -11,12 +11,12 @@ enum BorderStatus {
   dadoFonteSuspeito('dado_fonte_suspeito'),
   modeloNaoImplementado('modelo_nao_implementado');
 
-  const BorderStatus(this.codigo);
+  const StatusValidacao(this.codigo);
 
   final String codigo;
 
   /// Lê código canônico ou nome de enum legado (resultados das versões 0/1).
-  static BorderStatus deNome(String? nome) {
+  static StatusValidacao deNome(String? nome) {
     if (nome == null) return validoNoModelo;
     for (final status in values) {
       if (status.codigo == nome || status.name == nome) return status;
@@ -30,7 +30,7 @@ enum BorderStatus {
   }
 
   /// Ordem de gravidade usada para combinar avisos de uma mesma execução.
-  static const severidade = <BorderStatus>[
+  static const severidade = <StatusValidacao>[
     entradaInvalida,
     foraDoDominio,
     balancoInconsistente,
@@ -42,7 +42,7 @@ enum BorderStatus {
   ];
 
   /// Pior status presente; lista vazia resulta em `valido_no_modelo`.
-  static BorderStatus pior(Iterable<BorderStatus> statuses) {
+  static StatusValidacao pior(Iterable<StatusValidacao> statuses) {
     for (final status in severidade) {
       if (statuses.contains(status)) return status;
     }
@@ -55,24 +55,24 @@ enum BorderStatus {
 }
 
 /// Aviso tipado: status + mensagem + página da fonte quando houver.
-class BorderNotice {
-  final BorderStatus status;
+class AvisoValidacao {
+  final StatusValidacao status;
   final String mensagem;
   final String? pagina;
-  const BorderNotice(this.status, this.mensagem, {this.pagina});
+  const AvisoValidacao(this.status, this.mensagem, {this.pagina});
 
   String get codigo => status.codigo;
 
   Map<String, dynamic> toMap() => {
-    'status': status.codigo,
+    'situacao': status.codigo,
     'mensagem': mensagem,
     'pagina': pagina,
   };
 
   /// Aceita mapa novo e texto de aviso legado (que vira aviso orientativo).
-  factory BorderNotice.fromMap(Object? data) {
+  factory AvisoValidacao.fromMap(Object? data) {
     if (data is String) {
-      return BorderNotice(BorderStatus.avisoOrientativo, data);
+      return AvisoValidacao(StatusValidacao.avisoOrientativo, data);
     }
     if (data is! Map) {
       throw const FormatException('Aviso de faixa em formato desconhecido.');
@@ -82,8 +82,8 @@ class BorderNotice {
     if (mensagem is! String) {
       throw const FormatException('Aviso de faixa sem mensagem.');
     }
-    return BorderNotice(
-      BorderStatus.deNome(map['status'] as String?),
+    return AvisoValidacao(
+      StatusValidacao.deNome((map['situacao'] ?? map['status']) as String?),
       mensagem,
       pagina: map['pagina'] as String?,
     );

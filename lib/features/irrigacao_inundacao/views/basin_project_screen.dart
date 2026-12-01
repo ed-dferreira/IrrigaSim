@@ -1,6 +1,6 @@
 // Wizard do projeto de irrigação por inundação (Fase 6 e Fase 3 do plano de
 // cultura/clima/operacao). Espelha
-// lib/views/irrigation/faixas/border_project_screen.dart: ListView com etapas
+// lib/views/irrigation/faixas/projeto_faixa_screen.dart: ListView com etapas
 // numeradas, confirmação por etapa e cálculo ao final, mas com conteúdo que
 // varia conforme o regime (G8) e presets da Aula 8 (G5). Nove etapas: as
 // etapas 5 (Cultura), 6 (Clima e demanda) e a Operação enriquecida são do

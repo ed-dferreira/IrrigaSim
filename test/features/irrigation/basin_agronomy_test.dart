@@ -141,7 +141,7 @@ void main() {
         agronomia: const AgronomiaInundacao(),
       );
       expect(projeto.irnEfetivaMm, isNull);
-      expect(projeto.impedimento?.status, BorderStatus.entradaInvalida);
+      expect(projeto.impedimento?.status, StatusValidacao.entradaInvalida);
       expect(projeto.impedimentoModelo, contains('IRN calculada'));
     });
 

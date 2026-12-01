@@ -19,8 +19,8 @@ void main() {
   });
 
   CenarioSalvo cenario(String id, String nome) {
-    final parametros = BorderProject.ilustrativo.toCompatParameters();
-    final resultado = const RunBorderSimulation()(parametros);
+    final parametros = ProjetoFaixa.ilustrativo.toCompatParameters();
+    final resultado = const SimuladorFaixas()(parametros);
     return CenarioSalvo(
       id: id,
       nome: nome,

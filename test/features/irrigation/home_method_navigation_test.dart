@@ -18,7 +18,7 @@ void main() {
       routes: [
         GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
         GoRoute(
-          path: '/home/irrigation/border-project',
+          path: '/home/irrigation/projeto-faixa',
           builder: (_, _) =>
               const Scaffold(body: Text('Projeto novo de faixas')),
         ),

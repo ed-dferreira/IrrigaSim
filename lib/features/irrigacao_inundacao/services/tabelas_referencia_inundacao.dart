@@ -37,7 +37,7 @@ class LinhaGuiaSolo {
   }
 
   /// Guia, nunca coeficiente de infiltração.
-  BorderStatus get status => BorderStatus.avisoOrientativo;
+  StatusValidacao get status => StatusValidacao.avisoOrientativo;
 }
 
 /// Célula da tabela de sifões/tubos da p. 38. As duas células em que a
@@ -62,9 +62,9 @@ class CelulaBooher {
 
   static const int pagina = 38;
 
-  BorderStatus get status => sobRevisao
-      ? BorderStatus.dadoFonteSuspeito
-      : BorderStatus.avisoOrientativo;
+  StatusValidacao get status => sobRevisao
+      ? StatusValidacao.dadoFonteSuspeito
+      : StatusValidacao.avisoOrientativo;
 }
 
 /// Células da tabela da p. 38: Ø 30 cm × carga 7,5 e 10 cm.
@@ -247,7 +247,7 @@ class TabelasReferencia {
   /// nunca viram recomendação automática.
   CelulaBooher? sugestao(double diametroCm, double cargaCm) {
     final cell = booher(diametroCm, cargaCm);
-    if (cell == null || cell.status == BorderStatus.dadoFonteSuspeito) {
+    if (cell == null || cell.status == StatusValidacao.dadoFonteSuspeito) {
       return null;
     }
     return cell;

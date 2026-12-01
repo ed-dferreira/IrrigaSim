@@ -30,7 +30,7 @@ Future<void> _pumpHome(
 }
 
 void main() {
-  testWidgets('home exibe hero explicativo e remove o botão de tema', (
+  testWidgets('home vai direto aos métodos, sem o guia de escolha', (
     tester,
   ) async {
     await _pumpHome(tester, name: 'Maria Silva');
@@ -38,14 +38,15 @@ void main() {
     expect(find.text('Olá, Maria'), findsOneWidget);
     expect(
       find.text(
-        'Simule irrigação por superfície, compare o desempenho e planeje antes de ir a campo.',
+        'Simule irrigação por superfície e planeje antes de ir a campo.',
       ),
       findsOneWidget,
     );
-    expect(find.text('Como escolher'), findsOneWidget);
-    expect(find.text('Culturas em linha'), findsOneWidget);
-    expect(find.text('Terreno inclinado'), findsOneWidget);
-    expect(find.text('Talhões nivelados'), findsOneWidget);
+    expect(find.text('Novo projeto'), findsOneWidget);
+    expect(find.text('Como escolher'), findsNothing);
+    expect(find.text('Culturas em linha'), findsNothing);
+    expect(find.text('Terreno inclinado'), findsNothing);
+    expect(find.text('Talhões nivelados'), findsNothing);
     expect(find.byTooltip('Usar tema escuro'), findsNothing);
     expect(find.byIcon(Icons.dark_mode_rounded), findsNothing);
     expect(find.byIcon(Icons.light_mode_rounded), findsNothing);
@@ -99,32 +100,26 @@ void main() {
       size: const Size(320, 640),
     );
 
-    expect(find.text('Como escolher'), findsOneWidget);
+    expect(find.text('Novo projeto'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('guia usa cores opacas nos temas de alto contraste', (
+  testWidgets('cartões usam cores opacas nos temas de alto contraste', (
     tester,
   ) async {
     await _pumpHome(tester, theme: AppTheme.light(highContrast: true));
 
-    final panel = tester.widget<Container>(
-      find.byKey(const Key('home-choose-guide')),
+    final card = tester.widget<Card>(
+      find.ancestor(of: find.text('Sulcos'), matching: find.byType(Card)).first,
     );
-    final background = (panel.decoration! as BoxDecoration).color!;
-    expect(background.a, 1.0);
-
-    final hint = tester.widget<Text>(find.text('Culturas em linha'));
-    expect(hint.style!.color!.a, 1.0);
-    expect(tester.takeException(), isNull);
+    expect(card.color!.a, 1.0);
 
     await _pumpHome(tester, theme: AppTheme.dark(highContrast: true));
 
-    final darkPanel = tester.widget<Container>(
-      find.byKey(const Key('home-choose-guide')),
+    final darkCard = tester.widget<Card>(
+      find.ancestor(of: find.text('Sulcos'), matching: find.byType(Card)).first,
     );
-    final darkBackground = (darkPanel.decoration! as BoxDecoration).color!;
-    expect(darkBackground.a, 1.0);
+    expect(darkCard.color!.a, 1.0);
     expect(tester.takeException(), isNull);
   });
 
