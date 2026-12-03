@@ -119,7 +119,10 @@ class StepField extends ConsumerWidget {
             ? 'Use zero ou um valor positivo'
             : 'Use um valor maior que zero';
       }
-      if ((name == 'a' || name == 'kc') && number > 1.4) {
+      if ((name == 'a' || name == 'curvaExpoente') && number >= 1) {
+        return 'O expoente deve ser menor que 1';
+      }
+      if (name == 'kc' && number > 1.4) {
         return 'O valor máximo é 1,4';
       }
       if (name == 'periodoIrrigacaoDias' &&
@@ -218,26 +221,23 @@ class OptionalNumericCurveField extends ConsumerWidget {
     required this.label,
     required this.value,
     required this.name,
+    this.validator,
   });
   final String label;
   final double? value;
   final String name;
+  final String? Function(String?)? validator;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: IrrigationLabeledField(
-      label: label,
-      child: TextFormField(
-        key: ValueKey(name),
-        initialValue: value?.toString() ?? '',
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: const InputDecoration(),
-        onChanged: (text) => ref
-            .read(provedorParametrosSulco.notifier)
-            .atualizarCampo(campo: name, valor: text),
-      ),
-    ),
+  Widget build(BuildContext context, WidgetRef ref) => IrrigationNumberField(
+    label: label,
+    value: value,
+    optional: true,
+    fieldKey: ValueKey(name),
+    validator: validator,
+    onChanged: (text) => ref
+        .read(provedorParametrosSulco.notifier)
+        .atualizarCampo(campo: name, valor: text),
   );
 }
 

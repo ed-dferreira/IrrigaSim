@@ -304,6 +304,37 @@ void main() {
     },
   );
 
+  test('comprimento adequado usa a fração correta do cruzamento da IRN', () {
+    // Ascendente: 0,03→0,07; IRN 0,05 → 50% do trecho de 20 m.
+    final subindo = HidraulicaFaixa.integrarPerfil(const [
+      PontoPerfilFaixa(0, 0, 0, 0, .03),
+      PontoPerfilFaixa(20, 0, 0, 0, .07),
+    ], .05);
+    expect(subindo.comprimentoAdequadoM, closeTo(10, 1e-12));
+
+    // Descendente: 0,07→0,03 → também 50% dos 20 m.
+    final descendo = HidraulicaFaixa.integrarPerfil(const [
+      PontoPerfilFaixa(0, 0, 0, 0, .07),
+      PontoPerfilFaixa(20, 0, 0, 0, .03),
+    ], .05);
+    expect(descendo.comprimentoAdequadoM, closeTo(10, 1e-12));
+
+    // Mistura: 12,5 + 15 + 16,667 + 14,286 m nos quatro cruzamentos.
+    final perfil = const [
+      PontoPerfilFaixa(0, 0, 0, 0, .02),
+      PontoPerfilFaixa(25, 0, 0, 0, .08),
+      PontoPerfilFaixa(50, 0, 0, 0, .03),
+      PontoPerfilFaixa(75, 0, 0, 0, .09),
+      PontoPerfilFaixa(100, 0, 0, 0, .02),
+    ];
+    final volumes = HidraulicaFaixa.integrarPerfil(perfil, .05);
+    expect(
+      volumes.comprimentoAdequadoM,
+      closeTo(12.5 + 15 + 100 / 6 + 100 / 7, 1e-9),
+    );
+    expect(volumes.comprimentoAdequadoM, lessThan(100));
+  });
+
   test('integra volumes Va/Vd em todas as regiões e cruzamentos da IRN', () {
     const profile = [
       PontoPerfilFaixa(0, 0, 0, 0, .02),

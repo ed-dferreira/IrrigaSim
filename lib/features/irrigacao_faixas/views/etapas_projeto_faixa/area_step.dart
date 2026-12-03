@@ -24,6 +24,12 @@ List<Widget> areaStep(
     p.areaUtilM2,
     'm²',
     optional: true,
+    regraExtra: (n) =>
+        p.comprimentoAreaM != null &&
+            p.larguraAreaM != null &&
+            n > p.comprimentoAreaM! * p.larguraAreaM!
+        ? 'Área útil não pode exceder a área bruta'
+        : null,
   ),
   IrrigationLabeledField(
     label: 'Orientação da área (opcional)',

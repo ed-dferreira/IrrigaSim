@@ -70,8 +70,15 @@ List<Widget> areaStep(
 ];
 
 /// Sugestão de área do guia da p. 16 para a textura e a vazão atuais.
-List<Widget> _guiaAreaFields(BasinProjectFields fields, ProjetoInundacao project) {
-  final vazao = project.vazaoAplicadaLs ?? project.vazaoDisponivelLps;
+List<Widget> _guiaAreaFields(
+  BasinProjectFields fields,
+  ProjetoInundacao project,
+) {
+  final vazaoInformada = project.vazaoAplicadaLs ?? project.vazaoDisponivelLps;
+  final vazao =
+      vazaoInformada != null && vazaoInformada.isFinite && vazaoInformada > 0
+      ? vazaoInformada
+      : null;
   final chave = _chaveGuiaSolo(project.texturaSolo);
   final sugerida = chave == null || vazao == null
       ? null

@@ -22,7 +22,12 @@ List<Widget> operacaoStep(
     project.vazaoDisponivelLps,
     'L/s',
   ),
-  fields.number('jornadaHoras', 'Jornada de trabalho', project.jornadaHoras, 'h'),
+  fields.number(
+    'jornadaHoras',
+    'Jornada de trabalho',
+    project.jornadaHoras,
+    'h',
+  ),
   fields.number(
     'mudancaParcelaMin',
     'Mudança de parcela',
@@ -72,8 +77,9 @@ List<Widget> operacaoStep(
       decoration: const InputDecoration(
         labelText: 'Vazões candidatas (opcional, em L/s)',
         helperText:
-            'Separe por vírgula; a candidata com maior Ea entre as viáveis '
-            'é escolhida, sem afirmação de ótimo global.',
+            'Separe por vírgula, ponto e vírgula ou espaço; use vírgula '
+            'decimal (ex.: 250, 300,5). A candidata com maior Ea entre as '
+            'viáveis é escolhida, sem afirmação de ótimo global.',
       ),
       inputFormatters: [
         FilteringTextInputFormatter.allow(RegExp(r'[0-9,.\s]')),
@@ -124,7 +130,9 @@ List<Widget> _selecaoCandidatasFields(
   final k = project.k;
   final a = project.a;
   final vib = project.vibMMin;
-  final irnM = project.laminaMediaPlanaltoM;
+  final irnM = project.irnEfetivaMm == null
+      ? null
+      : project.irnEfetivaMm! / 1000;
   final altura = project.alturaDiqueM;
   final margem = project.margemLivreM;
   if (candidatas.isEmpty ||
@@ -170,8 +178,7 @@ List<Widget> _selecaoCandidatasFields(
         }
       }
     } on ArgumentError catch (erro) {
-      status =
-          'Reprovada: ${erro.message ?? 'vazão fora do domínio'}.';
+      status = 'Reprovada: ${erro.message ?? 'vazão fora do domínio'}.';
     } on StateError {
       status = 'Reprovada: sem convergência na dimensão.';
     }

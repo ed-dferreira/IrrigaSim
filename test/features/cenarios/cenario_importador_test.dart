@@ -65,7 +65,10 @@ void main() {
       final ro = original.resultado;
 
       expect(r.eficiencia, closeTo(ro.eficiencia, 0.005));
-      expect(r.eficienciaRequerimento, closeTo(ro.eficienciaRequerimento, 0.005));
+      expect(
+        r.eficienciaRequerimento,
+        closeTo(ro.eficienciaRequerimento, 0.005),
+      );
       expect(r.cuc, closeTo(ro.cuc, 0.005));
       expect(r.du, closeTo(ro.du, 0.005));
       // O CSV registra a lâmina em mm (2 casas): tolerância de 1e-5 m.
@@ -120,6 +123,165 @@ void main() {
             contains('Gotejamento'),
           ),
         ),
+      );
+    });
+  });
+
+  group('robustez do formato', () {
+    String csvCom(String campo, String valor) {
+      final csv = store.exportarCsv(cenario('Robustez'));
+      final linhas = csv.split('\n').map((linha) {
+        final colunas = linha.split(';');
+        if (colunas.length >= 3 && colunas[1] == campo) {
+          colunas[2] = valor;
+          return colunas.join(';');
+        }
+        return linha;
+      });
+      return linhas.join('\n');
+    }
+
+    test('aceita decimal com vírgula e separador de milhar', () {
+      final importado = importador.importarCsv(
+        csvCom('Comprimento (m)', '1.234,5'),
+      );
+      expect(importado.parametros.comprimento, closeTo(1234.5, 1e-9));
+    });
+
+    test('aceita decimal com ponto quando não há vírgula', () {
+      final importado = importador.importarCsv(
+        csvCom('Declividade (m/m)', '0.0125'),
+      );
+      expect(importado.parametros.declividade, closeTo(0.0125, 1e-9));
+    });
+
+    test('ignora espaços ao redor de números e do método', () {
+      final csv = csvCom(
+        'Vazão (L/s)',
+        '  12,50  ',
+      ).replaceFirst('Método;Faixa', 'Método;  faixa  ');
+      final importado = importador.importarCsv(csv);
+      expect(importado.metodo, MetodoIrrigacao.faixa);
+      expect(importado.parametros.vazao, closeTo(12.5, 1e-9));
+    });
+
+    test('preserva nomes com ponto e vírgula, aspas e quebra de linha', () {
+      final original = cenario('Nome; com "aspas" e\nquebra');
+      final importado = importador.importarCsv(store.exportarCsv(original));
+      expect(importado.nome, 'Nome; com "aspas" e\nquebra');
+    });
+
+    test('textura ou manejo desconhecidos caem nos padrões seguros', () {
+      final csv = csvCom(
+        'Textura do solo',
+        'solo lunar',
+      ).replaceFirst('Manejo;Vazão constante', 'Manejo;modo inventado');
+      final importado = importador.importarCsv(csv);
+
+      expect(importado.parametros.texturaSolo, TexturaSolo.media);
+      expect(importado.parametros.manejoSulco, ManejoSulco.constante);
+    });
+
+    test('campos opcionais ausentes usam os padrões do modelo', () {
+      final csv = store
+          .exportarCsv(cenario('Sem opcionais'))
+          .split('\n')
+          .where(
+            (linha) =>
+                !linha.startsWith('Dados de entrada;Área efetiva (ha);') &&
+                !linha.startsWith(
+                  'Dados de entrada;Período de irrigação (dias);',
+                ) &&
+                !linha.startsWith('Dados de entrada;Textura do solo;') &&
+                !linha.startsWith('Dados de entrada;Manejo;'),
+          )
+          .join('\n');
+      final importado = importador.importarCsv(csv);
+
+      expect(importado.parametros.areaHectares, 2);
+      expect(importado.parametros.periodoIrrigacaoDias, 10);
+      expect(importado.parametros.texturaSolo, TexturaSolo.media);
+      expect(importado.parametros.manejoSulco, ManejoSulco.constante);
+    });
+
+    test('VIB ausente vira zero; VIB inválida é rejeitada', () {
+      final semVib = importador.importarCsv(
+        store.exportarCsv(cenario('Sem VIB')),
+      );
+      expect(semVib.parametros.vib, 0);
+
+      expect(
+        () => importador.importarCsv(
+          store
+              .exportarCsv(cenario('VIB inválida'))
+              .replaceFirst(
+                'Dados de entrada;Expoente a;',
+                'Dados de entrada;Velocidade de infiltração básica (m/min);rápido\\n'
+                    'Dados de entrada;Expoente a;',
+              ),
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('rejeita números não finitos que quebrariam a interface', () {
+      for (final valor in ['NaN', 'Infinity', '-Infinity']) {
+        expect(
+          () => importador.importarCsv(
+            csvCom('Eficiência de aplicação Ea (%)', valor),
+          ),
+          throwsFormatException,
+          reason: 'aceitou $valor',
+        );
+      }
+    });
+
+    test('ignora opcional não finito e usa o padrão', () {
+      final importado = importador.importarCsv(
+        csvCom('Área efetiva (ha)', 'NaN'),
+      );
+      expect(importado.parametros.areaHectares, 2);
+    });
+
+    test('campo obrigatório ausente é rejeitado', () {
+      final semComprimento = store
+          .exportarCsv(cenario('Sem comprimento'))
+          .split('\n')
+          .where(
+            (linha) => !linha.startsWith('Dados de entrada;Comprimento (m);'),
+          )
+          .join('\n');
+      expect(
+        () => importador.importarCsv(semComprimento),
+        throwsFormatException,
+      );
+    });
+
+    test('linhas curtas ou vazias são ignoradas', () {
+      final csv =
+          'Seção;Campo;Valor\n'
+          ';\n'
+          'Cenário;Nome;Nome válido\n'
+          'Cenário;Método;faixa\n'
+          '${store.exportarCsv(cenario('Base')).split('\n').skip(2).join('\n')}';
+      final importado = importador.importarCsv(csv);
+      expect(importado.nome, 'Nome válido');
+      expect(importado.metodo, MetodoIrrigacao.faixa);
+    });
+
+    test('nome de arquivo sem extensão também vira nome do cenário', () {
+      final semNome = store
+          .exportarCsv(cenario('Descartável'))
+          .split('\n')
+          .where((linha) => !linha.startsWith('Cenário;Nome;'))
+          .join('\n');
+      expect(
+        importador.importarCsv(semNome, nomeArquivo: 'fazenda-sul').nome,
+        'fazenda-sul',
+      );
+      expect(
+        importador.importarCsv(semNome, nomeArquivo: '.csv').nome,
+        'Cenário importado',
       );
     });
   });

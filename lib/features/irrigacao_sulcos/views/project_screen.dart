@@ -108,6 +108,13 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen> {
     ref.listen(provedorParametrosSulco, (previous, next) {
       if (next.resultado != null && previous?.resultado == null) {
         context.push(AppRoutes.sulcosResultados);
+      } else if (!next.executando &&
+          next.resultado == null &&
+          _completedSteps.isNotEmpty &&
+          mounted) {
+        // Qualquer edição de dados invalida as confirmações anteriores: a
+        // revisão só pode liberar o cálculo com as etapas revalidadas.
+        setState(_completedSteps.clear);
       }
       if (next.erro != null && next.erro != previous?.erro) {
         ScaffoldMessenger.of(context)
@@ -187,7 +194,11 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen> {
     );
   }
 
-  Widget _buildStepContent(EstadoParametrosSulco state, Color accent, bool wide) {
+  Widget _buildStepContent(
+    EstadoParametrosSulco state,
+    Color accent,
+    bool wide,
+  ) {
     return switch (_currentStep) {
       0 => AreaStep(state: state, accent: accent, wide: wide),
       1 => SoloStep(state: state, accent: accent, wide: wide),

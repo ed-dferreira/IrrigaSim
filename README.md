@@ -13,7 +13,7 @@
   <a href="https://flutter.dev/"><img src="https://img.shields.io/badge/Flutter-stable-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter" /></a>
   <a href="https://dart.dev/"><img src="https://img.shields.io/badge/Dart-3.13-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart" /></a>
   <a href="https://riverpod.dev/"><img src="https://img.shields.io/badge/Riverpod-2.6-2E7D32?style=flat-square" alt="Riverpod" /></a>
-  <a href="#"><img src="https://img.shields.io/badge/Plataformas-Android%20%7C%20iOS-3DDC84?style=flat-square" alt="Android e iOS" /></a>
+  <a href="#"><img src="https://img.shields.io/badge/Plataformas-Android%20%7C%20iOS%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-3DDC84?style=flat-square" alt="Android, iOS, Web, Windows e Linux" /></a>
   <a href="#"><img src="https://img.shields.io/badge/Offline--first-100%25-1565C0?style=flat-square" alt="Offline-first" /></a>
 </p>
 
@@ -224,7 +224,7 @@ flowchart TD
 | Relatórios    | `pdf`, `share_plus`, `file_selector`, `web`                         |
 | Conteúdo      | `flutter_markdown`, `markdown`                                      |
 | Utilitários   | `uuid`, `intl`, `path_provider`, `path`, `url_launcher`             |
-| Plataformas   | Android e iOS (alvos oficiais); projeto Web presente no repositório |
+| Plataformas   | Android, iOS, Web, Windows e Linux                                  |
 | Idioma        | Português do Brasil                                                 |
 | Conectividade | Não requerida; sem backend                                          |
 
@@ -239,6 +239,8 @@ IrrigaSim/
 ├── android/                         # Projeto Android (Flutter)
 ├── ios/                             # Projeto iOS (Flutter)
 ├── web/                             # Alvo Web
+├── linux/                           # Alvo Linux desktop
+├── windows/                         # Alvo Windows desktop
 ├── lib/
 │   ├── main.dart                    # Bootstrap: codecs + preferências + ProviderScope
 │   ├── app/
@@ -281,6 +283,8 @@ IrrigaSim/
 - **Flutter** no canal stable com **Dart 3.13+**
 - **Android Studio** e **Android SDK** para Android
 - **Xcode 15+** em macOS para iOS
+- **Visual Studio 2022** com o workload **Desktop development with C++** para Windows
+- **clang**, **cmake**, **ninja-build**, **pkg-config** e **libgtk-3-dev** para Linux
 - Um dispositivo, emulador ou navegador disponível
 
 Verifique o ambiente:
@@ -303,6 +307,14 @@ Para escolher o dispositivo:
 ```bash
 flutter devices
 flutter run -d <device-id>
+```
+
+Execução por plataforma:
+
+```bash
+flutter run -d chrome     # Web
+flutter run -d linux      # Linux desktop
+flutter run -d windows    # Windows desktop
 ```
 
 ---
@@ -348,13 +360,42 @@ Artefatos:
 flutter build ios --release --no-codesign
 ```
 
+### Web
+
+```bash
+flutter build web --release
+```
+
+Artefato: `build/web/`. Para publicar em um subdiretório (por exemplo, GitHub Pages em
+`https://usuario.github.io/IrrigaSim/`), use `flutter build web --release --base-href /IrrigaSim/`.
+
+### Linux
+
+```bash
+flutter build linux --release
+```
+
+Artefato: `build/linux/x64/release/bundle/`.
+
+### Windows
+
+```bash
+flutter build windows --release
+```
+
+Artefato: `build/windows/x64/runner/Release/`.
+
 ### Release automatizado
 
-O workflow `.github/workflows/build.yml` é disparado por tags `v*` e:
+O workflow `.github/workflows/build.yml` é disparado por tags `v*` (ou manualmente pela aba
+**Actions**) e:
 
 1. compila APK e AAB;
 2. compila o app iOS sem assinatura e empacota em ZIP;
-3. publica os artefatos em um GitHub Release.
+3. compila o app Web e empacota em ZIP;
+4. compila o app Linux (x64) e empacota em TAR.GZ;
+5. compila o app Windows (x64) e empacota em ZIP;
+6. publica os artefatos em um GitHub Release.
 
 ```bash
 git tag v1.0.0

@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irrigasim/app/theme/app_theme.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 import 'package:irrigasim/features/home/views/home_screen.dart';
 import 'package:irrigasim/features/perfil/perfil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -50,6 +51,8 @@ void main() {
     expect(find.byTooltip('Usar tema escuro'), findsNothing);
     expect(find.byIcon(Icons.dark_mode_rounded), findsNothing);
     expect(find.byIcon(Icons.light_mode_rounded), findsNothing);
+    // Os três métodos usam os ícones ilustrados do pacote de irrigação.
+    expect(find.byType(AppAssetIcon), findsNWidgets(3));
   });
 
   testWidgets('cartões mostram a orientação ideal de cada método', (

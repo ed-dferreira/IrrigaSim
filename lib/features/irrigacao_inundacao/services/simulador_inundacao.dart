@@ -7,6 +7,7 @@ import 'package:irrigasim/shared/irrigacao/services/performance_indicators.dart'
 import 'package:irrigasim/shared/irrigacao/services/surface_irrigation_math.dart';
 
 import 'nucleo_referencia_inundacao.dart';
+
 import 'package:irrigasim/features/irrigacao_inundacao/models/projeto_inundacao.dart';
 
 /// Inundação intermitente pela referência da Aula 8.
@@ -16,8 +17,9 @@ import 'package:irrigasim/features/irrigacao_inundacao/models/projeto_inundacao.
 /// (Q0 = vazão total · 60/1000 / largura, em m³/(min·m)) e as grandezas
 /// totais voltam multiplicadas pela largura do tabuleiro.
 class SimuladorInundacao {
-  /// Vmax adotado na aula, m/min.
-  static const double _vmaxMMin = 8.0;
+  /// Vmax adotado na aula, m/min. Usado apenas quando a simulação chega por
+  /// [IrrigationParameters] legado, sem o projeto tipado.
+  static const double _vmaxMMinPadrao = 8.0;
 
   /// Passo da grade de perfil em metros: L = 200 m gera 41 pontos (G7).
   static const double _passoPerfilM = 5.0;
@@ -29,7 +31,12 @@ class SimuladorInundacao {
     final areaM2 = comprimentoM * larguraM;
     final laminaRequeridaM = params.laminaRequerida / 1000;
     final q0M3MinM = params.vazao * 60 / 1000 / larguraM;
-    final q0MaxM3MinM = vazaoNaoErosivaMaxima(_vmaxMMin, params.manningN, comprimentoM);
+    final vmaxMMin = params.projetoInundacao?.vmaxMMin ?? _vmaxMMinPadrao;
+    final q0MaxM3MinM = vazaoNaoErosivaMaxima(
+      vmaxMMin,
+      params.manningN,
+      comprimentoM,
+    );
     final q0MaxLpsTotal = q0MaxM3MinM * larguraM * 1000 / 60;
     final solo = Infiltracao(params.k, params.a, params.vib);
     final dim = _dimensionar(
@@ -38,6 +45,7 @@ class SimuladorInundacao {
       n: params.manningN,
       irn: laminaRequeridaM,
       q0M3MinM: q0M3MinM,
+      vmaxMMin: vmaxMMin,
       rInicial: params.projetoInundacao?.rInicial ?? 0.7,
     );
     final taMin = dim.taMin;
@@ -78,7 +86,8 @@ class SimuladorInundacao {
     final eficienciaAplicacao = dim.eficienciaPercent;
     final perdaPercolacaoPercent =
         ((laminaMediaM - laminaRequeridaM) / appliedDepthM) * 100;
-    final escoamentoPercent = 100 - eficienciaAplicacao - perdaPercolacaoPercent;
+    final escoamentoPercent =
+        100 - eficienciaAplicacao - perdaPercolacaoPercent;
     final adjustedRunoff = escoamentoPercent < 0 ? 0.0 : escoamentoPercent;
     final adjustedPercolation = 100 - eficienciaAplicacao - adjustedRunoff;
     final cuc = PerformanceIndicators.calcularCuc(perfil).clamp(0, 100);
@@ -175,6 +184,7 @@ class SimuladorInundacao {
     required double n,
     required double irn,
     required double q0M3MinM,
+    required double vmaxMMin,
     double rInicial = 0.7,
   }) {
     try {
@@ -183,7 +193,7 @@ class SimuladorInundacao {
         l: comprimentoM,
         n: n,
         irn: irn,
-        vmax: _vmaxMMin,
+        vmax: vmaxMMin,
         vazao: q0M3MinM,
         rInicial: rInicial,
         exigirVazaoNaoErosiva: false,
@@ -219,6 +229,12 @@ class SimuladorInundacao {
       );
     }
     // G9: a declividade é validada também no regime permanente.
+    final vmax = params.projetoInundacao?.vmaxMMin;
+    if (vmax != null && (!vmax.isFinite || vmax <= 0)) {
+      throw const FormatException(
+        'A vazão erosiva Vmax deve ser maior que zero.',
+      );
+    }
     if (params.declividade >= 0.02) {
       throw const FormatException(
         'A inundação exige declividade longitudinal inferior a 2%.',

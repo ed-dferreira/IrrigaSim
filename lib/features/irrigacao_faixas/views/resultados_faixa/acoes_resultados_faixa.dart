@@ -229,10 +229,19 @@ void _executarComparacaoDeVazoes(
       ),
     ),
   );
+  // `showDialog` conclui antes do fim da animação de saída; descartar os
+  // controllers nesse intervalo quebra o campo que ainda está animando.
+  await Future<void>.delayed(const Duration(milliseconds: 250));
   menor.dispose();
   maior.dispose();
   passo.dispose();
-  if (grade == null) return;
+  if (grade == null) {
+    // Cancelar não pode deixar o botão preso em "Avaliando alternativas…".
+    if (context.mounted) {
+      ref.read(alternativasFaixaCarregandoProvider.notifier).state = false;
+    }
+    return;
+  }
   try {
     final found = await buscarAlternativas(
       project,

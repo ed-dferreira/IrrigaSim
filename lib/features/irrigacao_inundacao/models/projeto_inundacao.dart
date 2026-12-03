@@ -268,11 +268,7 @@ class ProjetoInundacao implements ProjetoMetodo {
     return ProjetoInundacao(
       regime: TipoInundacao.intermitente,
       cenarioInfiltracao: CenarioInfiltracaoInundacao.primeira,
-      dadosPrimeira: DadosInfiltracao(
-        k: p.k,
-        a: p.a,
-        vibMMin: p.vibMMin,
-      ),
+      dadosPrimeira: DadosInfiltracao(k: p.k, a: p.a, vibMMin: p.vibMMin),
       dadosTerceira: DadosInfiltracao(
         k: p.kTerceira,
         a: p.aTerceira,
@@ -404,9 +400,18 @@ class ProjetoInundacao implements ProjetoMetodo {
       ? null
       : comprimentoMaximoPorDesnivel(laminaMediaPlanaltoM!, declividade!);
 
-  /// Vazão não erosiva total, L/s (Q0max × largura).
+  /// Vazão não erosiva total, L/s (Q0max × largura). Null quando a geometria,
+  /// Manning ou Vmax ainda não formam um domínio válido — os getters
+  /// derivados são usados durante a edição, antes da validação bloquear.
   double? get q0MaxLsTotal {
-    if (comprimentoM == null || larguraM == null || rugosidadeN == null) {
+    if (comprimentoM == null ||
+        comprimentoM! <= 0 ||
+        larguraM == null ||
+        larguraM! <= 0 ||
+        rugosidadeN == null ||
+        rugosidadeN! <= 0 ||
+        !vmaxMMin.isFinite ||
+        vmaxMMin <= 0) {
       return null;
     }
     final q0Max = vazaoNaoErosivaMaxima(vmaxMMin, rugosidadeN!, comprimentoM!);
@@ -655,6 +660,21 @@ class ProjetoInundacao implements ProjetoMetodo {
     }
 
     if (regime == TipoInundacao.intermitente) {
+      for (final (valor, rotulo) in [
+        (k, 'k da infiltração'),
+        (a, 'expoente a da infiltração'),
+        (vibMMin, 'VIB'),
+        (rugosidadeN, 'rugosidade de Manning'),
+      ]) {
+        if (valor == null) {
+          return AvisoValidacao(
+            StatusValidacao.entradaInvalida,
+            'Informe o $rotulo para o regime intermitente.',
+          );
+        }
+      }
+      final avisoVmax = positivo(vmaxMMin, 'vazão erosiva Vmax');
+      if (avisoVmax != null) return avisoVmax;
       for (final (valor, rotulo) in [
         (irnEfetivaMm, 'lâmina requerida (IRN)'),
         (vazaoAplicadaLs, 'vazão total'),
@@ -1106,34 +1126,37 @@ class ProjetoInundacao implements ProjetoMetodo {
   /// Registros antigos sem o contrato versionado viram projeto legado
   /// (versão 0) montado a partir dos campos planos dos parâmetros; nada é
   /// fabricado para campos que os parâmetros não trazem.
-  factory ProjetoInundacao.fromLegacy(IrrigationParameters params) => ProjetoInundacao(
-    versao: 0,
-    legado: true,
-    regime: params.tipoInundacao,
-    comprimentoAreaM: params.comprimento,
-    larguraAreaM: params.larguraOuEspacamento,
-    comprimentoM: params.comprimento,
-    larguraM: params.larguraOuEspacamento,
-    declividade: params.declividade,
-    k: params.k,
-    a: params.a,
-    vibMMin: params.vib,
-    rugosidadeN: params.manningN,
-    vazaoTotalLs: params.vazao,
-    laminaRequeridaMm: params.laminaRequerida,
-    areaHectares: params.areaHectares,
-    porosidade: params.porosidade,
-    profundidadeCamadaMm: params.profundidadeCamadaMm,
-    condutividadeHidraulicaMmDia: params.condutividadeHidraulicaMmDia,
-    dtaMmCm: params.dtaMmCm,
-    fatorDisponibilidade: params.fatorDisponibilidade,
-    evapotranspiracaoMmDia: params.evapotranspiracaoMmDia,
-    laminaSuperficialMm: params.laminaSuperficialMm,
-    vazaoDisponivelLps: params.vazaoDisponivelLps,
-    jornadaHoras: params.jornadaDiariaH,
-    mudancaParcelaMin: params.tempoMudancaParcelaMin,
-    periodoDias: params.periodoIrrigacaoDias,
-  );
+  factory ProjetoInundacao.fromLegacy(IrrigationParameters params) =>
+      ProjetoInundacao(
+        versao: 0,
+        legado: true,
+        regime: params.tipoInundacao,
+        comprimentoAreaM: params.comprimento,
+        larguraAreaM: params.larguraOuEspacamento,
+        comprimentoM: params.comprimento,
+        larguraM: params.larguraOuEspacamento,
+        declividade: params.declividade,
+        k: params.k,
+        a: params.a,
+        vibMMin: params.vib,
+        rugosidadeN: params.manningN,
+        vazaoTotalLs: params.vazao,
+        laminaRequeridaMm: params.laminaRequerida,
+        areaHectares: params.areaHectares,
+        porosidade: params.porosidade,
+        profundidadeCamadaMm: params.profundidadeCamadaMm,
+        condutividadeHidraulicaMmDia: params.condutividadeHidraulicaMmDia,
+        dtaMmCm: params.dtaMmCm,
+        fatorDisponibilidade: params.fatorDisponibilidade,
+        evapotranspiracaoMmDia: params.evapotranspiracaoMmDia,
+        laminaSuperficialMm: params.laminaSuperficialMm,
+        vazaoDisponivelLps: params.vazaoDisponivelLps,
+        precipitacaoEfetivaMmDia: params.precipitacaoEfetivaMmDia,
+        cultura: params.nomeCultura.isEmpty ? null : params.nomeCultura,
+        jornadaHoras: params.jornadaDiariaH,
+        mudancaParcelaMin: params.tempoMudancaParcelaMin,
+        periodoDias: params.periodoIrrigacaoDias,
+      );
 
   /// Ponte para a camada de parâmetros usada pelos simuladores. Os campos
   /// obrigatórios são os que os validadores do wizard já exigiram; o regime
@@ -1169,6 +1192,9 @@ class ProjetoInundacao implements ProjetoMetodo {
         etcMmDia ?? evapotranspiracaoMmDia ?? etIntermitenteMmDia ?? 7.2,
     laminaSuperficialMm: laminaSuperficialMm ?? 150,
     vazaoDisponivelLps: vazaoDisponivelLps ?? vazaoTotalLs ?? 36,
+    precipitacaoEfetivaMmDia: precipitacaoEfetivaEfetivaMmDia ?? 0,
+    nomeCultura: culturaEfetiva ?? '',
+    kc: agronomia?.kc ?? 1,
     jornadaDiariaH: jornadaHoras,
     tempoMudancaParcelaMin: mudancaParcelaMin,
     periodoIrrigacaoDias: periodoDias,

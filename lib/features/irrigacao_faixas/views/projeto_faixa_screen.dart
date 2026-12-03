@@ -243,13 +243,15 @@ class _ProjetoFaixaScreenState extends ConsumerState<ProjetoFaixaScreen> {
       ref: ref,
       unconfirm: confirmacaoInvalidada,
       setState: setState,
+      // Qualquer edição invalida a confirmação — inclusive quando o texto
+      // fica inválido e o estado guardado ainda é o último valor válido.
       setErroPerfil: (v) => setState(() {
         _erroPerfil = v;
-        if (v == null) _confirmedSteps.remove(_step);
+        _confirmedSteps.remove(_step);
       }),
       setErroEstacas: (v) => setState(() {
         _erroEstacas = v;
-        if (v == null) _confirmedSteps.remove(_step);
+        _confirmedSteps.remove(_step);
       }),
       setDiametroBooherCm: (v) => setState(() => _diametroBooherCm = v),
       setCargaBooherCm: (v) => setState(() => _cargaBooherCm = v),

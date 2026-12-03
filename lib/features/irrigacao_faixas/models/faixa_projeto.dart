@@ -7,6 +7,19 @@ import 'faixa_medicoes.dart';
 import 'faixa_numerico.dart';
 import 'faixa_resultado.dart';
 
+/// Data civil ISO `AAAA-MM-DD` estrita: `DateTime.tryParse` normaliza datas
+/// como 2025-02-30 para março, o que aceitaria um dia inexistente.
+bool dataIsoFaixaValida(String? value) {
+  if (value == null) return false;
+  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(value);
+  if (match == null) return false;
+  final ano = int.parse(match.group(1)!);
+  final mes = int.parse(match.group(2)!);
+  final dia = int.parse(match.group(3)!);
+  final data = DateTime.utc(ano, mes, dia);
+  return data.year == ano && data.month == mes && data.day == dia;
+}
+
 enum CondicaoJusanteFaixa { aberta, fechada }
 
 enum CoberturaFaixa { soloExposto, culturaInstalada, coberturaTotal }
@@ -351,10 +364,10 @@ class ProjetoFaixa implements ProjetoMetodo {
         'Dias de fornecimento devem ser distintos e estar dentro do PI.',
       );
     }
-    if (dataEnsaioIso != null && DateTime.tryParse(dataEnsaioIso!) == null) {
+    if (dataEnsaioIso != null && !dataIsoFaixaValida(dataEnsaioIso)) {
       return const AvisoValidacao(
         StatusValidacao.entradaInvalida,
-        'Data do ensaio deve usar formato ISO (AAAA-MM-DD).',
+        'Data do ensaio deve ser uma data civil ISO válida (AAAA-MM-DD).',
       );
     }
     return null;

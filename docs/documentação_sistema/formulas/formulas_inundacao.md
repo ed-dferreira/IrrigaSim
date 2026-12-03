@@ -56,6 +56,10 @@ Onde:
 - $n$ = coeficiente de Manning (não definido nas imagens)
 - $X$ = distância do início da bacia até a frente de avanço, em m
 
+> Nota de implementação: o slide 46 imprime o expoente $0{,}23$; ele é o
+> arredondamento de $3/13$. O núcleo adota $3/13$, o mesmo expoente da
+> equação (12), para não acumular erro no avanço.
+
 ### Infiltração acumulada no início da área (2ª suposição)
 
 Quando a vazão na entrada é cortada, a superfície líquida fica horizontal e a lâmina infiltra
@@ -95,6 +99,10 @@ Onde:
 - $y_0$ = profundidade no início da bacia
 - $Q_0$ = vazão na entrada da área
 - $t_a$ = tempo de avanço
+
+> Na implementação adota-se $t_i = \max\left(t_a,\; \dfrac{(IRN - 0{,}8\,y_0)L}{Q_0} + t_a\right)$:
+> o corte não pode ocorrer antes de a água atingir o fim do tabuleiro. Quando a
+> expressão de (4) resulta menor que $t_a$, prevalece $t_a$.
 
 ## Procedimento para o dimensionamento da irrigação por inundação intermitente (slides 52 a 62)
 
@@ -155,7 +163,7 @@ $$A_0 = \left( \frac{Q_0^2 \, n^2 \, X}{3600} \right)^{3/13} \qquad (12)$$
 $$r_{(i+1)} = \frac{\ln(2)}{\ln(t_x) - \ln(t_{xméd})} \qquad (13)$$
 
 Para o cálculo de $t_{xméd}$ (passo 4), em solos em declive substitui-se $L$ por $0{,}5\,L$ na
-equação (10). Em solos em nível, em irrigação por faixa ou inundação, substitui-se também $A_0$ pela
+equação (6). Em solos em nível, em irrigação por faixa ou inundação, substitui-se também $A_0$ pela
 equação (12).
 
 ### Eficiência de aplicação (passo e)
@@ -173,7 +181,8 @@ Onde:
 - $W_0$ = largura do tabuleiro
 - $APP$ = área mínima por parcela (equação 20)
 - $NTP$ = número de tabuleiros por parcela
-- $L$ = largura
+- $L$ = comprimento do tabuleiro, em m (o $L$ divide uma área para produzir
+  largura; no slide, o símbolo aparece com a legenda ambígua de "largura")
 
 ### Número total de tabuleiros
 
@@ -193,7 +202,9 @@ Onde $t_m$ é o tempo de manejo (não definido nas imagens).
 
 $$NPD = \frac{TDF}{TPP} \qquad (19)$$
 
-Onde $TDF$ é o tempo de funcionamento por dia.
+Onde $TDF$ é o tempo de funcionamento por dia. O dimensionamento adota a parte
+inteira de $NPD$ (parcelas completas que cabem na jornada) e mantém o valor
+teórico para auditoria.
 
 ### Área por parcela
 
@@ -212,6 +223,10 @@ $$Q_e = 0{,}116 \left( \phi Z + L_m + ET_{pc} \, TR + K_0 \, TR \right) \frac{A}
 Com o turno de rega dado por:
 
 $$TR = \frac{DTA \cdot f \cdot Z}{ETc}$$
+
+> Unidades do TR: $DTA$ em mm/cm e $Z$ em cm, de modo que $DTA \cdot Z$
+> resulte em mm; $ETc$ em mm/dia. Na equação de $Q_e$, o mesmo $Z$ representa
+> a profundidade da camada em mm.
 
 Onde:
 

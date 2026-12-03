@@ -91,21 +91,35 @@ class BasinProjectController extends StateNotifier<ProjetoInundacao> {
     state = ProjetoInundacao.fromMap(data);
   }
 
-  /// Candidatas em L/s separadas por vírgula (p. 60). Texto inválido é
-  /// ignorado; vazio limpa a lista.
+  /// Candidatas em L/s separadas por vírgula, ponto e vírgula ou espaço.
+  /// A vírgula entre dígitos é decimal (ex.: "1,5, 2" → 1,5 e 2); texto
+  /// inválido é ignorado; vazio limpa a lista.
   void setCandidatasVazao(String value) {
     if (value.trim().isEmpty) {
       state = state.copyWith(candidatasVazaoLs: const []);
       return;
     }
-    final candidatas = value
-        .split(',')
-        .map((item) => double.tryParse(item.replaceAll(',', '.').trim()))
-        .toList();
-    if (candidatas.any((item) => item == null || !item.isFinite)) return;
-    state = state.copyWith(
-      candidatasVazaoLs: List.unmodifiable(candidatas.cast<double>()),
-    );
+    final candidatas = parseCandidatasVazao(value);
+    if (candidatas == null) return;
+    state = state.copyWith(candidatasVazaoLs: List.unmodifiable(candidatas));
+  }
+
+  /// Interpreta a lista de vazões candidatas preservando a vírgula decimal.
+  /// Retorna null quando sobra texto que não é número nem separador.
+  static List<double>? parseCandidatasVazao(String value) {
+    final matches = RegExp(r'[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)')
+        .allMatches(value);
+    final resultado = <double>[];
+    for (final match in matches) {
+      final numero = double.tryParse(match.group(0)!.replaceAll(',', '.'));
+      if (numero == null || !numero.isFinite) return null;
+      resultado.add(numero);
+    }
+    final sobra = value
+        .replaceAll(RegExp(r'[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)'), '')
+        .replaceAll(RegExp(r'[;,\s]'), '');
+    if (sobra.isNotEmpty) return null;
+    return resultado;
   }
 
   void setTexturaSolo(TexturaSolo value) =>
@@ -122,8 +136,10 @@ class BasinProjectController extends StateNotifier<ProjetoInundacao> {
       'cultura': cultura,
       'agronomia': agronomia == null
           ? null
-          : AgronomiaInundacao.fromMap({...agronomia.toMap(), 'cultura': cultura})
-                .toMap(),
+          : AgronomiaInundacao.fromMap({
+              ...agronomia.toMap(),
+              'cultura': cultura,
+            }).toMap(),
     });
   }
 

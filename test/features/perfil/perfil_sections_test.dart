@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irrigasim/app/theme/app_theme.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 import 'package:irrigasim/features/cenarios/models/cenario_salvo.dart';
 import 'package:irrigasim/features/cenarios/providers/scenario_providers.dart';
 import 'package:irrigasim/features/perfil/perfil.dart';
@@ -60,6 +61,7 @@ void main() {
 
     expect(find.text('IRN calculada'), findsOneWidget);
     expect(find.text('Sulcos'), findsWidgets);
+    expect(find.byType(AppAssetIcon), findsNWidgets(3));
   });
 
   testWidgets('perfil mostra o total e o método favorito dos cenários', (
@@ -89,6 +91,10 @@ void main() {
     );
     expect(
       find.descendant(of: favoriteCard, matching: find.text('Faixas')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: favoriteCard, matching: find.byType(AppAssetIcon)),
       findsOneWidget,
     );
   });

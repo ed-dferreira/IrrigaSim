@@ -46,6 +46,14 @@ List<Widget> operacaoStep(CamposProjetoFaixa fields, ProjetoFaixa p) => [
     p.janelaFornecimentoHorasDia,
     'h/dia',
     optional: true,
+    regraExtra: (n) {
+      if (n > 24) return 'A janela não pode exceder 24 h por dia';
+      final inicio = p.inicioFornecimentoH;
+      if (inicio != null && inicio + n > 24) {
+        return 'A janela não pode ultrapassar o dia civil';
+      }
+      return null;
+    },
   ),
   fields.number(
     'inicioFornecimentoH',
@@ -54,6 +62,14 @@ List<Widget> operacaoStep(CamposProjetoFaixa fields, ProjetoFaixa p) => [
     'h (0–24)',
     optional: true,
     zero: true,
+    regraExtra: (n) {
+      if (n >= 24) return 'Use um horário entre 0 e 24 h';
+      final janela = p.janelaFornecimentoHorasDia;
+      if (janela != null && n + janela > 24) {
+        return 'A janela não pode ultrapassar o dia civil';
+      }
+      return null;
+    },
   ),
   TextFormField(
     key: const ValueKey('diasFornecimento'),

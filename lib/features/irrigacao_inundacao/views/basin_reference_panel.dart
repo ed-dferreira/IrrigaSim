@@ -11,9 +11,16 @@ import 'package:irrigasim/shared/irrigacao/widgets/auditable_widgets.dart';
 import 'package:irrigasim/shared/irrigacao/widgets/irrigation_project_components.dart';
 
 class BasinReferencePanel extends StatelessWidget {
-  const BasinReferencePanel({super.key, required this.projeto});
+  const BasinReferencePanel({
+    super.key,
+    required this.projeto,
+    this.exibirFormulas = true,
+  });
 
   final ProjetoInundacao projeto;
+
+  /// Quando falso, omite as fórmulas (usado nas telas finais de resultado).
+  final bool exibirFormulas;
 
   String _fmt(double? value, {int casas = 4}) {
     if (value == null) return '—';
@@ -27,14 +34,16 @@ class BasinReferencePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vazao = projeto.vazaoAplicadaLs ?? projeto.vazaoDisponivelLps;
+    final vazaoInformada =
+        projeto.vazaoAplicadaLs ?? projeto.vazaoDisponivelLps;
+    final vazao =
+        vazaoInformada != null && vazaoInformada.isFinite && vazaoInformada > 0
+        ? vazaoInformada
+        : null;
     final vib = projeto.vibMMin;
     double? areaHenderson;
     if (vazao != null && vib != null && vazao > 0 && vib > 0) {
-      areaHenderson = ReferenciaHenderson.area(
-        vazao * 3.6,
-        vib * 60 * 1000,
-      );
+      areaHenderson = ReferenciaHenderson.area(vazao * 3.6, vib * 60 * 1000);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,16 +72,17 @@ class BasinReferencePanel extends StatelessWidget {
           pagina: '${TabelasReferencia.paginaHenderson}',
           icon: AppIcons.projetoSolo,
           children: [
-            IrrigationAuditRow(
-              'Fórmula',
-              ReferenciaHenderson.formula,
-              detail:
-                  'A em ${ReferenciaHenderson.unidadeArea}, '
-                  'Q em ${ReferenciaHenderson.unidadeVazao} e '
-                  'VIB em ${ReferenciaHenderson.unidadeVib}; '
-                  '${ReferenciaHenderson.natureza}.',
-              pagina: '${TabelasReferencia.paginaHenderson}',
-            ),
+            if (exibirFormulas)
+              IrrigationAuditRow(
+                'Fórmula',
+                ReferenciaHenderson.formula,
+                detail:
+                    'A em ${ReferenciaHenderson.unidadeArea}, '
+                    'Q em ${ReferenciaHenderson.unidadeVazao} e '
+                    'VIB em ${ReferenciaHenderson.unidadeVib}; '
+                    '${ReferenciaHenderson.natureza}.',
+                pagina: '${TabelasReferencia.paginaHenderson}',
+              ),
             IrrigationAuditRow(
               'Área estimada',
               areaHenderson == null

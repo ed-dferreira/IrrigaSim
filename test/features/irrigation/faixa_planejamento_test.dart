@@ -163,6 +163,23 @@ void main() {
     expect(op.vazoesPorGrupoLs.last, closeTo(133.3333333, 1e-5));
   });
 
+  test('grade exige largura da faixa antes de montar candidatas', () {
+    final semLargura = ProjetoFaixa.fromMap({
+      ...base.toMap(),
+      'larguraM': null,
+    });
+    expect(
+      () => planning.explorar(semLargura, menorLsM: 1, maiorLsM: 2),
+      throwsA(
+        isA<ExcecaoModeloFaixa>().having(
+          (e) => e.status,
+          'status',
+          StatusValidacao.entradaInvalida,
+        ),
+      ),
+    );
+  });
+
   test('busca isolada testa submúltiplos, mantém exclusões e retorna melhor da grade', () async {
     final ready = base.copyWith(desnivelTransversalM: 0, alturaDiqueM: .1);
     final grid = await buscarAlternativas(ready);

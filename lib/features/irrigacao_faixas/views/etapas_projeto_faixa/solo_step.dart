@@ -31,14 +31,29 @@ List<Widget> soloStep(
   const Text(
     'O cenário identifica a origem; k, a e VIB devem ser informados para cada irrigação, sem misturar coeficientes.',
   ),
-  fields.number('k', 'Coeficiente de infiltração k', p.k, 'm/minᵃ'),
-  fields.number('a', 'Expoente a (entre 0 e 1)', p.a, ''),
+  // O cenário troca k, a e VIB no controlador; a chave força o campo a reler
+  // o valor programático em vez de manter o texto digitado no cenário anterior.
+  fields.number(
+    'k',
+    'Coeficiente de infiltração k',
+    p.k,
+    'm/minᵃ',
+    resetKey: p.cenarioInfiltracao.index,
+  ),
+  fields.number(
+    'a',
+    'Expoente a (entre 0 e 1)',
+    p.a,
+    '',
+    resetKey: p.cenarioInfiltracao.index,
+  ),
   fields.number(
     'vibMMin',
     'Velocidade de infiltração básica (VIB)',
     p.vibMMin,
     'm/min',
     zero: true,
+    resetKey: p.cenarioInfiltracao.index,
   ),
   fields.number(
     'uccPercentual',

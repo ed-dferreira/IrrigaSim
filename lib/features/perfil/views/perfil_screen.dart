@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:irrigasim/app/router/app_routes.dart';
 import 'package:irrigasim/core/theme/app_icons.dart';
+import 'package:irrigasim/core/theme/app_irrigation_icons.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 import 'package:irrigasim/features/cenarios/providers/scenario_providers.dart';
 import 'package:irrigasim/features/cenarios/services/resumo_cenarios.dart';
+import 'package:irrigasim/shared/irrigacao/models/irrigation_parameters.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/tamanho_fonte.dart';
@@ -67,7 +70,7 @@ class PerfilScreen extends ConsumerWidget {
                       const SizedBox(height: 16),
                       _StatisticsGrid(
                         totalSimulacoes: resumo.total,
-                        metodoFavorito: resumo.metodoMaisUsado?.nomeNoPerfil,
+                        metodoFavorito: resumo.metodoMaisUsado,
                       ),
                       const SizedBox(height: 16),
                       const _TutorialCard(),
@@ -398,15 +401,23 @@ class _UserAvatar extends StatelessWidget {
 
 class _StatisticsGrid extends StatelessWidget {
   final int totalSimulacoes;
-  final String? metodoFavorito;
+  final MetodoIrrigacao? metodoFavorito;
 
   const _StatisticsGrid({
     required this.totalSimulacoes,
     required this.metodoFavorito,
   });
 
+  String? get _metodoIconAsset => switch (metodoFavorito) {
+    MetodoIrrigacao.sulco => AppIrrigationIcons.metodoSulcos,
+    MetodoIrrigacao.faixa => AppIrrigationIcons.metodoFaixas,
+    MetodoIrrigacao.inundacao => AppIrrigationIcons.metodoInundacao,
+    null => null,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final favoritoLabel = metodoFavorito?.nomeNoPerfil ?? 'ainda não definido';
     return LayoutBuilder(
       builder: (context, constraints) {
         final twoColumns = constraints.maxWidth >= 520;
@@ -415,7 +426,7 @@ class _StatisticsGrid extends StatelessWidget {
             : constraints.maxWidth;
         return Semantics(
           label:
-              '$totalSimulacoes simulações salvas. Método favorito: ${metodoFavorito ?? 'ainda não definido'}',
+              '$totalSimulacoes simulações salvas. Método favorito: $favoritoLabel',
           child: Wrap(
             spacing: 12,
             runSpacing: 12,
@@ -432,9 +443,10 @@ class _StatisticsGrid extends StatelessWidget {
               SizedBox(
                 width: width,
                 child: _StatCard(
-                  value: metodoFavorito ?? '—',
+                  value: metodoFavorito?.nomeNoPerfil ?? '—',
                   label: 'Método favorito',
                   icon: AppIcons.simulations,
+                  iconAsset: _metodoIconAsset,
                   primary: false,
                 ),
               ),
@@ -449,14 +461,17 @@ class _StatisticsGrid extends StatelessWidget {
 class _StatCard extends StatelessWidget {
   final String value;
   final String label;
-  final IconData icon;
+  final IconData? icon;
+  final String? iconAsset;
   final bool primary;
   const _StatCard({
     required this.value,
     required this.label,
-    required this.icon,
+    this.icon,
+    this.iconAsset,
     required this.primary,
-  });
+  }) : assert(icon != null || iconAsset != null);
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -476,7 +491,15 @@ class _StatCard extends StatelessWidget {
                 color: foreground.withValues(alpha: .1),
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: Icon(icon, color: foreground),
+              child: iconAsset != null
+                  ? Center(
+                      child: AppAssetIcon(
+                        iconAsset!,
+                        color: foreground,
+                        size: 26,
+                      ),
+                    )
+                  : Icon(icon, color: foreground),
             ),
             const SizedBox(width: 14),
             Expanded(

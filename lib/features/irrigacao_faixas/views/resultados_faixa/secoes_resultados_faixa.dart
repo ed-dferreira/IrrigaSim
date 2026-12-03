@@ -36,7 +36,7 @@ String textoStatusBorder(StatusValidacao status) => switch (status) {
 };
 
 /// Seções auditáveis do resultado de faixa: indicadores, dados e hipóteses,
-/// avanço e recessão, fórmulas, perfil e balanço, auditoria e detalhes técnicos.
+/// avanço e recessão, perfil e balanço, auditoria e detalhes técnicos.
 List<Widget> secoesResultadoFaixa({
   required BuildContext context,
   required ProjetoFaixa project,
@@ -148,7 +148,7 @@ List<Widget> secoesResultadoFaixa({
       row('q0', '${f(project.vazaoUnitariaLsM!)} L/s/m'),
       row('Qfaixa', '${f(project.vazaoFaixaLs!)} L/s'),
       row(
-        'qmax F02',
+        'qmax',
         r.qmaxF02M3MinM == null
             ? 'Não informada (requer ρ1, ρ2 e Vmax)'
             : '${f(r.qmaxF02M3MinM!)} m³/min/m',
@@ -203,31 +203,13 @@ List<Widget> secoesResultadoFaixa({
         '${f(r.y0M)} m · ${f(r.r)} · ${f(r.sigmaZ)} · ${f(r.qfM3MinM)} m³/min/m',
       ),
     ]),
-    section('Fórmulas e critérios', [
-      const IrrigationFormulaCard(
-        formula: 'Correções editoriais E04 · E09 · E10 · E16',
-        description: 'Usa Sy=yf/L; separa tr=t0+ta de ti; fixa expoentes da p.43; e interpreta IRN como lâmina após conversão mm→m. E16 exige confirmação com a planilha original para reprodução oficial.',
-      ),
-      const IrrigationFormulaCard(
-        formula: 'I(τ) = k·τᵃ + VIB·τ',
-        description: 'Infiltração acumulada de Kostiakov–Lewis usada para obter a oportunidade alvo t0 (F06–F07).',
-      ),
-      const IrrigationFormulaCard(
-        formula: 'Ea = 100·(IRN·Xa + Vd)/(q0·ti)',
-        description: 'Verificação espacial do aproveitamento da água aplicada por metro de largura (F24).',
-      ),
-      const IrrigationFormulaCard(
-        formula: 'Dmax = 0,4·hn  ·  Wmax = Dmax/|St|',
-        description: 'Limite geométrico de desnível transversal e largura máxima quando há declividade transversal (pp. 13 e 19).',
-      ),
-    ], advanced: true),
     section('Perfil e balanço', [
       row(
         'Entrada · útil',
         '${f(r.volumeEntradaTotalM3)} · ${f(r.volumeUtilTotalM3)} m³',
       ),
       row(
-        'Infiltrado total Vi = útil + percolado',
+        'Infiltrado total (útil + percolado)',
         '${f((r.volumeUtilM3M + r.volumePercoladoM3M) * r.larguraM)} m³',
       ),
       row(
@@ -246,7 +228,7 @@ List<Widget> secoesResultadoFaixa({
         'Infiltração na região deficitária Vd',
         '${f(r.volumeDeficitarioM3M * project.larguraM!)} m³',
       ),
-      row('Infiltração final If (F21)', '${f(r.infiltracaoFinalM * 1000)} mm'),
+      row('Infiltração final', '${f(r.infiltracaoFinalM * 1000)} mm'),
       ExpansionTile(
         tilePadding: EdgeInsets.zero,
         title: const Text('Perfil amostrado'),
@@ -265,16 +247,16 @@ List<Widget> secoesResultadoFaixa({
     section('Auditoria e operação', [
       row('Desnível transversal D', '${f(geo.desnivelM)} m'),
       if (geo.limiteDesnivelM != null)
-        row('Dmáx = 0,4 hn', '${f(geo.limiteDesnivelM!)} m'),
+        row('Desnível máximo', '${f(geo.limiteDesnivelM!)} m'),
       if (geo.larguraMaximaM != null)
-        row('Wmáx = Dmáx/|St|', '${f(geo.larguraMaximaM!)} m'),
+        row('Largura máxima', '${f(geo.larguraMaximaM!)} m'),
       if (geo.diqueSuficiente != null)
         row(
           'Verificação do dique em relação a y0',
           geo.diqueSuficiente! ? 'Suficiente' : 'Insuficiente',
         ),
       row(
-        'Resíduo F07 · F09 · F19',
+        'Resíduo do balanço',
         '${r.residualOportunidadeM.toStringAsExponential(2)} m · ${r.residualAvancoM3M.toStringAsExponential(2)} m³/m · ${r.residualRecessaoMin.toStringAsExponential(2)} min',
       ),
       row(
@@ -287,8 +269,6 @@ List<Widget> secoesResultadoFaixa({
         'Núcleo numérico: segmentos · expoentes · integração',
         '${r.numerico.nSegmentos} · ${r.numerico.versaoExpoentesRecessao} · ${r.numerico.metodoIntegracao}',
       ),
-      for (final fonte in ResultadoFaixa.provenienciaHidraulicaExecutada)
-        row(fonte.id, fonte.descricao),
       if (project.periodoDias != null &&
           project.jornadaHoras != null &&
           project.mudancaMin != null &&

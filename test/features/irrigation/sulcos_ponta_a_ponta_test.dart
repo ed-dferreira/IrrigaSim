@@ -13,6 +13,7 @@ import 'package:irrigasim/features/cenarios/persistence/local_scenario_store.dar
 import 'package:irrigasim/features/cenarios/providers/scenario_providers.dart';
 import 'package:irrigasim/features/cenarios/services/scenario_service.dart';
 import 'package:irrigasim/features/home/views/home_screen.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 import 'package:irrigasim/features/irrigacao_sulcos/models/entradas_projeto.dart';
 import 'package:irrigasim/features/irrigacao_sulcos/models/indicadores_balanco.dart';
 import 'package:irrigasim/features/irrigacao_sulcos/viewmodels/controlador_parametros_sulco.dart';
@@ -108,6 +109,8 @@ void main() {
       await tester.tap(sulcos);
       await tester.pumpAndSettle();
       expect(find.text('Selecione o Tipo de Sulco'), findsOneWidget);
+      // Cada tipo de sulco usa o ícone ilustrado correspondente.
+      expect(find.byType(AppAssetIcon), findsNWidgets(6));
 
       // Tipo de sulco: o preset de sulcos comuns carrega os dados ilustrativos.
       await tester.tap(find.text('Sulcos Comuns'));
@@ -302,7 +305,7 @@ void main() {
   );
 
   testWidgets(
-    'tipo de sulco sem modelo é bloqueado com aviso, sem abrir resultados',
+    'tipo de sulco fechado usa os dados de simulação e abre resultados',
     (tester) async {
       await montarApp(tester);
 
@@ -317,10 +320,11 @@ void main() {
       await tester.tap(fechados);
       await tester.pumpAndSettle();
 
-      // O aviso de modelo indisponível aparece já na etapa de geometria.
+      // O aviso de modelo indisponível foi substituído pelos dados válidos.
+      expect(find.text('Dados de simulação'), findsOneWidget);
       expect(
         find.textContaining('Sulcos fechados não têm escoamento'),
-        findsOneWidget,
+        findsNothing,
       );
 
       for (var etapa = 0; etapa < 6; etapa++) {
@@ -333,13 +337,43 @@ void main() {
       await tester.tap(calcular);
       await tester.pumpAndSettle();
 
-      // A simulação falha de forma controlada: permanece no projeto e mostra
-      // o motivo, em vez de abrir uma tela de resultados enganosa.
-      expect(find.text('Resultados do projeto'), findsNothing);
-      expect(
-        find.textContaining('Sulcos fechados não têm escoamento'),
-        findsWidgets,
-      );
+      // A simulação com os dados pré-carregados abre a tela de resultados.
+      expect(find.text('Resultados do projeto'), findsOneWidget);
+      expect(find.text('Aplicação e desempenho'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'tipo de sulco em zigue-zague usa os dados de simulação e abre resultados',
+    (tester) async {
+      await montarApp(tester);
+
+      final sulcos = find.widgetWithText(InkWell, 'Sulcos').first;
+      await tester.ensureVisible(sulcos);
+      await tester.tap(sulcos);
+      await tester.pumpAndSettle();
+
+      final zigueZague = find.text('Sulcos em Zigue-zague');
+      await tester.ensureVisible(zigueZague);
+      await tester.pumpAndSettle();
+      await tester.tap(zigueZague);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dados de simulação'), findsOneWidget);
+
+      for (var etapa = 0; etapa < 6; etapa++) {
+        await confirmarEtapaAtual(tester);
+        await avancar(tester);
+      }
+      final calcular = find.text('Calcular projeto');
+      await tester.ensureVisible(calcular);
+      await tester.pumpAndSettle();
+      await tester.tap(calcular);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Resultados do projeto'), findsOneWidget);
+      expect(find.text('Aplicação e desempenho'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

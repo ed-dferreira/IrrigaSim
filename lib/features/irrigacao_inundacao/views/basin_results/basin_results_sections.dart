@@ -132,7 +132,7 @@ List<Widget> secoesResultadoBasin({
               ? 'Não informado'
               : f(project.agronomia?.kc),
           detail:
-              'Entra em ETc = ETo × Kc quando o método usa ETo.',
+              'Entra no cálculo da ETc quando o método usa ETo.',
         ),
         row(
           'Profundidade do sistema radicular z',
@@ -188,7 +188,7 @@ List<Widget> secoesResultadoBasin({
             project.etoMmDia == null
                 ? 'Não informado'
                 : '${f(project.etoMmDia)} mm/dia',
-            detail: 'Referência digitada; ETc = ETo × Kc.',
+            detail: 'Referência digitada para a demanda da cultura.',
           )
         else if (project.metodoEtc == MetodoEtc.blaneyCriddle)
           row(
@@ -264,7 +264,7 @@ List<Widget> secoesResultadoBasin({
             ),
           ],
           row(
-            'TR = IRN / (ETc − Pef)',
+            'TR (turno de rega)',
             project.turnoRegaIrnDias == null
                 ? 'Não calculado'
                 : '${f(project.turnoRegaIrnDias, casas: 1)} dias',
@@ -287,8 +287,8 @@ List<Widget> secoesResultadoBasin({
                 : '${f(r.metricas['Turno de rega'], casas: 1)} '
                       'dias',
             detail:
-                'TR = DTA · Z · f / ETc; a ETc vem do clima e '
-                'os campos de camada estão na etapa de Cultura.',
+                'A ETc vem do clima e os campos de camada estão '
+                'na etapa de Cultura.',
           ),
         ],
       ],
@@ -490,7 +490,7 @@ List<Widget> secoesResultadoBasin({
                 'Não presumido; lacuna preservada do quadro original.',
           ),
       ], icon: AppIcons.balancoHidrico),
-    BasinReferencePanel(projeto: project),
+    BasinReferencePanel(projeto: project, exibirFormulas: false),
     section(
       'Métricas completas',
       [

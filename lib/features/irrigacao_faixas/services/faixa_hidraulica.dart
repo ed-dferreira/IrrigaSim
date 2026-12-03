@@ -217,8 +217,14 @@ class HidraulicaFaixa {
       final z0 = left.infiltracaoM, z1 = right.infiltracaoM;
       if (z0 >= irnM && z1 >= irnM) {
         adequado += dx;
-      } else if ((z0 >= irnM) != (z1 >= irnM) && z1 != z0) {
-        adequado += dx * (irnM - z0).abs() / (z1 - z0).abs();
+      } else if (z0 != z1) {
+        // Fração do segmento com I(x) ≥ IRN: à esquerda do cruzamento no
+        // declive descendente e à direita no ascendente.
+        if (z0 >= irnM) {
+          adequado += dx * (z0 - irnM) / (z0 - z1);
+        } else if (z1 >= irnM) {
+          adequado += dx * (z1 - irnM) / (z1 - z0);
+        }
       }
       final cross = (irnM - z0) / (z1 - z0);
       final regionalSplits = cross > 0 && cross < 1 && cross.isFinite

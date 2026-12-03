@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:irrigasim/core/theme/app_icons.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 
 import '../content/manual_operacao.dart';
 import '../models/artigo_tutorial.dart';
@@ -133,11 +134,17 @@ class _ArtigoCard extends StatelessWidget {
                       color: colors.primaryContainer,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Icon(
-                      artigo.icone,
-                      color: colors.onPrimaryContainer,
-                      size: 23,
-                    ),
+                    child: artigo.iconeAsset != null
+                        ? AppAssetIcon(
+                            artigo.iconeAsset!,
+                            color: colors.onPrimaryContainer,
+                            size: 26,
+                          )
+                        : Icon(
+                            artigo.icone,
+                            color: colors.onPrimaryContainer,
+                            size: 23,
+                          ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 import 'package:irrigasim/features/tutorial/content/manual_operacao.dart';
 import 'package:irrigasim/features/tutorial/models/artigo_tutorial.dart';
 import 'package:irrigasim/features/tutorial/routes.dart';
@@ -33,6 +34,7 @@ void main() {
     for (final artigo in manualOperacao) {
       expect(find.text(artigo.titulo), findsWidgets, reason: artigo.id);
     }
+    expect(find.byType(AppAssetIcon), findsWidgets);
   });
 
   testWidgets('tocar em um artigo do índice abre o artigo', (tester) async {

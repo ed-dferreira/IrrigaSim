@@ -129,10 +129,10 @@ class CenarioImportador {
       ),
       'laminaMedia':
           _numeroObrigatorio(
-                campos['Lâmina média infiltrada (mm)'],
-                campo: 'Lâmina média infiltrada (mm)',
-              ) /
-              1000,
+            campos['Lâmina média infiltrada (mm)'],
+            campo: 'Lâmina média infiltrada (mm)',
+          ) /
+          1000,
       'laminaRequerida': laminaRequerida,
       'tempoAvanco': _numeroObrigatorio(
         campos['Tempo de avanço (min)'],
@@ -240,7 +240,10 @@ class CenarioImportador {
       // Padrão pt-BR: ponto de milhar (se houver) sai, vírgula vira ponto.
       texto = texto.replaceAll('.', '').replaceAll(',', '.');
     }
-    return double.tryParse(texto);
+    final numero = double.tryParse(texto);
+    // `double.tryParse` aceita "NaN" e "Infinity"; esses valores quebrariam
+    // a interface (por exemplo, `.toInt()` nos cartões), então são inválidos.
+    return numero != null && numero.isFinite ? numero : null;
   }
 
   /// Analisa o CSV completo respeitando aspas: células entre `"..."` podem

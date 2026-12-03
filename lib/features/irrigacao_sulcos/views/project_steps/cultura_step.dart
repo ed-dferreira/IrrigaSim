@@ -23,56 +23,49 @@ class CulturaStep extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(provedorParametrosSulco.notifier);
-    // A grade só precisa ser reinicializada quando a predefinição preenche
-    // os campos programaticamente; a record com os valores atuais muda de
-    // igualdade estrutural exatamente nesses casos (e a cada edição).
-    final revision = (
-      state.nomeCultura,
-      state.kc,
-      state.espacamentoFileirasM,
-      state.espacamentoPlantasM,
-      state.profundidadeRaizesCm,
-      state.fracaoAguaDisponivel,
-    );
+    // A revisão só muda quando uma predefinição (ou um cenário carregado)
+    // reescreve os valores em bloco. Edições digitadas preservam o foco.
+    final revision = state.revisaoCultura;
     return StepBentoCard(
       title: 'Cultura e sistema radicular',
       subtitle: 'Informações da cultura para estimativa de demanda hídrica.',
       icon: AppIcons.projetoCultura,
       accent: accent,
       child: CulturaStepForm(
-      nomeCultura: state.nomeCultura,
-      kc: state.kc,
-      espacamentoFileirasM: state.espacamentoFileirasM,
-      espacamentoPlantasM: state.espacamentoPlantasM,
-      profundidadeRaizesCm: state.profundidadeRaizesCm,
-      // Nome canônico do form difere do campo do estado do sulcos.
-      fracaoDisponivel: state.fracaoAguaDisponivel,
-      presetInicial: _presetSelecionado(state),
-      revision: revision,
-      onPresetSelecionado: (preset) {
-        controller.definirNomeCultura(preset.name);
-        for (final entry in {
-          'kc': preset.kc,
-          'espacamentoFileirasM': preset.rows,
-          'espacamentoPlantasM': preset.plants,
-          'profundidadeRaizesCm': preset.roots,
-          'fracaoAguaDisponivel': preset.fraction,
-        }.entries) {
-          controller.atualizarCampo(
-            campo: entry.key,
-            valor: entry.value.toString(),
-          );
-        }
-      },
-      onCampoAlterado: (campo, texto) => controller.atualizarCampo(
-        campo: campo == 'fracaoDisponivel' ? 'fracaoAguaDisponivel' : campo,
-        valor: texto,
-      ),
-      onNomeAlterado: controller.definirNomeCultura,
-      footer: LaminaRequeridaCard(
-        resultado: state.laminaRequeridaResultado,
-        areaHectares: state.areaHectares,
-      ),
+        nomeCultura: state.nomeCultura,
+        kc: state.kc,
+        espacamentoFileirasM: state.espacamentoFileirasM,
+        espacamentoPlantasM: state.espacamentoPlantasM,
+        profundidadeRaizesCm: state.profundidadeRaizesCm,
+        // Nome canônico do form difere do campo do estado do sulcos.
+        fracaoDisponivel: state.fracaoAguaDisponivel,
+        presetInicial: _presetSelecionado(state),
+        revision: revision,
+        onPresetSelecionado: (preset) {
+          controller.definirNomeCultura(preset.name);
+          for (final entry in {
+            'kc': preset.kc,
+            'espacamentoFileirasM': preset.rows,
+            'espacamentoPlantasM': preset.plants,
+            'profundidadeRaizesCm': preset.roots,
+            'fracaoAguaDisponivel': preset.fraction,
+          }.entries) {
+            controller.atualizarCampo(
+              campo: entry.key,
+              valor: entry.value.toString(),
+            );
+          }
+          controller.revisarCultura();
+        },
+        onCampoAlterado: (campo, texto) => controller.atualizarCampo(
+          campo: campo == 'fracaoDisponivel' ? 'fracaoAguaDisponivel' : campo,
+          valor: texto,
+        ),
+        onNomeAlterado: controller.definirNomeCultura,
+        footer: LaminaRequeridaCard(
+          resultado: state.laminaRequeridaResultado,
+          areaHectares: state.areaHectares,
+        ),
       ),
     );
   }

@@ -30,7 +30,6 @@ class SimuladorInundacaoPermanente {
         params.evapotranspiracaoMmDia,
       ),
     );
-    final adoptedTurnDays = max(1.0, turnoDias).toDouble();
     final fluxos = _doNucleo(
       () => continua(
         porosidade: params.porosidade,
@@ -39,7 +38,7 @@ class SimuladorInundacaoPermanente {
         etMmDia: params.evapotranspiracaoMmDia,
         kMmDia: params.condutividadeHidraulicaMmDia,
         areaHa: params.areaHectares,
-        turnoDias: adoptedTurnDays,
+        turnoDias: turnoDias,
       ),
     );
     final vazaoEnchimentoLs = fluxos.qeLS;
@@ -72,11 +71,11 @@ class SimuladorInundacaoPermanente {
       params.areaHectares,
     );
     final evapotranspirationDuringFillM3 = _volumeM3(
-      params.evapotranspiracaoMmDia * adoptedTurnDays,
+      params.evapotranspiracaoMmDia * turnoDias,
       params.areaHectares,
     );
     final percolationDuringFillM3 = _volumeM3(
-      params.condutividadeHidraulicaMmDia * adoptedTurnDays,
+      params.condutividadeHidraulicaMmDia * turnoDias,
       params.areaHectares,
     );
     final volumeEnchimentoM3 =
@@ -84,7 +83,8 @@ class SimuladorInundacaoPermanente {
         armazenamentoSuperficialM3 +
         evapotranspirationDuringFillM3 +
         percolationDuringFillM3;
-    final tempoEnchimentoH = volumeEnchimentoM3 / (params.vazaoDisponivelLps * 3.6);
+    final tempoEnchimentoH =
+        volumeEnchimentoM3 / (params.vazaoDisponivelLps * 3.6);
     final profundidadeAguaM = params.laminaSuperficialMm / 1000;
     final areaGeometriaM2 = params.comprimento * params.larguraOuEspacamento;
 
@@ -109,7 +109,7 @@ class SimuladorInundacaoPermanente {
     ];
 
     return SimulationResult(
-      eficiencia: eficienciaConducao,
+      eficiencia: applicationEfficiency,
       eficienciaRequerimento: 100,
       cuc: 0,
       du: 0,
@@ -123,7 +123,7 @@ class SimuladorInundacaoPermanente {
       alertaVazaoExcedida: alertas.isEmpty ? null : alertas.join(' '),
       anexos: {chaveAnexoChecagemOperacional: checagem},
       metricas: {
-        'Turno de rega': adoptedTurnDays,
+        'Turno de rega': turnoDias,
         'Área irrigada': params.areaHectares,
         'Vazão de enchimento': vazaoEnchimentoLs,
         'Vazão de manutenção': vazaoManutencaoLs,

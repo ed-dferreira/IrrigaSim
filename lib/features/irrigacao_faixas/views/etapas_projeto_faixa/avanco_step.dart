@@ -50,7 +50,14 @@ List<Widget> avancoStep(
     'Com ρ1, ρ2 e Vmax completos, calcula a vazão máxima não erosiva e avisa quando q0 excede.',
   ),
   fields.number('rho1F02', 'ρ1 (opcional)', p.rho1F02, '', optional: true),
-  fields.number('rho2F02', 'ρ2 (opcional)', p.rho2F02, '', optional: true),
+  fields.number(
+    'rho2F02',
+    'ρ2 (opcional)',
+    p.rho2F02,
+    '',
+    optional: true,
+    regraExtra: (n) => n == 2 ? 'ρ2 não pode ser 2 na forma transcrita' : null,
+  ),
   fields.number('vmaxF02', 'Vmax (opcional)', p.vmaxF02, '', optional: true),
   IrrigationLabeledField(
     label: 'Unidade de Vmax',
@@ -213,9 +220,9 @@ List<Widget> avancoStep(
       ),
       validator: (value) {
         if (value == null || value.trim().isEmpty) return null;
-        return DateTime.tryParse(value.trim()) == null
-            ? 'Use uma data ISO válida'
-            : null;
+        return dataIsoFaixaValida(value.trim())
+            ? null
+            : 'Use uma data ISO válida';
       },
       onChanged: (value) {
         fields.controller.setDataEnsaio(value);

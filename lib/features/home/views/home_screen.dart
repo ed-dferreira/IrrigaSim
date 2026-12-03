@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:irrigasim/app/router/app_routes.dart';
 import 'package:irrigasim/core/theme/app_icons.dart';
+import 'package:irrigasim/core/theme/app_irrigation_icons.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 import 'package:irrigasim/features/perfil/perfil.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -147,7 +149,7 @@ class _Metodo {
   final String title;
   final String description;
   final String ideal;
-  final IconData icon;
+  final String iconAsset;
   final _CardTone tone;
 
   const _Metodo({
@@ -155,7 +157,7 @@ class _Metodo {
     required this.title,
     required this.description,
     required this.ideal,
-    required this.icon,
+    required this.iconAsset,
     required this.tone,
   });
 }
@@ -166,7 +168,7 @@ const _metodos = <_Metodo>[
     title: 'Sulcos',
     description: 'Água conduzida em canais entre as linhas de cultivo.',
     ideal: 'Ideal para culturas em linha',
-    icon: AppIcons.sulco,
+    iconAsset: AppIrrigationIcons.metodoSulcos,
     tone: _CardTone.primary,
   ),
   _Metodo(
@@ -174,7 +176,7 @@ const _metodos = <_Metodo>[
     title: 'Faixas',
     description: 'Lâmina contínua aplicada em faixas do terreno.',
     ideal: 'Ideal para terrenos inclinados',
-    icon: AppIcons.faixa,
+    iconAsset: AppIrrigationIcons.metodoFaixas,
     tone: _CardTone.secondary,
   ),
   _Metodo(
@@ -182,7 +184,7 @@ const _metodos = <_Metodo>[
     title: 'Inundação',
     description: 'Alagamento controlado em talhões nivelados.',
     ideal: 'Ideal para áreas niveladas',
-    icon: AppIcons.inundacao,
+    iconAsset: AppIrrigationIcons.metodoInundacao,
     tone: _CardTone.tertiary,
   ),
 ];
@@ -301,7 +303,7 @@ class _CompactCardContent extends StatelessWidget {
     return Row(
       children: [
         _MethodIcon(
-          icon: metodo.icon,
+          iconAsset: metodo.iconAsset,
           foreground: foreground,
           size: 44,
           radius: 14,
@@ -371,7 +373,7 @@ class _WideCardContent extends StatelessWidget {
         Row(
           children: [
             _MethodIcon(
-              icon: metodo.icon,
+              iconAsset: metodo.iconAsset,
               foreground: foreground,
               size: 48,
               radius: 15,
@@ -423,13 +425,13 @@ class _WideCardContent extends StatelessWidget {
 }
 
 class _MethodIcon extends StatelessWidget {
-  final IconData icon;
+  final String iconAsset;
   final Color foreground;
   final double size;
   final double radius;
 
   const _MethodIcon({
-    required this.icon,
+    required this.iconAsset,
     required this.foreground,
     required this.size,
     required this.radius,
@@ -444,7 +446,13 @@ class _MethodIcon extends StatelessWidget {
         color: foreground.withValues(alpha: .10),
         borderRadius: BorderRadius.circular(radius),
       ),
-      child: Icon(icon, color: foreground),
+      child: Center(
+        child: AppAssetIcon(
+          iconAsset,
+          color: foreground,
+          size: size * .56,
+        ),
+      ),
     );
   }
 }

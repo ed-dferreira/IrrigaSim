@@ -92,6 +92,14 @@ class CulturaStepForm extends StatelessWidget {
     return null;
   }
 
+  String? _validarKc(String? texto) {
+    final n = double.tryParse((texto ?? '').replaceAll(',', '.'));
+    if (n == null || !n.isFinite) return 'Informe um número válido';
+    if (n <= 0) return 'Use valor positivo';
+    if (n > 1.4) return 'O valor máximo é 1,4';
+    return null;
+  }
+
   Widget _numero(
     String campo,
     String label,
@@ -183,7 +191,7 @@ class CulturaStepForm extends StatelessWidget {
                   'Coeficiente da cultura (Kc)',
                   kc,
                   helper: '0 a 1,4',
-                  validator: _validarPositivo,
+                  validator: _validarKc,
                 ),
               ),
               if (mostrarEspacamentos) ...[
@@ -228,10 +236,7 @@ class CulturaStepForm extends StatelessWidget {
           );
         },
       ),
-      for (final extra in extraFields) ...[
-        const SizedBox(height: 12),
-        extra,
-      ],
+      for (final extra in extraFields) ...[const SizedBox(height: 12), extra],
       if (footer != null) ...[const SizedBox(height: 12), footer!],
     ];
 

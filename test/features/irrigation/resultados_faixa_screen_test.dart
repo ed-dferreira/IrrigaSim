@@ -135,7 +135,7 @@ void main() {
       expect(find.textContaining('(entrada_invalida)'), findsWidgets);
       expect(find.textContaining('faixas-F01-F32-p43-v2'), findsOneWidget);
       expect(find.textContaining('Núcleo numérico'), findsWidgets);
-      expect(find.textContaining('F07'), findsWidgets);
+      expect(find.textContaining('Resíduo do balanço'), findsWidgets);
       expect(find.textContaining('L/s/m'), findsWidgets);
       expect(find.textContaining('Ea=Lf/Lm'), findsNothing);
       final r = result.resultadoFaixa!;

@@ -130,18 +130,23 @@ class PlanejamentoFaixa {
     double passoLsM = .05,
     String objetivo = 'Ea',
   }) {
-    final lt = p.comprimentoAreaM, wt = p.larguraAreaM, l = p.comprimentoM;
+    final lt = p.comprimentoAreaM,
+        wt = p.larguraAreaM,
+        l = p.comprimentoM,
+        w = p.larguraM;
     if (lt == null ||
         wt == null ||
         l == null ||
+        w == null ||
         l <= 0 ||
+        w <= 0 ||
         lt <= 0 ||
         wt <= 0 ||
         menorLsM <= 0 ||
         maiorLsM < menorLsM ||
         passoLsM <= 0 ||
         !{'Ea', 'Er'}.contains(objetivo) ||
-        [lt, wt, l, menorLsM, maiorLsM, passoLsM].any((v) => !v.isFinite)) {
+        [lt, wt, l, w, menorLsM, maiorLsM, passoLsM].any((v) => !v.isFinite)) {
       throw const ExcecaoModeloFaixa(
         StatusValidacao.entradaInvalida,
         'Área e grade de vazão inválidas.',

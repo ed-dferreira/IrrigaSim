@@ -52,7 +52,7 @@ void main() {
     expect(find.text('ETc adotada (digitação)'), findsOneWidget);
     expect(find.text('Efetiva adotada'), findsOneWidget);
     expect(find.text('IRN efetiva (informada)'), findsOneWidget);
-    expect(find.text('TR = IRN / (ETc − Pef)'), findsOneWidget);
+    expect(find.text('TR (turno de rega)'), findsOneWidget);
     // IRN informada e calculada coincidem: o G14 só exibe as duas ao divergir.
     expect(find.text('IRN informada prevalece'), findsNothing);
     expect(find.text('IRN calculada (auditoria)'), findsNothing);

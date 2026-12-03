@@ -72,14 +72,14 @@ class FurrowDetailsSection extends StatelessWidget {
                             ? 'Valor informado (cenário legado)'
                             : 'Estimativa pela derivada no fim da oportunidade',
                       OrigemVazaoReduzida.vib =>
-                        'F23 · VIB em mm/h${state.fator11Vib ? ' × 1,1' : ' sem fator 1,1'}',
+                        'Estimativa pela VIB em mm/h${state.fator11Vib ? ' × 1,1' : ' sem fator 1,1'}',
                       OrigemVazaoReduzida.somatorioEspacial =>
-                        'F24 · somatório espacial das estacas medidas (p.96)',
+                        'Somatório espacial das estacas medidas.',
                     },
                   ),
                   if (state.origemVazaoReduzida == OrigemVazaoReduzida.vib)
                     IrrigationAuditRow(
-                      'VIB usada em F23',
+                      'VIB usada na redução',
                       '${result.metricas['VIB usada na redução']?.toStringAsFixed(2) ?? '—'} mm/h',
                     ),
                   if (result.metricas['Demanda espacial no instante da troca']
@@ -88,7 +88,7 @@ class FurrowDetailsSection extends StatelessWidget {
                       'Demanda espacial na troca',
                       '${demanda.toStringAsFixed(3)} L/s',
                       detail:
-                          'F24 (p.96), taxas integradas nas estacas do ensaio.',
+                          'Taxas integradas nas estacas do ensaio.',
                     ),
                   IrrigationAuditRow(
                     'Atraso após avanço',
@@ -128,7 +128,7 @@ class FurrowDetailsSection extends StatelessWidget {
                       ? '${qmaxMetric.toStringAsFixed(3)} L/s'
                       : '—',
                   detail:
-                      'Textura: ${state.texturaSolo.displayName} — qmax = C / S0^a',
+                      'Textura: ${state.texturaSolo.displayName}',
                 ),
                 IrrigationAuditRow(
                   'Status da vazão',
@@ -172,10 +172,10 @@ class FurrowDetailsSection extends StatelessWidget {
                 IrrigationAuditRow(
                   'Tempo total de aplicação (Tt)',
                   '${(appTime ?? (ta + to)).toStringAsFixed(0)} min',
-                  detail: 'Ta + To',
+                  detail: 'Soma do avanço e da oportunidade',
                 ),
                 IrrigationAuditRow(
-                  'Relação ta/To',
+                  'Relação avanço/oportunidade',
                   to > 0 ? (ta / to).toStringAsFixed(2) : '—',
                   detail: to > 0
                       ? (ta / to <= 0.25

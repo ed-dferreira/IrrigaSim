@@ -127,9 +127,13 @@ void main() {
 
   test('declive ausente não é classificado como fora e E usa raiz', () {
     expect(
-      TipoSulcoInfo.para(TipoSulco.sulcos_em_zigue_zague).declividade
-          .classificar(1),
+      const LimitesDeclividade().classificar(1),
       FaixaDeclividade.naoInformada,
+    );
+    expect(
+      TipoSulcoInfo.para(TipoSulco.sulcos_em_zigue_zague).declividade
+          .classificar(3),
+      FaixaDeclividade.fora,
     );
     expect(
       TipoSulcoInfo.para(TipoSulco.sulcos_contorno)

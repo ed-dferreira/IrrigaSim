@@ -53,6 +53,7 @@ class CamposProjetoFaixa {
     bool optional = false,
     bool zero = false,
     int? resetKey,
+    String? Function(double)? regraExtra,
   }) => IrrigationNumberField(
     label: label,
     value: value,
@@ -77,7 +78,7 @@ class CamposProjetoFaixa {
           n != n.roundToDouble()) {
         return 'Informe um número inteiro';
       }
-      return null;
+      return regraExtra?.call(n);
     },
   );
 

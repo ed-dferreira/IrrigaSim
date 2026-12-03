@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:irrigasim/app/router/app_routes.dart';
 import 'package:irrigasim/core/theme/app_colors.dart';
 import 'package:irrigasim/app/theme/app_text_styles.dart';
+import 'package:irrigasim/core/theme/app_irrigation_icons.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 import 'package:irrigasim/features/irrigacao_sulcos/models/tipo_sulco_info.dart';
 import 'package:irrigasim/features/irrigacao_sulcos/models/tabela_corrugados.dart';
 import 'package:irrigasim/features/irrigacao_sulcos/viewmodels/controlador_parametros_sulco.dart';
@@ -174,13 +176,14 @@ class _TipoSulcoCard extends StatelessWidget {
 
   Color get _color => AppColors.sulco;
 
-  IconData get _icon => switch (tipo) {
-    TipoSulco.sulcos_comuns => Icons.straighten_rounded,
-    TipoSulco.sulcos_contorno => Icons.terrain_rounded,
-    TipoSulco.sulcos_corrugados => Icons.waves_rounded,
-    TipoSulco.sulcos_nivel_tabuleiros => Icons.grid_view_rounded,
-    TipoSulco.sulcos_nivel_fechados => Icons.lock_rounded,
-    TipoSulco.sulcos_em_zigue_zague => Icons.swap_calls_rounded,
+  String get _iconAsset => switch (tipo) {
+    TipoSulco.sulcos_comuns => AppIrrigationIcons.sulcoComum,
+    TipoSulco.sulcos_contorno => AppIrrigationIcons.sulcoContorno,
+    TipoSulco.sulcos_corrugados => AppIrrigationIcons.sulcoCorrugado,
+    TipoSulco.sulcos_nivel_tabuleiros =>
+      AppIrrigationIcons.sulcoNivelTabuleiros,
+    TipoSulco.sulcos_nivel_fechados => AppIrrigationIcons.sulcoNivelFechados,
+    TipoSulco.sulcos_em_zigue_zague => AppIrrigationIcons.sulcoZigueZague,
   };
 
   @override
@@ -207,7 +210,7 @@ class _TipoSulcoCard extends StatelessWidget {
                     color: _color.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(_icon, color: _color, size: 32),
+                  child: AppAssetIcon(_iconAsset, color: _color, size: 32),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
