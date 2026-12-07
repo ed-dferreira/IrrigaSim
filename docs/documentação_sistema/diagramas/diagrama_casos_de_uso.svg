@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1310" width="1200" height="1310" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+<marker id="open" markerWidth="12" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,0 L10,5 L1,10" fill="none" stroke="#3f5f82" stroke-width="1.3"/></marker>
+<marker id="gen" markerWidth="14" markerHeight="14" refX="13" refY="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,6.5 L1,12 z" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/></marker>
+</defs>
+<rect width="1200" height="1310" fill="#fff"/>
+<text x="40" y="46" font-size="24" font-weight="700" fill="#1f2933">IrrigaSIM — Diagrama de Casos de Uso</text>
+<text x="40" y="68" font-size="12.5" fill="#5a6b7d">Ator externo e objetivos do sistema · associações sem ponta de seta, conforme UML 2.5 · códigos RF referem-se ao documento de requisitos v2.0</text>
+<rect x="300" y="100" width="870" height="1110" fill="#f9fbfd" stroke="#7b8fa6" stroke-width="2"/>
+<text x="316" y="124" font-size="14" font-weight="700" fill="#34495e">IrrigaSIM</text>
+<text x="316" y="152" font-size="10" font-weight="700" letter-spacing="0.8" fill="#5a6b7d">SIMULAÇÃO</text>
+<line x1="300" y1="482" x2="1170" y2="482" stroke="#b8c4d2" stroke-dasharray="5 4"/>
+<text x="316" y="500" font-size="10" font-weight="700" letter-spacing="0.8" fill="#5a6b7d">GERENCIAMENTO DE CENÁRIOS</text>
+<line x1="300" y1="984" x2="1170" y2="984" stroke="#b8c4d2" stroke-dasharray="5 4"/>
+<text x="316" y="1002" font-size="10" font-weight="700" letter-spacing="0.8" fill="#5a6b7d">PERFIL E APOIO</text>
+<line x1="150" y1="650" x2="362" y2="170" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="270" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="370" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="540" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="605" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="670" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="735" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="800" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="865" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="930" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="1035" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="1100" stroke="#3f5f82" stroke-width="1.2"/>
+<line x1="150" y1="650" x2="362" y2="1165" stroke="#3f5f82" stroke-width="1.2"/>
+<ellipse cx="470" cy="170" rx="108" ry="30" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="169" text-anchor="middle" font-size="13" fill="#1f2933">Simular por sulcos</text>
+<text x="470" y="184" text-anchor="middle" font-size="10" fill="#5a6b7d">RF04–RF10</text>
+<ellipse cx="470" cy="270" rx="108" ry="30" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="269" text-anchor="middle" font-size="13" fill="#1f2933">Simular por faixas</text>
+<text x="470" y="284" text-anchor="middle" font-size="10" fill="#5a6b7d">RF11–RF17</text>
+<ellipse cx="470" cy="370" rx="108" ry="30" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="369" text-anchor="middle" font-size="13" fill="#1f2933">Simular por inundação</text>
+<text x="470" y="384" text-anchor="middle" font-size="10" fill="#5a6b7d">RF18–RF24</text>
+<ellipse cx="470" cy="540" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="539" text-anchor="middle" font-size="13" fill="#1f2933">Salvar cenário</text>
+<text x="470" y="554" text-anchor="middle" font-size="10" fill="#5a6b7d">RF30</text>
+<ellipse cx="470" cy="605" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="604" text-anchor="middle" font-size="13" fill="#1f2933">Importar cenário CSV</text>
+<text x="470" y="619" text-anchor="middle" font-size="10" fill="#5a6b7d">RF38–RF39</text>
+<ellipse cx="470" cy="670" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="669" text-anchor="middle" font-size="13" fill="#1f2933">Listar e buscar cenários</text>
+<text x="470" y="684" text-anchor="middle" font-size="10" fill="#5a6b7d">RF31</text>
+<ellipse cx="470" cy="735" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="734" text-anchor="middle" font-size="13" fill="#1f2933">Visualizar e editar cenário</text>
+<text x="470" y="749" text-anchor="middle" font-size="10" fill="#5a6b7d">RF03, RF32</text>
+<ellipse cx="470" cy="800" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="799" text-anchor="middle" font-size="13" fill="#1f2933">Excluir cenário</text>
+<text x="470" y="814" text-anchor="middle" font-size="10" fill="#5a6b7d">RF32</text>
+<ellipse cx="470" cy="865" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="864" text-anchor="middle" font-size="13" fill="#1f2933">Comparar cenários</text>
+<text x="470" y="879" text-anchor="middle" font-size="10" fill="#5a6b7d">RF33</text>
+<ellipse cx="470" cy="930" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="929" text-anchor="middle" font-size="13" fill="#1f2933">Exportar cenário</text>
+<text x="470" y="944" text-anchor="middle" font-size="10" fill="#5a6b7d">RF35–RF37</text>
+<ellipse cx="470" cy="1035" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="1034" text-anchor="middle" font-size="13" fill="#1f2933">Gerenciar perfil</text>
+<text x="470" y="1049" text-anchor="middle" font-size="10" fill="#5a6b7d">RF40</text>
+<ellipse cx="470" cy="1100" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="1099" text-anchor="middle" font-size="13" fill="#1f2933">Configurar acessibilidade</text>
+<text x="470" y="1114" text-anchor="middle" font-size="10" fill="#5a6b7d">RF41</text>
+<ellipse cx="470" cy="1165" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="470" y="1164" text-anchor="middle" font-size="13" fill="#1f2933">Consultar tutorial interativo</text>
+<text x="470" y="1179" text-anchor="middle" font-size="10" fill="#5a6b7d">RF42</text>
+<ellipse cx="770" cy="270" rx="125" ry="30" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="770" y="269" text-anchor="middle" font-size="13" font-style="italic" fill="#1f2933">Simular irrigação por superfície</text>
+<text x="770" y="284" text-anchor="middle" font-size="10" fill="#5a6b7d">(abstrato)</text>
+<line x1="539" y1="193" x2="697" y2="245.6" stroke="#3f5f82" stroke-width="1.2" marker-end="url(#gen)"/>
+<line x1="578" y1="270" x2="645" y2="270" stroke="#3f5f82" stroke-width="1.2" marker-end="url(#gen)"/>
+<line x1="539" y1="347" x2="697" y2="294.4" stroke="#3f5f82" stroke-width="1.2" marker-end="url(#gen)"/>
+<ellipse cx="1030" cy="170" rx="125" ry="30" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="1030" y="169" text-anchor="middle" font-size="13" fill="#1f2933">Configurar e validar parâmetros</text>
+<text x="1030" y="184" text-anchor="middle" font-size="10" fill="#5a6b7d">RF25–RF27, RF43</text>
+<ellipse cx="1030" cy="370" rx="125" ry="30" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="1030" y="369" text-anchor="middle" font-size="13" fill="#1f2933">Visualizar resultados e auditoria</text>
+<text x="1030" y="384" text-anchor="middle" font-size="10" fill="#5a6b7d">RF28–RF29</text>
+<line x1="836" y1="244.5" x2="964" y2="195.5" stroke="#3f5f82" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="877.7" y="204" width="54.6" height="14" fill="#f9fbfd"/>
+<text x="905" y="214" text-anchor="middle" font-size="10.5" font-style="italic" fill="#5a6b7d">«include»</text>
+<line x1="836" y1="295.5" x2="964" y2="344.5" stroke="#3f5f82" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="877.7" y="332" width="54.6" height="14" fill="#f9fbfd"/>
+<text x="905" y="342" text-anchor="middle" font-size="10.5" font-style="italic" fill="#5a6b7d">«include»</text>
+<ellipse cx="770" cy="445" rx="120" ry="28" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="770" y="444" text-anchor="middle" font-size="13" fill="#1f2933">Consultar referência do método</text>
+<text x="770" y="459" text-anchor="middle" font-size="10" fill="#5a6b7d">RF15, RF22</text>
+<line x1="770" y1="417" x2="770" y2="300" stroke="#3f5f82" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="711.8" y="342" width="49.2" height="14" fill="#f9fbfd"/>
+<text x="758" y="352" text-anchor="end" font-size="10.5" font-style="italic" fill="#5a6b7d">«extend»</text>
+<rect x="641.6" y="356" width="119.4" height="14" fill="#f9fbfd"/>
+<text x="758" y="366" text-anchor="end" font-size="10.5" font-style="italic" fill="#5a6b7d">[faixas ou inundação]</text>
+<ellipse cx="800" cy="605" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="800" y="604" text-anchor="middle" font-size="13" fill="#1f2933">Revisar cenário importado</text>
+<text x="800" y="619" text-anchor="middle" font-size="10" fill="#5a6b7d">RF38</text>
+<line x1="578" y1="605" x2="692" y2="605" stroke="#3f5f82" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="607.7" y="588" width="54.6" height="14" fill="#f9fbfd"/>
+<text x="635" y="598" text-anchor="middle" font-size="10.5" font-style="italic" fill="#5a6b7d">«include»</text>
+<ellipse cx="800" cy="800" rx="108" ry="26" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="800" y="799" text-anchor="middle" font-size="13" fill="#1f2933">Confirmar exclusão</text>
+<text x="800" y="814" text-anchor="middle" font-size="10" fill="#5a6b7d">RF32</text>
+<line x1="578" y1="800" x2="692" y2="800" stroke="#3f5f82" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="607.7" y="783" width="54.6" height="14" fill="#f9fbfd"/>
+<text x="635" y="793" text-anchor="middle" font-size="10.5" font-style="italic" fill="#5a6b7d">«include»</text>
+<ellipse cx="800" cy="898" rx="100" ry="22" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="800" y="897" text-anchor="middle" font-size="13" fill="#1f2933">Exportar em CSV</text>
+<text x="800" y="912" text-anchor="middle" font-size="10" fill="#5a6b7d">RF35</text>
+<ellipse cx="800" cy="954" rx="100" ry="22" fill="#fff" stroke="#3f5f82" stroke-width="1.3"/>
+<text x="800" y="953" text-anchor="middle" font-size="13" fill="#1f2933">Exportar em PDF</text>
+<text x="800" y="968" text-anchor="middle" font-size="10" fill="#5a6b7d">RF36</text>
+<line x1="706.5" y1="906.5" x2="571" y2="921" stroke="#3f5f82" stroke-width="1.2" marker-end="url(#gen)"/>
+<line x1="706.5" y1="946.5" x2="571" y2="939" stroke="#3f5f82" stroke-width="1.2" marker-end="url(#gen)"/>
+<g stroke="#1f2933" stroke-width="1.6" fill="none"><circle cx="130" cy="630" r="11"/><line x1="130" y1="641" x2="130" y2="676"/><line x1="110" y1="650" x2="150" y2="650"/><line x1="130" y1="676" x2="110" y2="700"/><line x1="130" y1="676" x2="150" y2="700"/></g>
+<text x="130" y="722" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2933">Usuário</text>
+<path d="M40,1225 H720 L752,1245 V1287 H40 Z" fill="#fcf5dc" stroke="#c9b668"/>
+<path d="M720,1225 V1245 H752" fill="none" stroke="#c9b668"/>
+<text x="50" y="1243" font-size="10.5" fill="#5a4a10"><tspan font-weight='700'>Notação: o retângulo delimita o sistema; as elipses são casos de uso.</tspan> Associação ator–caso de uso: linha contínua, sem seta.</text>
+<text x="50" y="1258" font-size="10.5" fill="#5a4a10">«include»: comportamento obrigatório · «extend»: comportamento opcional · seta com triângulo vazado: generalização.</text>
+<text x="50" y="1273" font-size="10.5" fill="#5a4a10">Comportamentos do sistema, sem caso de uso próprio: RF01–RF02 (navegação), RF34 (exemplos/migração), RF44 (offline, sem login).</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTowZDMzYTI4My1hNjhmLTRhODAtOGM5Ni0zNjBhN2NhOWY4ZTcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLwDBIXWp6rZzc2OxWfF+OUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmMjA3MGJlNC00MTc0LTQ3OTctYjE3OC1mNDNhYWU1MDBjOTNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoXh1zUfgNRE4FIl1RP/dd7AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg+GhEVKn4I98G+fiAkVz41WwkKgSqjx8mcII27LtWb/ykZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaAPhuO5pcPaSUDo7uGq5INoAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIPQXh/Tv3qmc7D5RdeRBCrNF7ji5x+EDzHlWVt/x9GDHZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GS99Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjBkMzNhMjgzLWE2OGYtNGE4MC04Yzk2LTM2MGE3Y2E5ZjhlNy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjMzMjg3YTA2LTIwNzEtNDkyMi1iZGZlLWYzMGNiMzRiOTQ3NHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD4aERUqfgj3wb5+ICRXPjVbCQqBKqPHyZwgjbsu1Zv/KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggnKi4YIb04ZHh5BH7h6yw6v2vPEyIsrRfcW+xxG8z+6yiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggW5bZ+oVrI4LbkgKh1ctIs1/ForDR9zD56ZBWo1P0mgx0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQJxIzQJbNyVf6K2WX8Sm9pMphx/+mf/FxkW5ksnm+FG4Vx0mnbYhRilUVzZCl3Z4RX8zcf2yM5roM4sOFOLE38I=</c2pa:manifest></metadata></svg>
