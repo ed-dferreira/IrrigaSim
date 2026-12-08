@@ -54,6 +54,11 @@ class _FakeScenarioService implements ScenarioService {
   }
 
   @override
+  Future<void> excluirTodos() async {
+    _cenarios.clear();
+  }
+
+  @override
   Stream<List<CenarioSalvo>> observar() =>
       Stream.value(List.unmodifiable(_cenarios));
 }

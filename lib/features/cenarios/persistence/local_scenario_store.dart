@@ -82,6 +82,25 @@ class LocalScenarioStore {
     _controller.add(List.unmodifiable(_cenarios));
   }
 
+  /// Remove todos os cenários do banco e da memória.
+  ///
+  /// Usado pela ação de privacidade "Apagar meus dados". A exclusão é
+  /// best-effort no disco: se o banco estiver indisponível, a lista em
+  /// memória ainda é esvaziada e o app continua funcionando.
+  Future<void> excluirTodos() async {
+    await _garantirCarregado();
+    _cenarios.clear();
+    final banco = _banco;
+    if (banco != null && !_falhaPersistente) {
+      try {
+        await banco.delete(_tabela);
+      } catch (_) {
+        // Sem acesso ao banco: segue operando em memória.
+      }
+    }
+    _controller.add(List.unmodifiable(_cenarios));
+  }
+
   Stream<List<CenarioSalvo>> observar() async* {
     await _garantirCarregado();
     yield List.unmodifiable(_cenarios);

@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/tamanho_fonte.dart';
 import '../viewmodels/perfil_controller.dart';
 import 'calculos_conteudo_section.dart';
+import 'privacidade_card.dart';
 
 const _appVersion = '1.0.0';
 
@@ -82,6 +83,10 @@ class PerfilScreen extends ConsumerWidget {
                       const _SectionHeader(title: 'Sobre'),
                       const SizedBox(height: 12),
                       const _AboutCard(),
+                      const SizedBox(height: 28),
+                      const _SectionHeader(title: 'Privacidade'),
+                      const SizedBox(height: 12),
+                      const PrivacidadeCard(),
                       const SizedBox(height: 28),
                       const _CalculosCard(),
                     ],

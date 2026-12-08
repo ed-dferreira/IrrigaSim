@@ -526,11 +526,11 @@ verificação final inclui inspeção e teste manual quando indicado.
 | RF37 | RN-G10 | RNF13, RNF14 | `test/features/cenarios/cenario_exportador_test.dart` |
 | RF38 | RN-G10, RN-C05 | RNF17, RNF33 | `test/features/cenarios/cenario_importador_test.dart` |
 | RF39 | RN-G03, RN-G10 | RNF17 | `test/features/cenarios/cenario_importador_test.dart` |
-| RF40 | RN-G09 | RNF22, RNF23 | `test/features/perfil/perfil_sections_test.dart` |
+| RF40 | RN-G09 | RNF22, RNF23 | `test/features/perfil/perfil_sections_test.dart`, `test/features/perfil/perfil_privacidade_test.dart` |
 | RF41 | — | RNF01, RNF02, RNF03, RNF04, RNF05 | `test/features/perfil/perfil_sections_test.dart`, `test/features/tutorial/tutorial_acessibilidade_test.dart` |
 | RF42 | — | RNF01, RNF02, RNF36 | `test/features/tutorial/tutorial_screen_test.dart` |
 | RF43 | RN-G01 | RNF32, RNF33, RNF34 | `test/shared/irrigation/formatacao_numerica_test.dart` |
-| RF44 | RN-G02, RN-G11 | RNF06, RNF07, RNF22, RNF23, RNF29 | `test/features/cenarios/local_scenario_store_persistence_test.dart` |
+| RF44 | RN-G02, RN-G11 | RNF06, RNF07, RNF22, RNF23, RNF24, RNF29 | `test/features/cenarios/local_scenario_store_persistence_test.dart`, `test/features/perfil/perfil_privacidade_test.dart` |
 
 ### 9.1 Cobertura das regras de negócio
 

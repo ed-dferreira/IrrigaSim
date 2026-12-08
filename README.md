@@ -99,6 +99,7 @@ cadastro, login ou backend e mantém perfil, preferências e cenários salvos no
   fonte, redução de animações e modo leitor de tela.
 - 📖 **Tutorial embutido** em Markdown, organizado por categorias, com atalhos para telas reais.
 - 🔒 **Sem login e sem backend**: apenas armazenamento local.
+- 🛡️ **Privacidade (LGPD)**: aviso de privacidade no app e ação para apagar perfil, preferências e cenários do dispositivo.
 
 ---
 

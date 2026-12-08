@@ -77,6 +77,18 @@ void main() {
     expect(lidos.map((c) => c.id), ['a2']);
   });
 
+  test('excluirTodos esvazia o banco e permanece vazio ao reabrir', () async {
+    final (conectar, _) = await criarBanco();
+    await conectar().salvar(cenario('a1', 'Um'));
+    await conectar().salvar(cenario('a2', 'Dois'));
+
+    await conectar().excluirTodos();
+    expect(await conectar().listar(), isEmpty);
+
+    final reaberto = await conectar().listar();
+    expect(reaberto, isEmpty);
+  });
+
   test('cenários de shared_preferences são migrados e a chave descartada',
       () async {
     final mapaMigracao = cenario('antigo', 'Recuperado').toMap();

@@ -87,6 +87,9 @@ class AppIcons {
   static const leitorDeTela = Icons.record_voice_over_rounded;
   static const tamanhoFonte = Icons.format_size_rounded;
   static const estatisticas = Icons.insights_rounded;
+  static const privacidade = Icons.shield_outlined;
+  static const avisoPrivacidade = Icons.policy_outlined;
+  static const apagarDados = Icons.delete_forever_rounded;
   static const abrirChangelog = Icons.open_in_new_rounded;
   static const abrirPerfilGitHub = Icons.open_in_new_rounded;
   static const abrirLinkExterno = Icons.open_in_new_rounded;
