@@ -63,7 +63,7 @@ que estudantes, professores, extensionistas e técnicos:
 - Listagem, busca, detalhes, edição, exclusão e comparação de cenários.
 - Exportação em **CSV** e **PDF A4**; importação de **CSV** gerado pelo próprio
   IrrigaSIM, com revisão antes de salvar.
-- Cenários de exemplo, migração de dados legados e tutorial embutido.
+- Migração de dados legados e tutorial embutido.
 - Preferências de acessibilidade: tema, alto contraste, negrito, tamanho da
   fonte, redução de animações e modo leitor de tela.
 - Funcionamento offline em Android, iOS, Web, Windows e Linux.
@@ -241,7 +241,7 @@ que estudantes, professores, extensionistas e técnicos:
 | **RF31** | O sistema deve listar e buscar cenários por nome ou método, com ordenação e estado vazio orientativo. | E |
 | **RF32** | O sistema deve permitir abrir, visualizar detalhes, editar e excluir cenários salvos, com confirmação antes da exclusão. | E |
 | **RF33** | O sistema deve comparar dois ou mais cenários **do mesmo método**, destacando as melhores métricas e exibindo gráficos comparativos. | I |
-| **RF34** | O sistema deve semear cenários de exemplo na primeira execução e migrar automaticamente cenários do formato legado em `SharedPreferences` para SQLite. | I |
+| **RF34** | O sistema deve migrar automaticamente cenários do formato legado em `SharedPreferences` para SQLite. | I |
 
 ### 6.7 Exportação, importação e compartilhamento
 

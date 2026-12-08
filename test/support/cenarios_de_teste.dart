@@ -1,7 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:irrigasim/features/cenarios/models/cenario_salvo.dart';
-import 'package:irrigasim/features/cenarios/services/scenario_service.dart';
 import 'package:irrigasim/features/irrigacao_faixas/models/faixa_projeto.dart';
 import 'package:irrigasim/features/irrigacao_faixas/services/executar_simulacao_faixa.dart';
 import 'package:irrigasim/features/irrigacao_inundacao/models/projeto_inundacao.dart';
@@ -10,37 +7,35 @@ import 'package:irrigasim/features/irrigacao_sulcos/models/entradas_projeto.dart
 import 'package:irrigasim/features/irrigacao_sulcos/viewmodels/coordenador_simulacao_sulcos.dart';
 import 'package:irrigasim/shared/irrigacao/models/irrigation_parameters.dart';
 
-final _chaveExemplos = 'cenarios_exemplos_carregados_v1';
-Future<void>? _semeaduraAndamento;
-
-/// Gera cenários de exemplo — dois por método de irrigação — executando os
-/// simuladores reais de cada método, para testar a interface (comparação,
-/// detalhes e resultados completos) com dados completos.
-class CenariosDeExemplo {
-  const CenariosDeExemplo();
+/// Gera cenários de apoio aos testes — dois por método de irrigação —
+/// executando os simuladores reais de cada método, para exercitar a
+/// interface (comparação, detalhes e resultados completos) com dados
+/// completos.
+class CenariosDeTeste {
+  const CenariosDeTeste();
 
   List<CenarioSalvo> gerar() {
-    final exemplos = <CenarioSalvo>[];
+    final cenarios = <CenarioSalvo>[];
 
     void adicionar(CenarioSalvo Function() criar) {
       try {
-        exemplos.add(criar());
+        cenarios.add(criar());
       } catch (_) {
-        // Um exemplo inválido não pode derrubar a interface; fica de fora.
+        // Um cenário inválido não pode derrubar a interface; fica de fora.
       }
     }
 
     adicionar(
       () => _sulco(
-        'exemplo-sulco-1',
-        'Exemplo Sulco · básico 1 L/s',
+        'teste-sulco-1',
+        'Teste Sulco · básico 1 L/s',
         _paramsSulcoBase,
       ),
     );
     adicionar(
       () => _sulco(
-        'exemplo-sulco-2',
-        'Exemplo Sulco · vazão 1,3 L/s',
+        'teste-sulco-2',
+        'Teste Sulco · vazão 1,3 L/s',
         _paramsSulcoBase.copyWith(
           vazao: 1.3,
           tempoAplicacao: 110,
@@ -51,15 +46,15 @@ class CenariosDeExemplo {
     );
     adicionar(
       () => _faixa(
-        'exemplo-faixa-1',
-        'Exemplo Faixa · perfil ilustrativo',
+        'teste-faixa-1',
+        'Teste Faixa · perfil ilustrativo',
         ProjetoFaixa.ilustrativo,
       ),
     );
     adicionar(
       () => _faixa(
-        'exemplo-faixa-2',
-        'Exemplo Faixa · vazão 10/3 L/s/m',
+        'teste-faixa-2',
+        'Teste Faixa · vazão 10/3 L/s/m',
         ProjetoFaixa.ilustrativo.copyWith(
           desnivelLongitudinalM: 0.4,
           vazaoUnitariaLsM: 10 / 3,
@@ -68,26 +63,22 @@ class CenariosDeExemplo {
     );
     adicionar(
       () => _inundacao(
-        'exemplo-inundacao-1',
-        'Exemplo Inundação · intermitente',
+        'teste-inundacao-1',
+        'Teste Inundação · intermitente',
         ProjetoInundacao.exemploAula8Intermitente(),
       ),
     );
     adicionar(
       () => _inundacao(
-        'exemplo-inundacao-2',
-        'Exemplo Inundação · permanente',
+        'teste-inundacao-2',
+        'Teste Inundação · permanente',
         ProjetoInundacao.exemploAula8Permanente(),
       ),
     );
-    return exemplos;
+    return cenarios;
   }
 
-  CenarioSalvo _sulco(
-    String id,
-    String nome,
-    IrrigationParameters parametros,
-  ) {
+  CenarioSalvo _sulco(String id, String nome, IrrigationParameters parametros) {
     final now = DateTime.now();
     final resultado = const CoordenadorSimulacaoSulcos().executar(parametros);
     return CenarioSalvo(
@@ -103,9 +94,7 @@ class CenariosDeExemplo {
 
   CenarioSalvo _faixa(String id, String nome, ProjetoFaixa projeto) {
     final now = DateTime.now();
-    final resultado = const SimuladorFaixas()(
-      projeto.toCompatParameters(),
-    );
+    final resultado = const SimuladorFaixas()(projeto.toCompatParameters());
     return CenarioSalvo(
       id: id,
       nome: nome,
@@ -136,7 +125,10 @@ class CenariosDeExemplo {
   /// Parâmetros base de sulco — mesmos valores já validados nos testes do
   /// balanço de sulco (resultados determinísticos e completos).
   static const _paramsSulcoBase = IrrigationParameters(
-    projetoMetodo: EntradasProjeto(desnivelLongitudinalM: 1.0, baseLongitudinalM: 200),
+    projetoMetodo: EntradasProjeto(
+      desnivelLongitudinalM: 1.0,
+      baseLongitudinalM: 200,
+    ),
     comprimento: 200,
     declividade: 0.005,
     larguraOuEspacamento: 0.9,
@@ -150,35 +142,4 @@ class CenariosDeExemplo {
     tempoAvancoMetadeMin: 35,
     tempoAvancoFinalMin: 90,
   );
-}
-
-/// Semeia os cenários de exemplo na primeira execução com a base vazia.
-class SemeadorDeExemplos {
-  final ScenarioService service;
-
-  const SemeadorDeExemplos(this.service);
-
-  /// Executa uma única vez por instalação: grava a marca em
-  /// `shared_preferences` e nunca repopula cenários excluídos pelo usuário.
-  Future<void> semearUmaVez() async {
-    return _semeaduraAndamento ??= _executar();
-  }
-
-  Future<void> _executar() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool(_chaveExemplos) ?? false) return;
-      final existentes = await service.listar();
-      if (existentes.isNotEmpty) {
-        await prefs.setBool(_chaveExemplos, true);
-        return;
-      }
-      for (final cenario in const CenariosDeExemplo().gerar()) {
-        await service.salvar(cenario);
-      }
-      await prefs.setBool(_chaveExemplos, true);
-    } catch (_) {
-      // Falha ao semear (simulador ou prefs) jamais impede a listagem.
-    }
-  }
 }

@@ -89,7 +89,6 @@ cadastro, login ou backend e mantém perfil, preferências e cenários salvos no
 - 📥 **Importação de CSV** gerado pelo próprio IrrigaSIM, com revisão antes de salvar.
 - 📤 **Exportação em CSV e PDF A4**, com compartilhamento nativo no Android/iOS, diálogo de gravação
   em plataformas com seletor de arquivos e download no navegador.
-- 🌱 **Cenários de exemplo** semeados na primeira execução para facilitar testes e demonstrações.
 - 🔄 **Migração** automática dos cenários do formato antigo em `SharedPreferences` para o SQLite.
 
 ### Perfil, tutorial e acessibilidade

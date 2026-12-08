@@ -77,6 +77,17 @@ void main() {
     expect(lidos.map((c) => c.id), ['a2']);
   });
 
+  test('cenários de exemplo semeados por versões antigas são removidos',
+      () async {
+    final (conectar, _) = await criarBanco();
+    await conectar().salvar(cenario('exemplo-sulco-1', 'Exemplo antigo'));
+    await conectar().salvar(cenario('a1', 'Cenário do usuário'));
+
+    final lidos = await conectar().listar();
+    expect(lidos.map((c) => c.id), ['a1']);
+    expect((await conectar().listar()).map((c) => c.id), ['a1']);
+  });
+
   test('excluirTodos esvazia o banco e permanece vazio ao reabrir', () async {
     final (conectar, _) = await criarBanco();
     await conectar().salvar(cenario('a1', 'Um'));

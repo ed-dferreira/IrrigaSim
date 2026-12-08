@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:irrigasim/app/codecs.dart';
-import 'package:irrigasim/features/cenarios/services/cenarios_exemplo.dart';
 import 'package:irrigasim/features/cenarios/models/cenario_salvo.dart';
 import 'package:irrigasim/features/cenarios/views/comparacao_cenarios.dart';
 import 'package:irrigasim/shared/irrigacao/models/irrigation_parameters.dart';
 import 'package:irrigasim/shared/irrigacao/models/simulation_result.dart';
+
+import '../../support/cenarios_de_teste.dart';
 
 CenarioSalvo _cenarioComparavel(
   String nome, {
@@ -22,7 +23,7 @@ CenarioSalvo _cenarioComparavel(
   Map<String, String> unidadesMetricas = const {},
   String resumo = '',
 }) {
-  final base = const CenariosDeExemplo().gerar().firstWhere(
+  final base = const CenariosDeTeste().gerar().firstWhere(
     (item) => item.metodo == MetodoIrrigacao.sulco,
   );
   return base.copyWith(
@@ -53,7 +54,7 @@ void main() {
   testWidgets('a comparação oferece as abas de gráficos comparativos', (
     tester,
   ) async {
-    final sulcos = const CenariosDeExemplo()
+    final sulcos = const CenariosDeTeste()
         .gerar()
         .where((cenario) => cenario.metodo.name == 'sulco')
         .toList();
@@ -66,19 +67,19 @@ void main() {
     // Abas de barras sempre presentes.
     expect(find.text('Desempenho'), findsOneWidget);
     expect(find.text('Balanço de água'), findsOneWidget);
-    // Séries hidráulicas presentes quando os exemplos têm dados.
+    // Séries hidráulicas presentes quando os cenários têm dados.
     expect(find.text('Avanço'), findsOneWidget);
     expect(find.text('Perfil de lâminas'), findsOneWidget);
 
     // A aba inicial (Desempenho) exibe um cenário na legenda e o eixo %.
     expect(find.text('%'), findsWidgets);
-    expect(find.text('Exemplo Sulco · básico 1 L/s'), findsWidgets);
+    expect(find.text('Teste Sulco · básico 1 L/s'), findsWidgets);
   });
 
   testWidgets('mostra contagem, método e tabelas de métricas e parâmetros', (
     tester,
   ) async {
-    final sulcos = const CenariosDeExemplo()
+    final sulcos = const CenariosDeTeste()
         .gerar()
         .where((cenario) => cenario.metodo == MetodoIrrigacao.sulco)
         .toList();
@@ -110,7 +111,7 @@ void main() {
   });
 
   testWidgets('adapta parâmetros ao método de faixa', (tester) async {
-    final faixas = const CenariosDeExemplo()
+    final faixas = const CenariosDeTeste()
         .gerar()
         .where((cenario) => cenario.metodo == MetodoIrrigacao.faixa)
         .toList();
@@ -127,7 +128,7 @@ void main() {
   });
 
   testWidgets('adapta parâmetros ao método de inundação', (tester) async {
-    final inundacoes = const CenariosDeExemplo()
+    final inundacoes = const CenariosDeTeste()
         .gerar()
         .where((cenario) => cenario.metodo == MetodoIrrigacao.inundacao)
         .toList();
@@ -311,7 +312,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final sulcos = const CenariosDeExemplo()
+    final sulcos = const CenariosDeTeste()
         .gerar()
         .where((cenario) => cenario.metodo == MetodoIrrigacao.sulco)
         .toList();

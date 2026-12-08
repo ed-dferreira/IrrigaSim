@@ -11,12 +11,13 @@ import 'package:irrigasim/features/cenarios/models/cenario_salvo.dart';
 import 'package:irrigasim/features/cenarios/providers/scenario_providers.dart';
 import 'package:irrigasim/features/cenarios/services/cenario_exportador.dart';
 import 'package:irrigasim/features/cenarios/services/cenario_importador.dart';
-import 'package:irrigasim/features/cenarios/services/cenarios_exemplo.dart';
 import 'package:irrigasim/features/cenarios/services/project_store.dart';
 import 'package:irrigasim/features/cenarios/services/scenario_service.dart';
 import 'package:irrigasim/features/cenarios/views/cenarios_screen.dart';
 import 'package:irrigasim/shared/irrigacao/models/irrigation_parameters.dart';
 import 'package:irrigasim/shared/irrigacao/models/simulation_result.dart';
+
+import '../../support/cenarios_de_teste.dart';
 
 class _FakeScenarioService implements ScenarioService {
   _FakeScenarioService([List<CenarioSalvo> cenarios = const []])
@@ -194,7 +195,7 @@ CenarioSalvo _cenario(
   MetodoIrrigacao metodo = MetodoIrrigacao.sulco,
   String? id,
 }) {
-  final cenario = const CenariosDeExemplo().gerar().firstWhere(
+  final cenario = const CenariosDeTeste().gerar().firstWhere(
     (item) => item.metodo == metodo,
   );
   // Ids únicos por nome: ids repetidos colapsariam a seleção de comparação.

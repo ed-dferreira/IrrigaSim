@@ -6,10 +6,11 @@ import 'package:irrigasim/features/cenarios/controllers/salvar_cenario_controlle
 import 'package:irrigasim/features/cenarios/models/cenario_salvo.dart';
 import 'package:irrigasim/features/cenarios/persistence/local_scenario_store.dart';
 import 'package:irrigasim/features/cenarios/providers/scenario_providers.dart';
-import 'package:irrigasim/features/cenarios/services/cenarios_exemplo.dart';
 import 'package:irrigasim/features/cenarios/services/scenario_service.dart';
 import 'package:irrigasim/features/cenarios/views/cenario_resultados_view.dart';
 import 'package:irrigasim/shared/irrigacao/models/irrigation_parameters.dart';
+
+import '../../support/cenarios_de_teste.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -47,7 +48,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final cenario = const CenariosDeExemplo().gerar().firstWhere(
+      final cenario = const CenariosDeTeste().gerar().firstWhere(
         (c) => c.metodo == MetodoIrrigacao.sulco,
       );
       final store = LocalScenarioStore();
@@ -78,7 +79,7 @@ void main() {
   testWidgets('abre os resultados completos de um cenário de faixa', (
     tester,
   ) async {
-    final cenario = const CenariosDeExemplo().gerar().firstWhere(
+    final cenario = const CenariosDeTeste().gerar().firstWhere(
       (c) => c.metodo == MetodoIrrigacao.faixa,
     );
     await pumpView(tester, cenario);
@@ -91,7 +92,7 @@ void main() {
   testWidgets('abre os resultados completos de um cenário de inundação', (
     tester,
   ) async {
-    final cenario = const CenariosDeExemplo().gerar().firstWhere(
+    final cenario = const CenariosDeTeste().gerar().firstWhere(
       (c) => c.metodo == MetodoIrrigacao.inundacao,
     );
     await pumpView(tester, cenario);
@@ -104,7 +105,7 @@ void main() {
   testWidgets('cenário de sulco sem entradas agronômicas não quebra a tela', (
     tester,
   ) async {
-    final original = const CenariosDeExemplo().gerar().firstWhere(
+    final original = const CenariosDeTeste().gerar().firstWhere(
       (c) => c.metodo == MetodoIrrigacao.sulco,
     );
     final cenario = original.copyWith(
