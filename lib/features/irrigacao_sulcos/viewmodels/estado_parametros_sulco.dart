@@ -93,6 +93,11 @@ class EstadoParametrosSulco {
   final double cicloSurtirMin;
   final double? larguraSulcoM;
   final double? profundidadeSulcoM;
+
+  /// Contador usado apenas para remontar os campos da etapa Cultura quando os
+  /// valores mudam programaticamente (predefinição ou cenário carregado).
+  /// Edições digitadas não incrementam, preservando o foco.
+  final int revisaoCultura;
   final SimulationResult? resultado;
   final bool executando;
   final String? erro;
@@ -177,6 +182,7 @@ class EstadoParametrosSulco {
     this.cicloSurtirMin = 30,
     this.larguraSulcoM,
     this.profundidadeSulcoM,
+    this.revisaoCultura = 0,
     this.resultado,
     this.executando = false,
     this.erro,
@@ -373,6 +379,7 @@ class EstadoParametrosSulco {
     double? profundidadeSulcoM,
     bool limparLarguraSulcoM = false,
     bool limparProfundidadeSulcoM = false,
+    int? revisaoCultura,
     SimulationResult? resultado,
     bool? executando,
     String? erro,
@@ -491,6 +498,7 @@ class EstadoParametrosSulco {
       profundidadeSulcoM: limparProfundidadeSulcoM
           ? null
           : profundidadeSulcoM ?? this.profundidadeSulcoM,
+      revisaoCultura: revisaoCultura ?? this.revisaoCultura,
       resultado: resultado,
       executando: executando ?? this.executando,
       erro: erro,

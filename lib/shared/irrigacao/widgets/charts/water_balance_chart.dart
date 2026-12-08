@@ -208,9 +208,14 @@ class WaterBalanceChart extends StatelessWidget {
           );
 
           if (compact) {
-            return Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [chart, const SizedBox(height: 8), legend],
+            // Em telas estreitas (ou com fonte ampliada) o gráfico e a
+            // legenda não cabem na altura fixa do cartão de gráficos. Um
+            // scroll interno preserva todo o conteúdo sem overflow.
+            return SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [chart, const SizedBox(height: 8), legend],
+              ),
             );
           }
           return Row(
@@ -252,10 +257,15 @@ class _LegendItem extends StatelessWidget {
       Expanded(child: Text(label)),
       if (detail != null) ...[
         const SizedBox(width: 6),
-        Text(
-          detail!,
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        Flexible(
+          child: Text(
+            detail!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
         ),
       ],
       const SizedBox(width: 8),

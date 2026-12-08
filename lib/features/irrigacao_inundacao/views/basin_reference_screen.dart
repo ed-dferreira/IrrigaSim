@@ -1,19 +1,23 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
-import 'package:irrigasim/core/theme/app_icons.dart';
 import 'package:markdown/markdown.dart' show ExtensionSet;
 
-const assetResumoInundacao =
-    'docs/Pacote_Inundacao/Resumo_irrigacao_por_inundacao.md';
+import '../content/resumo_inundacao_aula8.dart';
 
 /// Equivalente a `MarkdownStyleSheet.fromTheme`, mas construído a partir do
 /// `ThemeData` do `material_ui`. O `flutter_markdown` ainda usa os tipos do
 /// Material do SDK, então não é possível passar o tema da aplicação direto.
 MarkdownStyleSheet _estiloMarkdown(ThemeData theme) {
   final corpo = theme.textTheme.bodyMedium ?? const TextStyle(fontSize: 14);
+  final colors = theme.colorScheme;
   return MarkdownStyleSheet(
-    a: const TextStyle(color: Colors.blue),
+    // Links com sublinhado e cor de contraste do tema (WCAG 1.4.1/1.4.3):
+    // a distinção não depende apenas da cor.
+    a: TextStyle(
+      color: colors.primary,
+      decoration: TextDecoration.underline,
+      decorationColor: colors.primary,
+    ),
     p: corpo,
     pPadding: EdgeInsets.zero,
     code: corpo.copyWith(
@@ -38,7 +42,7 @@ MarkdownStyleSheet _estiloMarkdown(ThemeData theme) {
     del: const TextStyle(decoration: TextDecoration.lineThrough),
     blockquote: corpo,
     img: corpo,
-    checkbox: corpo.copyWith(color: theme.colorScheme.primary),
+    checkbox: corpo.copyWith(color: colors.primary),
     blockSpacing: 8,
     listIndent: 24,
     listBullet: corpo,
@@ -53,12 +57,12 @@ MarkdownStyleSheet _estiloMarkdown(ThemeData theme) {
     tableCellsDecoration: const BoxDecoration(),
     blockquotePadding: const EdgeInsets.all(8),
     blockquoteDecoration: BoxDecoration(
-      color: Colors.blue.shade100,
+      color: colors.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(2),
     ),
     codeblockPadding: const EdgeInsets.all(8),
     codeblockDecoration: BoxDecoration(
-      color: theme.cardTheme.color ?? theme.colorScheme.surface,
+      color: theme.cardTheme.color ?? colors.surface,
       borderRadius: BorderRadius.circular(2),
     ),
     horizontalRuleDecoration: BoxDecoration(
@@ -67,128 +71,29 @@ MarkdownStyleSheet _estiloMarkdown(ThemeData theme) {
   );
 }
 
-class BasinReferenceScreen extends StatefulWidget {
+/// Tela didática com o resumo da Aula 8.
+///
+/// O conteúdo é uma constante Dart (`resumoInundacaoAula8`), portanto a tela
+/// não depende de assets e continua disponível 100% offline (RNF06).
+class BasinReferenceScreen extends StatelessWidget {
   const BasinReferenceScreen({super.key});
-
-  @override
-  State<BasinReferenceScreen> createState() => _BasinReferenceScreenState();
-}
-
-class _BasinReferenceScreenState extends State<BasinReferenceScreen> {
-  static String? _cache;
-  late Future<String> _fonte;
-
-  @override
-  void initState() {
-    super.initState();
-    _fonte = _carregar();
-  }
-
-  Future<String> _carregar() async {
-    final cache = _cache;
-    if (cache != null) return cache;
-    final texto = await rootBundle.loadString(assetResumoInundacao);
-    if (texto.trim().isEmpty) {
-      throw const FormatException('Resumo da Aula 8 vazio.');
-    }
-    _cache = texto;
-    return texto;
-  }
-
-  void _tentarNovamente() {
-    setState(() {
-      _cache = null;
-      _fonte = _carregar();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Referência — Aula 8'),
-        actions: [
-          IconButton(
-            tooltip: 'Recarregar resumo',
-            onPressed: _tentarNovamente,
-            icon: const Icon(AppIcons.abrirChangelog),
+      appBar: AppBar(title: const Text('Referência — Aula 8')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 900),
+          child: Markdown(
+            data: resumoInundacaoAula8,
+            selectable: true,
+            extensionSet: ExtensionSet.gitHubFlavored,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 48),
+            styleSheet: _estiloMarkdown(theme),
           ),
-        ],
-      ),
-      body: FutureBuilder<String>(
-        future: _fonte,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(
-                    width: 32,
-                    height: 32,
-                    child: CircularProgressIndicator(strokeWidth: 3),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Carregando resumo da Aula 8…',
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-            );
-          }
-          if (snapshot.hasError) {
-            return Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        AppIcons.statusBloqueio,
-                        size: 48,
-                        color: theme.colorScheme.error,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Não foi possível carregar o resumo da Aula 8',
-                        style: theme.textTheme.titleMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '${snapshot.error}',
-                        style: theme.textTheme.bodyMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton.icon(
-                        onPressed: _tentarNovamente,
-                        icon: const Icon(AppIcons.projetoCalcular),
-                        label: const Text('Tentar novamente'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 900),
-              child: Markdown(
-                data: snapshot.data ?? '',
-                selectable: true,
-                extensionSet: ExtensionSet.gitHubFlavored,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 48),
-                styleSheet: _estiloMarkdown(theme),
-              ),
-            ),
-          );
-        },
+        ),
       ),
     );
   }

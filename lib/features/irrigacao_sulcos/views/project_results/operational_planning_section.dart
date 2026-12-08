@@ -32,7 +32,7 @@ class OperationalPlanningSection extends StatelessWidget {
         IrrigationAuditRow(
           'Tempo por parcela (TIP)',
           '${p.tipH.toStringAsFixed(4)} h (${(p.tipH * 60).toStringAsFixed(1)} min)',
-          detail: 'Ti/Tt + tempo entre parcelas',
+          detail: 'Fornecimento por sulco mais o tempo entre parcelas.',
         ),
         IrrigationAuditRow(
           'Parcelas completas por dia (NPD)',

@@ -87,16 +87,6 @@ class SeletorComprimento {
         );
         continue;
       }
-      if (!tipo.suportaEscoamentoTerminal) {
-        avaliacoes.add(
-          AvaliacaoComprimento(
-            comprimentoM: comp,
-            aprovado: false,
-            motivo: tipo.motivoSemSuporteTerminal,
-          ),
-        );
-        continue;
-      }
       final declividadeInfo = TipoSulcoInfo.para(tipo).declividade;
       if (declividadeInfo.classificar(declividadePercent) ==
           FaixaDeclividade.fora) {

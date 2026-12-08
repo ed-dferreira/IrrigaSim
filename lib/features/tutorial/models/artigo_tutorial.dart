@@ -21,6 +21,7 @@ class ArtigoTutorial {
     required this.resumo,
     required this.categoria,
     required this.icone,
+    this.iconeAsset,
     required this.secoes,
     this.atalhos = const [],
   });
@@ -30,6 +31,9 @@ class ArtigoTutorial {
   final String resumo;
   final CategoriaTutorial categoria;
   final IconData icone;
+
+  /// Ícone ilustrado em PNG. Quando informado, substitui [icone].
+  final String? iconeAsset;
   final List<SecaoTutorial> secoes;
   final List<AtalhoTutorial> atalhos;
 }
@@ -54,10 +58,14 @@ class AtalhoTutorial {
     required this.descricao,
     required this.rota,
     required this.icone,
+    this.iconeAsset,
   });
 
   final String rotulo;
   final String descricao;
   final String rota;
   final IconData icone;
+
+  /// Ícone ilustrado em PNG. Quando informado, substitui [icone].
+  final String? iconeAsset;
 }

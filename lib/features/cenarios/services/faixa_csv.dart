@@ -6,10 +6,10 @@ import 'package:irrigasim/features/irrigacao_faixas/services/faixa_ensaio_campo.
 String _escapar(String text) =>
     text.contains(RegExp('[;"\n]')) ? '"${text.replaceAll('"', '""')}"' : text;
 
-String borderTrialCsv(
-  BorderProject p,
-  BorderTrialResult r, {
-  BorderResult? simulacao,
+String csvEnsaioFaixa(
+  ProjetoFaixa p,
+  ResultadoEnsaioFaixa r, {
+  ResultadoFaixa? simulacao,
 }) => [
   'campo;valor;unidade',
   'modelo;ensaio medido p.45 F08;',
@@ -54,7 +54,7 @@ String borderTrialCsv(
   ],
 ].join('\n');
 
-String borderCsv(BorderProject p, BorderResult r) {
+String csvFaixa(ProjetoFaixa p, ResultadoFaixa r) {
   final numerico = r.numerico;
   final geoPendente = p.alturaDiqueM == null || p.laminaSuperficialM == null;
   final geoInvalida =
@@ -88,9 +88,9 @@ String borderCsv(BorderProject p, BorderResult r) {
   final lines = <String>[
     'campo;valor;unidade',
     'versao_entrada;${p.versao};',
-    'versao_equacoes;${BorderResult.versaoEquacoes};',
-    'documento_fonte;${BorderResult.documentoFonte};',
-    'paginas_fonte;${BorderResult.paginasFonte};',
+    'versao_equacoes;${ResultadoFaixa.versaoEquacoes};',
+    'documento_fonte;${ResultadoFaixa.documentoFonte};',
+    'paginas_fonte;${ResultadoFaixa.paginasFonte};',
     'status;${r.status.codigo};',
     'correcao_E04;aplicada;Sy=yf/L conforme pp.63/65;divisão por L',
     'correcao_E09;aplicada;tr=t0+ta e ti calculado separadamente;pp.43/64',
@@ -107,14 +107,14 @@ String borderCsv(BorderProject p, BorderResult r) {
           '${notice.pagina ?? ''}',
     // Proveniência por bloco e por fórmula executada (documento, página,
     // versão e origem medida/assumida/derivada).
-    for (final bloco in BorderResult.blocosFonte.entries.where(
+    for (final bloco in ResultadoFaixa.blocosFonte.entries.where(
       (entry) =>
           !entry.key.startsWith('F26') &&
           !entry.key.startsWith('F27') &&
           !entry.key.startsWith('Tabelas'),
     ))
       'bloco;${_escapar(bloco.key)};${bloco.value}',
-    for (final fonte in BorderResult.provenienciaHidraulicaExecutada)
+    for (final fonte in ResultadoFaixa.provenienciaHidraulicaExecutada)
       'formula_${fonte.id};${_escapar(fonte.descricao)};'
           '${fonte.pagina} · ${fonte.versao} · ${fonte.origem.name}',
     // Grupo numérico declarado e usado nesta execução.
@@ -248,18 +248,8 @@ String borderCsv(BorderProject p, BorderResult r) {
             : 'informada',
       ),
       ('vazaoDisponivelLs', p.vazaoDisponivelLs, 'L/s', 'informada'),
-      (
-        'rho1F02',
-        p.rho1F02,
-        'transcrito',
-        'usado na qmax alternativa F02',
-      ),
-      (
-        'rho2F02',
-        p.rho2F02,
-        'transcrito',
-        'usado na qmax alternativa F02',
-      ),
+      ('rho1F02', p.rho1F02, 'transcrito', 'usado na qmax alternativa F02'),
+      ('rho2F02', p.rho2F02, 'transcrito', 'usado na qmax alternativa F02'),
       (
         'vmaxF02',
         p.vmaxF02,

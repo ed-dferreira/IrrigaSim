@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:irrigasim/core/theme/app_icons.dart';
+import 'package:irrigasim/core/theme/app_irrigation_icons.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 
 import '../models/calculos_simulacao.dart';
 
@@ -22,7 +23,7 @@ class CalculosConteudoSection extends StatelessWidget {
         children: [
           for (final (index, modulo) in CalculosSimulacao.modulos.indexed) ...[
             if (index > 0) const SizedBox(height: 22),
-            _ModuloHeader(metodo: modulo.metodo, icone: _icone(modulo.metodo)),
+            _ModuloHeader(metodo: modulo.metodo),
             const SizedBox(height: 10),
             for (final calculo in modulo.calculos)
               Padding(
@@ -53,8 +54,8 @@ class CalculosConteudoSection extends StatelessWidget {
                     color: colors.primaryContainer,
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: Icon(
-                    _icone(modulo.metodo),
+                  child: _ModuloIcone(
+                    metodo: modulo.metodo,
                     color: colors.onPrimaryContainer,
                     size: 22,
                   ),
@@ -83,20 +84,40 @@ class CalculosConteudoSection extends StatelessWidget {
       ],
     );
   }
+}
 
-  IconData _icone(String metodo) => switch (metodo) {
-    'Sulcos' => AppIcons.sulco,
-    'Faixas' => AppIcons.faixa,
-    'Inundação' => AppIcons.inundacao,
-    _ => Icons.calculate_outlined,
+class _ModuloIcone extends StatelessWidget {
+  final String metodo;
+  final Color color;
+  final double size;
+
+  const _ModuloIcone({
+    required this.metodo,
+    required this.color,
+    required this.size,
+  });
+
+  String? get _asset => switch (metodo) {
+    'Sulcos' => AppIrrigationIcons.metodoSulcos,
+    'Faixas' => AppIrrigationIcons.metodoFaixas,
+    'Inundação' => AppIrrigationIcons.metodoInundacao,
+    _ => null,
   };
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = _asset;
+    if (asset != null) {
+      return AppAssetIcon(asset, color: color, size: size + 2);
+    }
+    return Icon(Icons.calculate_outlined, color: color, size: size);
+  }
 }
 
 class _ModuloHeader extends StatelessWidget {
   final String metodo;
-  final IconData icone;
 
-  const _ModuloHeader({required this.metodo, required this.icone});
+  const _ModuloHeader({required this.metodo});
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +132,11 @@ class _ModuloHeader extends StatelessWidget {
             color: colors.primaryContainer,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icone, color: colors.onPrimaryContainer, size: 20),
+          child: _ModuloIcone(
+            metodo: metodo,
+            color: colors.onPrimaryContainer,
+            size: 20,
+          ),
         ),
         const SizedBox(width: 10),
         Expanded(

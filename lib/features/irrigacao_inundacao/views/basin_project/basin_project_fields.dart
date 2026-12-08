@@ -15,6 +15,7 @@ class BasinProjectFields {
   BasinProjectFields({required this.ref, required this.unconfirm});
 
   final WidgetRef ref;
+
   /// Limpa a confirmação da etapa atual (chamado em qualquer edição).
   final VoidCallback unconfirm;
 
@@ -132,7 +133,7 @@ ResultadoContinua? fluxoPermanente(ProjetoInundacao project) {
       etMmDia: etMmDia,
       kMmDia: kMmDia,
       areaHa: areaHa,
-      turnoDias: tr < 1 ? 1.0 : tr,
+      turnoDias: tr,
     );
   } on ArgumentError {
     return null;

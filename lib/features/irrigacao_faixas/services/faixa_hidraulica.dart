@@ -4,8 +4,8 @@ import 'package:irrigasim/features/irrigacao_faixas/models/faixa_numerico.dart';
 import 'package:irrigasim/features/irrigacao_faixas/models/faixa_projeto.dart';
 import 'package:irrigasim/features/irrigacao_faixas/models/faixa_resultado.dart';
 
-class BorderHydraulics {
-  const BorderHydraulics();
+class HidraulicaFaixa {
+  const HidraulicaFaixa();
 
   static double infiltracao(double t, double k, double a, double vib) =>
       t == 0 ? 0 : k * math.pow(t, a) + vib * t;
@@ -51,7 +51,7 @@ class BorderHydraulics {
 
   /// F02 no projeto: calculada apenas com o conjunto completo
   /// ρ1, ρ2 e Vmax (tudo ou nada); parâmetros inválidos desabilitam F02.
-  static double? vazaoMaximaF02DoProjeto(BorderProject p) {
+  static double? vazaoMaximaF02DoProjeto(ProjetoFaixa p) {
     final s0 = p.declividadeLongitudinal, n = p.rugosidadeN;
     if (p.vmaxF02 == null ||
         p.rho1F02 == null ||
@@ -78,7 +78,7 @@ class BorderHydraulics {
     double Function(double) f,
     double Function(double) derivative,
     double initial,
-    BorderNumericConfig numerico,
+    ConfiguracaoNumericaFaixa numerico,
     String step, {
     required String? pagina,
     List<double>? history,
@@ -88,16 +88,16 @@ class BorderHydraulics {
     for (var i = 0; i < numerico.maxIteracoes && f(hi) < 0; i++) {
       hi *= 2;
       if (!hi.isFinite || hi > 1e12) {
-        throw BorderModelException(
-          BorderStatus.foraDoDominio,
+        throw ExcecaoModeloFaixa(
+          StatusValidacao.foraDoDominio,
           '$step: raiz fora do domínio.',
           pagina: pagina,
         );
       }
     }
     if (f(hi) < 0) {
-      throw BorderModelException(
-        BorderStatus.foraDoDominio,
+      throw ExcecaoModeloFaixa(
+        StatusValidacao.foraDoDominio,
         '$step: não há raiz positiva.',
         pagina: pagina,
       );
@@ -121,8 +121,8 @@ class BorderHydraulics {
           ? candidate
           : (lo + hi) / 2;
     }
-    throw BorderModelException(
-      BorderStatus.semConvergencia,
+    throw ExcecaoModeloFaixa(
+      StatusValidacao.semConvergencia,
       '$step: sem convergência.',
       pagina: pagina,
     );
@@ -133,12 +133,12 @@ class BorderHydraulics {
     double k,
     double a,
     double vib, {
-    BorderNumericConfig numerico = BorderNumericConfig.padrao,
+    ConfiguracaoNumericaFaixa numerico = ConfiguracaoNumericaFaixa.padrao,
     List<double>? history,
   }) {
     if (!irnM.isFinite || irnM <= 0) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'IRN deve ser finita e positiva.',
       );
     }
@@ -155,7 +155,7 @@ class BorderHydraulics {
 
   /// Perfil τ/I por fração uniforme do comprimento; τ<0 é rejeitado, não
   /// convertido em módulo.
-  static List<BorderProfilePoint> montarPerfil({
+  static List<PontoPerfilFaixa> montarPerfil({
     required double comprimentoM,
     required double taFinalMin,
     required double r,
@@ -167,12 +167,12 @@ class BorderHydraulics {
     required double vib,
   }) {
     if (segmentos < 2) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'n_segmentos deve ser pelo menos 2.',
       );
     }
-    final perfil = <BorderProfilePoint>[];
+    final perfil = <PontoPerfilFaixa>[];
     for (var i = 0; i <= segmentos; i++) {
       final x = comprimentoM * i / segmentos;
       final fraction = x / comprimentoM;
@@ -182,20 +182,14 @@ class BorderHydraulics {
       final recessao = tdMin + (trFinalMin - tdMin) * fraction;
       final tau = recessao - avanco;
       if (tau < 0 || !tau.isFinite) {
-        throw const BorderModelException(
-          BorderStatus.foraDoDominio,
+        throw const ExcecaoModeloFaixa(
+          StatusValidacao.foraDoDominio,
           'Oportunidade local negativa.',
           pagina: 'pp. 45, 68',
         );
       }
       perfil.add(
-        BorderProfilePoint(
-          x,
-          avanco,
-          recessao,
-          tau,
-          infiltracao(tau, k, a, vib),
-        ),
+        PontoPerfilFaixa(x, avanco, recessao, tau, infiltracao(tau, k, a, vib)),
       );
     }
     return perfil;
@@ -204,14 +198,14 @@ class BorderHydraulics {
   /// Volume infiltrado (por metro de largura) repartido em útil, percolado e
   /// déficit. O método padrão insere o cruzamento da IRN antes dos trapézios
   /// (F23/F24); `trapezios` integra os segmentos sem esse ponto de divisão.
-  static BorderVolumes integrarPerfil(
-    List<BorderProfilePoint> perfil,
+  static VolumesFaixa integrarPerfil(
+    List<PontoPerfilFaixa> perfil,
     double irnM, {
-    String metodo = BorderNumericConfig.metodoIntegracaoPadrao,
+    String metodo = ConfiguracaoNumericaFaixa.metodoIntegracaoPadrao,
   }) {
-    if (!BorderNumericConfig.metodosIntegracao.contains(metodo)) {
-      throw BorderModelException(
-        BorderStatus.entradaInvalida,
+    if (!ConfiguracaoNumericaFaixa.metodosIntegracao.contains(metodo)) {
+      throw ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'Método de integração desconhecido: $metodo.',
       );
     }
@@ -223,8 +217,14 @@ class BorderHydraulics {
       final z0 = left.infiltracaoM, z1 = right.infiltracaoM;
       if (z0 >= irnM && z1 >= irnM) {
         adequado += dx;
-      } else if ((z0 >= irnM) != (z1 >= irnM) && z1 != z0) {
-        adequado += dx * (irnM - z0).abs() / (z1 - z0).abs();
+      } else if (z0 != z1) {
+        // Fração do segmento com I(x) ≥ IRN: à esquerda do cruzamento no
+        // declive descendente e à direita no ascendente.
+        if (z0 >= irnM) {
+          adequado += dx * (z0 - irnM) / (z0 - z1);
+        } else if (z1 >= irnM) {
+          adequado += dx * (z1 - irnM) / (z1 - z0);
+        }
       }
       final cross = (irnM - z0) / (z1 - z0);
       final regionalSplits = cross > 0 && cross < 1 && cross.isFinite
@@ -242,7 +242,7 @@ class BorderHydraulics {
         }
       }
       final splits =
-          (metodo == BorderNumericConfig.metodoIntegracaoPadrao &&
+          (metodo == ConfiguracaoNumericaFaixa.metodoIntegracaoPadrao &&
               cross > 0 &&
               cross < 1 &&
               cross.isFinite)
@@ -258,7 +258,7 @@ class BorderHydraulics {
             width * (math.max(irnM - zA, 0) + math.max(irnM - zB, 0)) / 2;
       }
     }
-    return BorderVolumes(
+    return VolumesFaixa(
       util,
       perc,
       deficit,
@@ -268,10 +268,10 @@ class BorderHydraulics {
     );
   }
 
-  BorderResult dimensionar(BorderProject p) {
+  ResultadoFaixa dimensionar(ProjetoFaixa p) {
     final impedimento = p.impedimento;
     if (impedimento != null) {
-      throw BorderModelException(
+      throw ExcecaoModeloFaixa(
         impedimento.status,
         impedimento.mensagem,
         pagina: impedimento.pagina,
@@ -285,8 +285,8 @@ class BorderHydraulics {
     final segmentos = numerico.nSegmentos;
     final values = [l, w, s, n, k, a, vib, q, irn, p.rInicial ?? 0.7];
     if (values.any((v) => !v.isFinite)) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'Entradas não finitas.',
       );
     }
@@ -302,8 +302,8 @@ class BorderHydraulics {
     final y0 = math.pow(q * q * n * n / (3600 * s), 0.3).toDouble();
     var r = p.rInicial ?? 0.7;
     if (r <= 0) {
-      throw const BorderModelException(
-        BorderStatus.entradaInvalida,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.entradaInvalida,
         'r inicial deve ser positivo.',
       );
     }
@@ -313,8 +313,8 @@ class BorderHydraulics {
       double solve(double x) {
         final linear = q - vib * x / (1 + r);
         if (linear <= 0) {
-          throw BorderModelException(
-            BorderStatus.foraDoDominio,
+          throw ExcecaoModeloFaixa(
+            StatusValidacao.foraDoDominio,
             'Avanço: q0 insuficiente para X=${x.toStringAsFixed(1)} m.',
             pagina: 'pp. 45, 57–62',
           );
@@ -335,8 +335,8 @@ class BorderHydraulics {
       final calculated = math.ln2 / math.log(ta / tm);
       historyR.add(calculated);
       if (!calculated.isFinite || calculated <= 0) {
-        throw const BorderModelException(
-          BorderStatus.foraDoDominio,
+        throw const ExcecaoModeloFaixa(
+          StatusValidacao.foraDoDominio,
           'Avanço: expoente fora do domínio.',
           pagina: 'p. 58',
         );
@@ -349,8 +349,8 @@ class BorderHydraulics {
       r = calculated;
     }
     if (!converged) {
-      throw const BorderModelException(
-        BorderStatus.semConvergencia,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.semConvergencia,
         'Avanço: sem convergência de r.',
         pagina: 'p. 58',
       );
@@ -365,8 +365,8 @@ class BorderHydraulics {
     final alvo = t0 + ta;
     double vim(double td) {
       if (td <= ta) {
-        throw const BorderModelException(
-          BorderStatus.foraDoDominio,
+        throw const ExcecaoModeloFaixa(
+          StatusValidacao.foraDoDominio,
           'Depleção: td ≤ ta.',
           pagina: 'pp. 43–45, 62–66',
         );
@@ -377,8 +377,8 @@ class BorderHydraulics {
     double qFinal(double td) {
       final qf = q - vim(td) * l;
       if (qf <= 0 || !qf.isFinite) {
-        throw const BorderModelException(
-          BorderStatus.foraDoDominio,
+        throw const ExcecaoModeloFaixa(
+          StatusValidacao.foraDoDominio,
           'Depleção: qf ≤ 0.',
           pagina: 'p. 44',
         );
@@ -404,8 +404,8 @@ class BorderHydraulics {
       final next = alvo - duracao(td);
       historyTd.add(next);
       if (next <= ta) {
-        throw const BorderModelException(
-          BorderStatus.foraDoDominio,
+        throw const ExcecaoModeloFaixa(
+          StatusValidacao.foraDoDominio,
           'Depleção: td ≤ ta.',
           pagina: 'pp. 43–45, 62–66',
         );
@@ -416,8 +416,8 @@ class BorderHydraulics {
       }
       td = (next + td) / 2;
       if (i == numerico.maxIteracoes - 1) {
-        throw const BorderModelException(
-          BorderStatus.semConvergencia,
+        throw const ExcecaoModeloFaixa(
+          StatusValidacao.semConvergencia,
           'Depleção: sem convergência.',
           pagina: 'p. 66',
         );
@@ -428,8 +428,8 @@ class BorderHydraulics {
     final qf = qFinal(td), delta = duracao(td), tr = td + delta;
     final ti = td - y0 * l / (2 * q);
     if (ti <= 0 || ti < ta - 1e-7) {
-      throw const BorderModelException(
-        BorderStatus.foraDoDominio,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.foraDoDominio,
         'Corte anterior ao avanço completo: fora do domínio do modelo.',
         pagina: 'p. 64',
       );
@@ -455,96 +455,96 @@ class BorderHydraulics {
         deficit = volumes.deficitM3M;
     final entrada = q * ti, runoff = entrada - util - perc;
     if (runoff < -1e-7 * entrada || !runoff.isFinite) {
-      throw const BorderModelException(
-        BorderStatus.balancoInconsistente,
+      throw const ExcecaoModeloFaixa(
+        StatusValidacao.balancoInconsistente,
         'Balanço inconsistente: infiltração excede entrada.',
         pagina: 'pp. 46–47',
       );
     }
-    final avisos = <BorderNotice>[
+    final avisos = <AvisoValidacao>[
       if (l < 50 || l > 400)
-        const BorderNotice(
-          BorderStatus.avisoOrientativo,
+        const AvisoValidacao(
+          StatusValidacao.avisoOrientativo,
           'Comprimento fora da faixa usual de 50–400 m.',
           pagina: 'p. 18',
         ),
       if (w < 4 || w > 20)
-        const BorderNotice(
-          BorderStatus.avisoOrientativo,
+        const AvisoValidacao(
+          StatusValidacao.avisoOrientativo,
           'Largura fora da faixa usual de 4–20 m.',
           pagina: 'p. 19',
         ),
       if (s < 0.002 || s > 0.06)
-        const BorderNotice(
-          BorderStatus.avisoOrientativo,
+        const AvisoValidacao(
+          StatusValidacao.avisoOrientativo,
           'Declive fora da faixa usual de 0,2–6%.',
           pagina: 'p. 12',
         ),
       if (s > 0.03)
-        const BorderNotice(
-          BorderStatus.avisoOrientativo,
+        const AvisoValidacao(
+          StatusValidacao.avisoOrientativo,
           'Declive >3%: aula recomenda dois sulcos transversais no início e aproximadamente três adicionais equidistantes; construção não modelada.',
           pagina: 'p. 15',
         ),
       if (q < vazaoMinimaM3MinM(l, s, n))
-        const BorderNotice(
-          BorderStatus.avisoOrientativo,
+        const AvisoValidacao(
+          StatusValidacao.avisoOrientativo,
           'q0 abaixo da recomendação F03.',
           pagina: 'pp. 53–55',
         ),
       if (qmaxF02 != null && q > qmaxF02)
-        const BorderNotice(
-          BorderStatus.avisoOrientativo,
+        const AvisoValidacao(
+          StatusValidacao.avisoOrientativo,
           'q0 acima da vazão máxima não erosiva F02.',
           pagina: 'p. 53',
         ),
-      const BorderNotice(
-        BorderStatus.avisoOrientativo,
+      const AvisoValidacao(
+        StatusValidacao.avisoOrientativo,
         'Hart F01 é reprodução literal de unidade empírica por confirmar; F04 depende de qmax confirmado.',
         pagina: 'p. 53',
       ),
       if (p.alturaDiqueM == null)
-        const BorderNotice(
-          BorderStatus.entradaInvalida,
+        const AvisoValidacao(
+          StatusValidacao.entradaInvalida,
           'Altura real do dique não informada.',
           pagina: 'p. 23',
         ),
       if (p.alturaDiqueM != null &&
           (!p.alturaDiqueM!.isFinite || p.alturaDiqueM! <= 0))
-        const BorderNotice(
-          BorderStatus.entradaInvalida,
+        const AvisoValidacao(
+          StatusValidacao.entradaInvalida,
           'Altura real do dique deve ser finita e positiva.',
           pagina: 'p. 23',
         ),
       if (p.alturaDiqueM != null && y0 > p.alturaDiqueM!)
-        const BorderNotice(
-          BorderStatus.foraDoDominio,
+        const AvisoValidacao(
+          StatusValidacao.foraDoDominio,
           'Profundidade na entrada excede a altura do dique.',
           pagina: 'p. 55',
         ),
       if (p.laminaSuperficialM == null)
-        const BorderNotice(
-          BorderStatus.entradaInvalida,
+        const AvisoValidacao(
+          StatusValidacao.entradaInvalida,
           'Lâmina superficial hn não informada; largura não verificada.',
           pagina: 'p. 13',
         ),
       if (p.laminaSuperficialM != null &&
           (!p.laminaSuperficialM!.isFinite || p.laminaSuperficialM! <= 0))
-        const BorderNotice(
-          BorderStatus.entradaInvalida,
+        const AvisoValidacao(
+          StatusValidacao.entradaInvalida,
           'Lâmina superficial hn deve ser finita e positiva.',
           pagina: 'pp. 13, 19',
         ),
       if (p.laminaSuperficialM != null &&
           p.declividadeTransversal != null &&
           p.declividadeTransversal!.abs() * w > .4 * p.laminaSuperficialM!)
-        const BorderNotice(
-          BorderStatus.foraDoDominio,
+        const AvisoValidacao(
+          StatusValidacao.foraDoDominio,
           'Desnível transversal excede 0,4 hn.',
           pagina: 'pp. 13, 19',
         ),
     ];
-    return BorderResult(
+    return ResultadoFaixa(
       t0Min: t0,
       taMetadeMin: tm,
       taFinalMin: ta,
@@ -574,10 +574,10 @@ class BorderHydraulics {
       pe: 100 * runoff / entrada,
       larguraM: w,
       perfil: perfil,
-      status: BorderStatus.pior(avisos.map((notice) => notice.status)),
+      status: StatusValidacao.pior(avisos.map((notice) => notice.status)),
       avisos: avisos,
       numerico: numerico,
-      convergencia: BorderConvergenceHistory(
+      convergencia: HistoricoConvergenciaFaixa(
         oportunidadeMin: historyT0,
         expoenteAvanco: historyR,
         recessaoFinalMin: historyTd,

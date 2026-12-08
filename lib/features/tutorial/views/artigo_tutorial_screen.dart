@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:irrigasim/app/router/app_routes.dart';
 import 'package:irrigasim/core/theme/app_icons.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 
 import '../models/artigo_tutorial.dart';
 
@@ -188,7 +189,13 @@ class _AtalhoCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  Icon(atalho.icone, color: colors.primary),
+                  atalho.iconeAsset != null
+                      ? AppAssetIcon(
+                          atalho.iconeAsset!,
+                          color: colors.primary,
+                          size: 24,
+                        )
+                      : Icon(atalho.icone, color: colors.primary),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

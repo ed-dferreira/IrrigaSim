@@ -11,6 +11,13 @@ import 'project_step_widgets.dart';
 
 // ──────────────────────── Step 1: Sulco ────────────────────────
 
+/// Tipos que recebem um conjunto pré-carregado de dados de simulação.
+const _tiposComDadosSimulacao = {
+  TipoSulco.sulcos_nivel_tabuleiros,
+  TipoSulco.sulcos_nivel_fechados,
+  TipoSulco.sulcos_em_zigue_zague,
+};
+
 class SulcoStep extends ConsumerWidget {
   const SulcoStep({
     super.key,
@@ -77,8 +84,8 @@ class SulcoStep extends ConsumerWidget {
         if (state.tipoSulco != null) ...[
           TipoSulcoInfoCard(tipo: state.tipoSulco!),
           const SizedBox(height: 16),
-          if (!state.tipoSulco!.suportaEscoamentoTerminal) ...[
-            UnsupportedFurrowModelNotice(tipo: state.tipoSulco!),
+          if (_tiposComDadosSimulacao.contains(state.tipoSulco)) ...[
+            DadosSimulacaoSulcoCard(tipo: state.tipoSulco!, state: state),
             const SizedBox(height: 16),
           ],
         ],
@@ -173,10 +180,31 @@ class ComprimentoCriddleResult extends StatelessWidget {
   }
 }
 
-class UnsupportedFurrowModelNotice extends StatelessWidget {
-  const UnsupportedFurrowModelNotice({super.key, required this.tipo});
+// ──────────────────────── Dados de simulação ────────────────────────
+
+class DadosSimulacaoSulcoCard extends StatelessWidget {
+  const DadosSimulacaoSulcoCard({
+    super.key,
+    required this.tipo,
+    required this.state,
+  });
 
   final TipoSulco tipo;
+  final EstadoParametrosSulco state;
+
+  String get _descricao => switch (tipo) {
+    TipoSulco.sulcos_nivel_tabuleiros =>
+      'Valores pré-carregados e válidos para Sulcos em Nível (Tabuleiros). '
+          'A simulação usa a aproximação de sulco aberto com declive mínimo de 0,05%.',
+    TipoSulco.sulcos_nivel_fechados =>
+      'Valores pré-carregados e válidos para Sulcos em Nível (Fechados). '
+          'A simulação aproxima o preenchimento pelo balanço de vazão e armazenamento, '
+          'com declive mínimo de 0,05%.',
+    TipoSulco.sulcos_em_zigue_zague =>
+      'Valores pré-carregados e válidos para Sulcos em Zigue-zague. '
+          'A simulação usa o comprimento retilíneo equivalente e o declive informado.',
+    _ => 'Valores pré-carregados para a simulação.',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -184,21 +212,66 @@ class UnsupportedFurrowModelNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.errorContainer,
+        color: colors.primaryContainer,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: colors.error),
+        border: Border.all(color: colors.primary.withValues(alpha: 0.35)),
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(AppIcons.atencao, color: colors.onErrorContainer),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              '${tipo.motivoSemSuporteTerminal} A simulação genérica está bloqueada para evitar resultados hidráulicos enganosos.',
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: colors.onErrorContainer),
-            ),
+          Row(
+            children: [
+              Icon(AppIcons.sucesso, color: colors.onPrimaryContainer),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Dados de simulação',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: colors.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _descricao,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: colors.onPrimaryContainer),
+          ),
+          const SizedBox(height: 12),
+          InfoRow(
+            label: 'Comprimento',
+            value: '${state.comprimento.toStringAsFixed(0)} m',
+          ),
+          InfoRow(
+            label: 'Espaçamento',
+            value: '${state.larguraOuEspacamento.toStringAsFixed(2)} m',
+          ),
+          InfoRow(
+            label: 'Vazão',
+            value: '${state.vazao.toStringAsFixed(2)} L/s',
+          ),
+          InfoRow(
+            label: 'Lâmina requerida',
+            value: '${state.laminaRequerida.toStringAsFixed(1)} mm',
+          ),
+          InfoRow(
+            label: 'Tempo de aplicação',
+            value: '${state.tempoAplicacao.toStringAsFixed(1)} min',
+          ),
+          InfoRow(
+            label: 'Avanço até metade',
+            value: '${state.tempoAvancoMetadeMin.toStringAsFixed(1)} min',
+          ),
+          InfoRow(
+            label: 'Avanço até o final',
+            value: '${state.tempoAvancoFinalMin.toStringAsFixed(1)} min',
+          ),
+          InfoRow(
+            label: 'Declividade longitudinal',
+            value: '${(state.declividade * 100).toStringAsFixed(2)}%',
           ),
         ],
       ),

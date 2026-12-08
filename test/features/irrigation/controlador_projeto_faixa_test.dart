@@ -1,0 +1,41 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:irrigasim/features/irrigacao_faixas/models/faixa_projeto.dart';
+import 'package:irrigasim/features/irrigacao_faixas/viewmodels/controlador_projeto_faixa.dart';
+
+void main() {
+  test('IRN calculada usa somente agronomia informada; campo removido volta a pendente', () {
+    final container = ProviderContainer();
+    final controller = container.read(projetoFaixaProvider.notifier);
+    controller.setOrigemIrn(OrigemIrnFaixa.calculada);
+    expect(container.read(projetoFaixaProvider).irnEfetivaMm, isNull);
+    expect(container.read(projetoFaixaProvider).impedimentoModelo, isNotNull);
+    for (final entry in {
+      'uccPercentual': 30,
+      'upmpPercentual': 15,
+      'densidadeGcm3': 1.4,
+      'profundidadeRaizesCm': 40,
+      'fracaoDisponivel': .5,
+      'evapotranspiracaoMmDia': 7.2,
+      'precipitacaoEfetivaMmDia': 0,
+    }.entries) {
+      controller.setNumero(entry.key, entry.value.toString());
+    }
+    expect(
+      container.read(projetoFaixaProvider).irnEfetivaMm,
+      closeTo(42, 1e-8),
+    );
+    controller.setNumero('uccPercentual', '');
+    expect(container.read(projetoFaixaProvider).irnEfetivaMm, isNull);
+    container.dispose();
+  });
+
+  test('apagar oferta ou altura não reaproveita dado anterior', () {
+    final container = ProviderContainer();
+    final controller = container.read(projetoFaixaProvider.notifier);
+    controller.setNumero('alturaDiqueM', '.1');
+    controller.setNumero('alturaDiqueM', '');
+    expect(container.read(projetoFaixaProvider).alturaDiqueM, isNull);
+    container.dispose();
+  });
+}

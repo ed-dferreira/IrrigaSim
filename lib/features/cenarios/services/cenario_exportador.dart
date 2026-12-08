@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -13,21 +16,30 @@ import '../models/cenario_salvo.dart';
 import 'gravador_arquivo.dart';
 import 'project_store.dart';
 
+/// Grava o arquivo no destino escolhido no dispositivo, devolvendo o
+/// caminho/nome gravado ou `null` para cancelamento.
+typedef SalvarArquivoNativo = Future<String?> Function(
+  String nomeArquivo,
+  String extensao,
+  List<int> bytes,
+);
+
 /// Exporta um cenário salvo como CSV ou PDF.
 ///
 /// O conteúdo dos dois formatos vem de `ProjectStore.secoesResumo`,
-/// garantindo consistência entre eles. Em plataformas desktop, o destino do
-/// arquivo é escolhido pela caixa de diálogo do sistema (`file_selector`);
-/// no navegador, o arquivo é baixado diretamente com o nome sugerido; no
-/// Android e iOS — onde `file_selector` não oferece diálogo de gravação —
-/// o arquivo vai para um temporário e é entregue à folha de
-/// compartilhamento do sistema, de onde pode ser salvo em qualquer pasta.
-/// Retornar `null` significa que o usuário cancelou.
+/// garantindo consistência entre eles. Em todas as plataformas nativas o
+/// usuário escolhe o destino em um diálogo do sistema: no desktop via
+/// `file_selector` e no Android/iOS via `file_picker` (Storage Access
+/// Framework e UIDocumentPicker). No navegador, o arquivo é baixado
+/// diretamente com o nome sugerido. Retornar `null` significa que o usuário
+/// cancelou.
 class CenarioExportador {
   CenarioExportador({
     required this.projectStore,
     this.escolherDestino = _escolherDestinoPadrao,
-  });
+    SalvarArquivoNativo? salvarEmDispositivo,
+    this.dispositivoMovel,
+  }) : salvarEmDispositivo = salvarEmDispositivo ?? _salvarEmDispositivoPadrao;
 
   final ProjectStore projectStore;
 
@@ -35,6 +47,13 @@ class CenarioExportador {
   /// `null` para cancelamento.
   final Future<String?> Function(String nomeArquivo, String extensao)
   escolherDestino;
+
+  /// Injeção de dependência para testes: grava o arquivo no dispositivo.
+  final SalvarArquivoNativo salvarEmDispositivo;
+
+  /// Injeção de dependência para testes; quando nulo, detecta pela
+  /// plataforma atual.
+  final bool? dispositivoMovel;
 
   /// Exporta o cenário como CSV, gravando com BOM para o Excel respeitar
   /// a UTF-8. Retorna o caminho (ou nome do arquivo no navegador) gravado,
@@ -52,10 +71,9 @@ class CenarioExportador {
   }
 
   /// Grava `bytes` com o nome derivado do cenário e da extensão. No
-  /// desktop, pede o destino no diálogo do sistema e escreve ali; no
   /// navegador não há diálogo — o download acontece direto com o nome
-  /// sugerido; no Android/iOS, grava em temporário e abre a folha de
-  /// compartilhamento do sistema.
+  /// sugerido; no desktop e no Android/iOS, abre o diálogo de “salvar como”
+  /// do sistema e grava no destino escolhido.
   Future<String?> _gravar(
     CenarioSalvo cenario,
     String extensao,
@@ -65,25 +83,8 @@ class CenarioExportador {
     if (kIsWeb) {
       return gravarArquivo(nome, bytes);
     }
-    if (Platform.isAndroid || Platform.isIOS) {
-      // file_selector não implementa getSaveLocation no Android/iOS: sem
-      // este atalho, o diálogo lançaria MissingPluginException.
-      final temporario = await getTemporaryDirectory();
-      final caminho = '${temporario.path}/$nome';
-      await gravarArquivo(caminho, bytes);
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [
-            XFile(
-              caminho,
-              mimeType: extensao == 'pdf' ? 'application/pdf' : 'text/csv',
-              name: nome,
-            ),
-          ],
-          subject: nome,
-        ),
-      );
-      return caminho;
+    if (dispositivoMovel ?? (Platform.isAndroid || Platform.isIOS)) {
+      return salvarEmDispositivo(nome, extensao, bytes);
     }
     final destino = await escolherDestino(nome, extensao);
     if (destino == null) return null;
@@ -97,23 +98,18 @@ class CenarioExportador {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.fromLTRB(40, 36, 40, 28),
-        footer:
-            (context) => pw.Container(
-              alignment: pw.Alignment.centerLeft,
-              child: pw.Text(
-                'IrrigaSim · página ${context.pageNumber}',
-                style: const pw.TextStyle(
-                  fontSize: 9,
-                  color: PdfColors.grey600,
-                ),
-              ),
-            ),
-        build:
-            (context) => [
-              _cabecalho(cenario),
-              for (final (titulo, pares) in projectStore.secoesResumo(cenario))
-                _secao(titulo, pares),
-            ],
+        footer: (context) => pw.Container(
+          alignment: pw.Alignment.centerLeft,
+          child: pw.Text(
+            'IrrigaSim · página ${context.pageNumber}',
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
+          ),
+        ),
+        build: (context) => [
+          _cabecalho(cenario),
+          for (final (titulo, pares) in projectStore.secoesResumo(cenario))
+            _secao(titulo, pares),
+        ],
       ),
     );
     return document.save();
@@ -171,7 +167,10 @@ class CenarioExportador {
                     children: [
                       pw.Expanded(
                         flex: 3,
-                        child: pw.Text(par.key, style: const pw.TextStyle(fontSize: 10)),
+                        child: pw.Text(
+                          par.key,
+                          style: const pw.TextStyle(fontSize: 10),
+                        ),
                       ),
                       pw.Expanded(
                         flex: 2,
@@ -194,7 +193,9 @@ class CenarioExportador {
   }
 
   String _nomeArquivo(CenarioSalvo cenario, String extensao) {
-    final base = cenario.nome.replaceAll(RegExp(r'[^\p{L}\p{N}]+'), '-');
+    final base = cenario.nome
+        .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
     final agora = DateTime.now();
     final data =
         '${agora.year.toString().padLeft(4, '0')}'
@@ -224,3 +225,49 @@ Future<String?> _escolherDestinoPadrao(
   );
   return localizacao?.path;
 }
+
+/// Abre o diálogo nativo de gravação (SAF no Android e UIDocumentPicker no
+/// iOS) e grava os bytes no local escolhido. Se o plugin não estiver
+/// disponível, mantém o comportamento antigo de compartilhar o arquivo.
+Future<String?> _salvarEmDispositivoPadrao(
+  String nome,
+  String extensao,
+  List<int> bytes,
+) async {
+  try {
+    final destino = await FilePicker.saveFile(
+      fileName: nome,
+      bytes: Uint8List.fromList(bytes),
+      mimeType: _mimeTypeDe(extensao),
+      dialogTitle: 'Salvar $nome',
+    );
+    if (destino == null) return null;
+    // No Android o retorno é uma URI content:// (SAF), sem caminho de
+    // arquivo; exibimos o nome para não mostrar uma URI crua ao usuário.
+    return destino.scheme == 'file' ? destino.toFilePath() : nome;
+  } on MissingPluginException {
+    return _compartilharArquivoPadrao(nome, extensao, bytes);
+  } on UnsupportedError {
+    return _compartilharArquivoPadrao(nome, extensao, bytes);
+  }
+}
+
+Future<String?> _compartilharArquivoPadrao(
+  String nome,
+  String extensao,
+  List<int> bytes,
+) async {
+  final temporario = await getTemporaryDirectory();
+  final caminho = '${temporario.path}/$nome';
+  await gravarArquivo(caminho, bytes);
+  await SharePlus.instance.share(
+    ShareParams(
+      files: [XFile(caminho, mimeType: _mimeTypeDe(extensao), name: nome)],
+      subject: nome,
+    ),
+  );
+  return caminho;
+}
+
+String _mimeTypeDe(String extensao) =>
+    extensao == 'pdf' ? 'application/pdf' : 'text/csv';

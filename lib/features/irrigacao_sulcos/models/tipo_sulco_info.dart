@@ -224,7 +224,14 @@ class TipoSulcoInfo {
     ),
     TipoSulco.sulcos_nivel_tabuleiros: TipoSulcoInfo(
       tipo: TipoSulco.sulcos_nivel_tabuleiros,
-      declividade: LimitesDeclividade(),
+      declividade: LimitesDeclividade(
+        idealMin: 0,
+        idealMax: 0.1,
+        aconselhavelMin: 0,
+        aconselhavelMax: 0.2,
+        usavelMin: 0,
+        usavelMax: 0.5,
+      ),
       alinhamento: 'Dentro de tabuleiros ou bacias',
       formas: ['Sulcos com água circulando entre canteiros'],
       comprimentoFaixa: 'Variável (conforme tabuleiro)',
@@ -253,7 +260,14 @@ class TipoSulcoInfo {
     ),
     TipoSulco.sulcos_nivel_fechados: TipoSulcoInfo(
       tipo: TipoSulco.sulcos_nivel_fechados,
-      declividade: LimitesDeclividade(),
+      declividade: LimitesDeclividade(
+        idealMin: 0,
+        idealMax: 0.1,
+        aconselhavelMin: 0,
+        aconselhavelMax: 0.2,
+        usavelMin: 0,
+        usavelMax: 0.5,
+      ),
       alinhamento: 'Sem declividade ou muito pequena',
       formas: ['Sulcos largos fechados nas duas extremidades'],
       comprimentoFaixa: 'Curto (variável)',
@@ -277,7 +291,14 @@ class TipoSulcoInfo {
     ),
     TipoSulco.sulcos_em_zigue_zague: TipoSulcoInfo(
       tipo: TipoSulco.sulcos_em_zigue_zague,
-      declividade: LimitesDeclividade(),
+      declividade: LimitesDeclividade(
+        idealMin: 0.1,
+        idealMax: 0.5,
+        aconselhavelMin: 0.05,
+        aconselhavelMax: 1.0,
+        usavelMin: 0.02,
+        usavelMax: 2.0,
+      ),
       alinhamento: 'Zigue-zague ao longo do terreno',
       formas: ['Disposição em zigue-zague'],
       comprimentoFaixa: 'Variável conforme traçado',

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:irrigasim/app/theme/app_text_styles.dart';
 
 class EmptyState extends StatelessWidget {
   final IconData icon;
@@ -19,7 +18,8 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return Center(
       child: Padding(
@@ -27,22 +27,31 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 64,
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+            ExcludeSemantics(
+              child: Icon(
+                icon,
+                size: 64,
+                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+              ),
             ),
             const SizedBox(height: 16),
-            Text(
-              title,
-              style: AppTextStyles.heading3,
-              textAlign: TextAlign.center,
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ),
             if (subtitle != null) ...[
               const SizedBox(height: 8),
               Text(
                 subtitle!,
-                style: AppTextStyles.bodySmall,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
             ],

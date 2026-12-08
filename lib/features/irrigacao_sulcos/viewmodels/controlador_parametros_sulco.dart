@@ -10,6 +10,7 @@ import 'package:irrigasim/features/irrigacao_sulcos/viewmodels/coordenador_simul
 import 'package:irrigasim/shared/irrigacao/services/lamina_requerida.dart';
 import 'package:irrigasim/shared/clima/services/blaney_criddle.dart';
 import 'package:irrigasim/features/irrigacao_sulcos/services/manejo_vazao.dart';
+import 'package:irrigasim/features/irrigacao_sulcos/services/modelo_infiltracao.dart';
 import 'package:irrigasim/features/irrigacao_sulcos/models/ensaios_sulco.dart'
     show PontoEnsaioAvanco;
 import 'package:irrigasim/features/irrigacao_sulcos/models/medicoes_campo.dart';
@@ -115,6 +116,8 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
       state.copyWith(
         tipoSulco: tipo,
         comprimento: padroes.comprimento,
+        desnivelM: padroes.desnivelM,
+        distanciaHorizontalM: padroes.distanciaHorizontalM,
         larguraOuEspacamento: padroes.larguraOuEspacamento,
         vazao: padroes.vazao,
         tempoAplicacao: padroes.tempoAplicacao,
@@ -132,6 +135,8 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
     return switch (tipo) {
       TipoSulco.sulcos_comuns => const EstadoParametrosSulco(
         comprimento: 200,
+        desnivelM: 1,
+        distanciaHorizontalM: 200,
         larguraOuEspacamento: 0.9,
         vazao: 1,
         tempoAplicacao: 130,
@@ -141,6 +146,8 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
       ),
       TipoSulco.sulcos_contorno => const EstadoParametrosSulco(
         comprimento: 110,
+        desnivelM: 1.1,
+        distanciaHorizontalM: 110,
         larguraOuEspacamento: 0.9,
         vazao: 0.8,
         tempoAplicacao: 120,
@@ -150,6 +157,8 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
       ),
       TipoSulco.sulcos_corrugados => const EstadoParametrosSulco(
         comprimento: 100,
+        desnivelM: 1.5,
+        distanciaHorizontalM: 100,
         larguraOuEspacamento: 0.6,
         vazao: 0.3,
         tempoAplicacao: 90,
@@ -159,6 +168,10 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
       ),
       TipoSulco.sulcos_nivel_tabuleiros => const EstadoParametrosSulco(
         comprimento: 80,
+        // Tabuleiros são nivelados; 0,05% (0,04 m em 80 m) é o declive
+        // mínimo positivo que mantém o motor hidráulico no domínio válido.
+        desnivelM: 0.04,
+        distanciaHorizontalM: 80,
         larguraOuEspacamento: 1.0,
         vazao: 0.5,
         tempoAplicacao: 100,
@@ -168,6 +181,8 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
       ),
       TipoSulco.sulcos_nivel_fechados => const EstadoParametrosSulco(
         comprimento: 50,
+        desnivelM: 0.025,
+        distanciaHorizontalM: 50,
         larguraOuEspacamento: 1.2,
         vazao: 0.6,
         tempoAplicacao: 80,
@@ -177,6 +192,8 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
       ),
       TipoSulco.sulcos_em_zigue_zague => const EstadoParametrosSulco(
         comprimento: 100,
+        desnivelM: 0.3,
+        distanciaHorizontalM: 100,
         larguraOuEspacamento: 0.8,
         vazao: 0.7,
         tempoAplicacao: 110,
@@ -261,6 +278,7 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
         k: params.k,
         a: params.a,
         projetoSulcoLegado: projeto == null,
+        revisaoCultura: state.revisaoCultura + 1,
         origemEntradasSulco: origens,
         curvaInfiltracaoSulco: projeto?.curvaInfiltracao,
         limparCurvaInfiltracaoSulco: projeto?.curvaInfiltracao == null,
@@ -436,7 +454,11 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
       return;
     }
     final parsed = double.tryParse(valor.replaceAll(',', '.'));
-    if (parsed == null) return;
+    if (parsed == null) {
+      // Edição sem número válido ainda invalida as confirmações da revisão.
+      state = state.copyWith();
+      return;
+    }
 
     var recalcularLamina = false;
     final comprimentoAnterior = state.comprimento;
@@ -576,7 +598,10 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
       case 'jornadaDiariaH':
         state = state.copyWith(jornadaDiariaH: parsed);
       case 'periodoIrrigacaoDias':
-        if (parsed != parsed.truncateToDouble()) return;
+        if (parsed != parsed.truncateToDouble()) {
+          state = state.copyWith();
+          return;
+        }
         state = state.copyWith(periodoIrrigacaoDias: parsed.toInt());
       case 'tempoMudancaParcelaMin':
         state = state.copyWith(tempoMudancaParcelaMin: parsed);
@@ -674,6 +699,15 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
 
   void definirNomeCultura(String nome) {
     state = state.copyWith(nomeCultura: nome);
+  }
+
+  /// Remonta os campos da etapa Cultura sem alterar os valores.
+  ///
+  /// Chamado após aplicar uma predefinição, quando o nome e os números são
+  /// definidos no estado de uma vez; edições digitadas não passam por aqui,
+  /// então o campo em foco não é recriado a cada tecla.
+  void revisarCultura() {
+    state = state.copyWith(revisaoCultura: state.revisaoCultura + 1);
   }
 
   void definirManejoSulco(ManejoSulco manejo) {
@@ -876,6 +910,58 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
     );
   }
 
+  /// Curva acumulada efetivamente usada pelo dimensionamento por Criddle.
+  ///
+  /// Com infiltração medida em campo, o ajuste de entrada/saída é refeito a
+  /// partir das observações; usar `state.k`/`state.a` aqui aplicaria a curva
+  /// digitada antiga (ou os valores ilustrativos) ao dimensionamento.
+  ({double coeficiente, double expoente})
+  _infiltracaoAcumuladaParaDimensionamento() {
+    if (state.origemCurvaInfiltracao ==
+        OrigemCurvaInfiltracao.ensaioEntradaSaida) {
+      final medicoes = state.medicoesEntradaSaida;
+      if (medicoes.length < 2) {
+        throw const FormatException(
+          'Informe pelo menos duas observações de entrada/saída para '
+          'ajustar a infiltração.',
+        );
+      }
+      final area =
+          state.distanciaEnsaioInfiltracaoM *
+          state.espacamentoEnsaioInfiltracaoM;
+      if (!area.isFinite || area <= 0) {
+        throw const FormatException(
+          'Informe comprimento e espaçamento positivos do ensaio de infiltração.',
+        );
+      }
+      final pontos = medicoes
+          .map(
+            (p) => PontoInfiltracaoMedido(
+              tempoMin: p.tempoMin,
+              taxaMmHora: ModeloInfiltracao.viEnsaioSaida(
+                qEntradaLs: p.vazaoEntradaLs,
+                qSaidaLs: p.vazaoSaidaLs,
+                areaM2: area,
+              ),
+            ),
+          )
+          .toList();
+      final curva = ModeloInfiltracao.ajustarCurva(pontos);
+      final expoente = curva.expoente + 1;
+      if (!expoente.isFinite || expoente <= 0) {
+        throw const FormatException(
+          'A curva ajustada não pode ser integrada: n deve ser maior que −1.',
+        );
+      }
+      return (
+        coeficiente: curva.coeficiente / (60 * expoente),
+        expoente: expoente,
+      );
+    }
+    return state.curvaInfiltracaoSulco?.parametrosAcumulados() ??
+        (coeficiente: state.k, expoente: state.a);
+  }
+
   /// Dimensiona o sulco pela regra prática de Criddle: Ta(L) = To / 4.
   /// To vem da inversa da curva acumulada para a IRN; a curva de avanço
   /// ajustada ao ensaio é invertida e limitada ao domínio das estacas medidas.
@@ -890,9 +976,7 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
         throw const FormatException('Informe uma IRN positiva.');
       }
 
-      final infiltracao =
-          state.curvaInfiltracaoSulco?.parametrosAcumulados() ??
-          (coeficiente: state.k, expoente: state.a);
+      final infiltracao = _infiltracaoAcumuladaParaDimensionamento();
       if (!infiltracao.coeficiente.isFinite ||
           infiltracao.coeficiente <= 0 ||
           !infiltracao.expoente.isFinite ||
@@ -1023,12 +1107,6 @@ class ControladorParametrosSulco extends StateNotifier<EstadoParametrosSulco> {
     try {
       final declividadePercent = state.declividade * 100;
       final tipo = state.tipoSulco ?? TipoSulco.sulcos_comuns;
-      if (!tipo.suportaEscoamentoTerminal) {
-        state = state.copyWith(
-          mensagemPlanejamento: tipo.motivoSemSuporteTerminal,
-        );
-        return;
-      }
       final qmax = declividadePercent > 0
           ? ManejoVazao.calcularVazaoMaxima(
               declividadePercent: declividadePercent,

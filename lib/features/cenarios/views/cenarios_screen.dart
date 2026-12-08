@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:irrigasim/app/router/app_routes.dart';
 import 'package:irrigasim/core/theme/app_icons.dart';
+import 'package:irrigasim/core/theme/app_irrigation_icons.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 import 'package:irrigasim/features/cenarios/models/cenario_salvo.dart';
 import 'package:irrigasim/features/cenarios/views/cenario_resultados_view.dart';
 import 'package:irrigasim/features/cenarios/views/comparacao_cenarios.dart';
@@ -118,44 +120,37 @@ class _CenariosScreenState extends ConsumerState<CenariosScreen> {
                               ),
                             ),
                             if (cenarios.length >= 2) ...[
-                              Tooltip(
-                                message: 'Comparar cenários',
-                                child: _modoComparacao
-                                    ? IconButton.filledTonal(
-                                        onPressed: _alternarModoComparacao,
-                                        icon: const Icon(AppIcons.comparar),
-                                      )
-                                    : IconButton.outlined(
-                                        onPressed: _alternarModoComparacao,
-                                        icon: const Icon(AppIcons.comparar),
-                                      ),
-                              ),
+                              _modoComparacao
+                                  ? IconButton.filledTonal(
+                                      tooltip: 'Comparar cenários',
+                                      onPressed: _alternarModoComparacao,
+                                      icon: const Icon(AppIcons.comparar),
+                                    )
+                                  : IconButton.outlined(
+                                      tooltip: 'Comparar cenários',
+                                      onPressed: _alternarModoComparacao,
+                                      icon: const Icon(AppIcons.comparar),
+                                    ),
                               const SizedBox(width: 8),
                             ],
-                            Tooltip(
-                              message: 'Importar cenário (CSV)',
-                              child: IconButton.outlined(
-                                onPressed: _importando
-                                    ? null
-                                    : _importarCenario,
-                                icon: _importando
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const Icon(AppIcons.importarCenario),
-                              ),
+                            IconButton.outlined(
+                              tooltip: 'Importar cenário (CSV)',
+                              onPressed: _importando ? null : _importarCenario,
+                              icon: _importando
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(AppIcons.importarCenario),
                             ),
                             const SizedBox(width: 8),
-                            Tooltip(
-                              message: 'Nova simulação',
-                              child: IconButton.filled(
-                                onPressed: () => context.go(AppRoutes.home),
-                                icon: const Icon(AppIcons.novoCenario),
-                              ),
+                            IconButton.filled(
+                              tooltip: 'Nova simulação',
+                              onPressed: () => context.go(AppRoutes.home),
+                              icon: const Icon(AppIcons.novoCenario),
                             ),
                           ],
                         ),
@@ -167,6 +162,7 @@ class _CenariosScreenState extends ConsumerState<CenariosScreen> {
                                 setState(() => _query = value),
                             textInputAction: TextInputAction.search,
                             decoration: InputDecoration(
+                              labelText: 'Buscar cenários',
                               hintText: 'Buscar por nome ou método',
                               prefixIcon: const Icon(Icons.search_rounded),
                               suffixIcon: _query.isEmpty
@@ -237,8 +233,9 @@ class _CenariosScreenState extends ConsumerState<CenariosScreen> {
                                           : () => _showDetails(cenario),
                                       onDelete: () => _delete(cenario),
                                       emModoComparacao: _modoComparacao,
-                                      selecionado:
-                                          _selecionados.containsKey(cenario.id),
+                                      selecionado: _selecionados.containsKey(
+                                        cenario.id,
+                                      ),
                                     ),
                                   ),
                                 )
@@ -257,12 +254,23 @@ class _CenariosScreenState extends ConsumerState<CenariosScreen> {
   }
 
   Future<void> _delete(CenarioSalvo cenario) async {
-    await ref.read(scenarioServiceProvider).excluir(cenario.id);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(scenarioServiceProvider).excluir(cenario.id);
+    } catch (error) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Não foi possível excluir “${cenario.nome}”: $error'),
+        ),
+      );
+      return;
+    }
     if (!mounted) return;
     setState(() => _selecionados.remove(cenario.id));
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('“${cenario.nome}” foi excluído.')));
+    messenger.showSnackBar(
+      SnackBar(content: Text('“${cenario.nome}” foi excluído.')),
+    );
   }
 
   /// Entra/sai do modo de seleção para comparação; ao entrar, limpa a seleção.
@@ -333,9 +341,7 @@ class _CenariosScreenState extends ConsumerState<CenariosScreen> {
     } on FormatException catch (erro) {
       if (!mounted) return;
       setState(() => _importando = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text(erro.message)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(erro.message)));
     } catch (erro) {
       if (!mounted) return;
       setState(() => _importando = false);
@@ -369,9 +375,9 @@ class _CenariosScreenState extends ConsumerState<CenariosScreen> {
     );
     await ref.read(scenarioServiceProvider).salvar(salvo);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('“${salvo.nome}” foi importado.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('“${salvo.nome}” foi importado.')));
   }
 }
 
@@ -428,9 +434,12 @@ class _CenarioCard extends StatelessWidget {
                         color: colors.primaryContainer,
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      child: Icon(
-                        _methodIcon(cenario),
-                        color: colors.onPrimaryContainer,
+                      child: Center(
+                        child: AppAssetIcon(
+                          _methodIcon(cenario),
+                          color: colors.onPrimaryContainer,
+                          size: 26,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -492,7 +501,7 @@ class _CenarioCard extends StatelessWidget {
                     Expanded(
                       child: _Kpi(
                         label: 'Eficiência',
-                        value: '${cenario.resultado.eficiencia.toInt()}%',
+                        value: _percentualInteiro(cenario.resultado.eficiencia),
                         tone: colors.primary,
                       ),
                     ),
@@ -500,7 +509,7 @@ class _CenarioCard extends StatelessWidget {
                     Expanded(
                       child: _Kpi(
                         label: 'Uniformidade',
-                        value: '${cenario.resultado.cuc.toInt()}%',
+                        value: _percentualInteiro(cenario.resultado.cuc),
                         tone: colors.secondary,
                       ),
                     ),
@@ -561,13 +570,11 @@ class _CenarioCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Tooltip(
-                        message: 'Excluir cenário',
-                        child: IconButton.outlined(
-                          onPressed: () => _confirmDelete(context),
-                          color: colors.error,
-                          icon: const Icon(AppIcons.excluirCenario),
-                        ),
+                      IconButton.outlined(
+                        tooltip: 'Excluir cenário',
+                        onPressed: () => _confirmDelete(context),
+                        color: colors.error,
+                        icon: const Icon(AppIcons.excluirCenario),
                       ),
                     ],
                   ),
@@ -623,7 +630,7 @@ class _BarraSelecao extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final nomeMetodo = metodo?.displayName ?? 'cenário';
+    final nomeMetodo = metodo?.displayName;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -649,8 +656,12 @@ class _BarraSelecao extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   quantidade < 2
-                      ? 'Escolha ao menos 2 cenários de $nomeMetodo.'
-                      : 'Método $nomeMetodo: toque em “Comparar”.',
+                      ? (nomeMetodo == null
+                            ? 'Escolha ao menos 2 cenários.'
+                            : 'Escolha ao menos 2 cenários de $nomeMetodo.')
+                      : (nomeMetodo == null
+                            ? 'Toque em “Comparar”.'
+                            : 'Método $nomeMetodo: toque em “Comparar”.'),
                   style: text.bodySmall?.copyWith(
                     color: colors.onSecondaryContainer,
                   ),
@@ -765,10 +776,12 @@ class _ScenarioDetails extends StatelessWidget {
                   children: [
                     _MethodBadge(label: cenario.metodo.displayName),
                     const SizedBox(width: 10),
-                    Text(
-                      _formatDate(cenario.dataCriacao),
-                      style: text.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
+                    Flexible(
+                      child: Text(
+                        _formatDate(cenario.dataCriacao),
+                        style: text.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ],
@@ -938,13 +951,12 @@ class _ScenarioDetails extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () =>
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    CenarioResultadosView(cenario: cenario),
-                              ),
-                            ),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                CenarioResultadosView(cenario: cenario),
+                          ),
+                        ),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: colors.primary,
                           side: BorderSide(color: colors.primary),
@@ -1127,6 +1139,25 @@ class _RevisaoImportacaoState extends State<_RevisaoImportacao> {
     final text = Theme.of(context).textTheme;
     final cenario = widget.cenario;
     final p = cenario.parametros;
+    final ehFaixa = cenario.metodo == MetodoIrrigacao.faixa;
+    final parametros = <(String, String)>[
+      ('Comprimento', '${p.comprimento.toStringAsFixed(1)} m'),
+      ('Declividade', '${p.declividade.toStringAsFixed(3)} m/m'),
+      ('Espaçamento/largura', '${p.larguraOuEspacamento.toStringAsFixed(2)} m'),
+      (
+        ehFaixa ? 'Vazão unitária q0' : 'Vazão',
+        '${p.vazao.toStringAsFixed(2)} ${ehFaixa ? 'L/s/m' : 'L/s'}',
+      ),
+      ('Tempo de aplicação', '${p.tempoAplicacao.toStringAsFixed(0)} min'),
+      ('Lâmina requerida', '${p.laminaRequerida.toStringAsFixed(0)} mm'),
+      ('Textura do solo', p.texturaSolo.displayName),
+      // O manejo de sulco não existe nos demais métodos: exibi-lo como
+      // "Vazão constante" em faixa/inundação seria informação enganosa.
+      if (cenario.metodo == MetodoIrrigacao.sulco)
+        ('Manejo', p.manejoSulco.displayName),
+      if (cenario.metodo == MetodoIrrigacao.inundacao)
+        ('Área', '${p.areaHectares.toStringAsFixed(2)} ha'),
+    ];
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -1165,7 +1196,8 @@ class _RevisaoImportacaoState extends State<_RevisaoImportacao> {
                     Expanded(
                       child: _Kpi(
                         label: 'Eficiência (Ea)',
-                        value: '${cenario.resultado.eficiencia.toStringAsFixed(1)}%',
+                        value:
+                            '${cenario.resultado.eficiencia.toStringAsFixed(1)}%',
                         tone: colors.primary,
                       ),
                     ),
@@ -1194,40 +1226,12 @@ class _RevisaoImportacaoState extends State<_RevisaoImportacao> {
                     padding: const EdgeInsets.all(18),
                     child: Column(
                       children: [
-                        _DetailRow(
-                          label: 'Comprimento',
-                          value: '${p.comprimento.toStringAsFixed(1)} m',
-                        ),
-                        _DetailRow(
-                          label: 'Declividade',
-                          value: '${p.declividade.toStringAsFixed(3)} m/m',
-                        ),
-                        _DetailRow(
-                          label: 'Espaçamento/largura',
-                          value:
-                              '${p.larguraOuEspacamento.toStringAsFixed(2)} m',
-                        ),
-                        _DetailRow(
-                          label: 'Vazão',
-                          value: '${p.vazao.toStringAsFixed(2)} L/s',
-                        ),
-                        _DetailRow(
-                          label: 'Tempo de aplicação',
-                          value: '${p.tempoAplicacao.toStringAsFixed(0)} min',
-                        ),
-                        _DetailRow(
-                          label: 'Lâmina requerida',
-                          value: '${p.laminaRequerida.toStringAsFixed(0)} mm',
-                        ),
-                        _DetailRow(
-                          label: 'Textura do solo',
-                          value: p.texturaSolo.displayName,
-                        ),
-                        _DetailRow(
-                          label: 'Manejo',
-                          value: p.manejoSulco.displayName,
-                          last: true,
-                        ),
+                        for (var i = 0; i < parametros.length; i++)
+                          _DetailRow(
+                            label: parametros[i].$1,
+                            value: parametros[i].$2,
+                            last: i == parametros.length - 1,
+                          ),
                       ],
                     ),
                   ),
@@ -1445,8 +1449,13 @@ String _rotaDoCenario(CenarioSalvo cenario) {
 String _formatDate(DateTime date) =>
     '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 
-IconData _methodIcon(CenarioSalvo cenario) => switch (cenario.metodo.name) {
-  'sulco' => AppIcons.sulco,
-  'faixa' => AppIcons.faixa,
-  _ => AppIcons.inundacao,
+/// Percentual inteiro exibido no cartão. Valores não finitos (dados
+/// corrompidos ou de importações antigas) não podem derrubar a lista.
+String _percentualInteiro(double valor) =>
+    valor.isFinite ? '${valor.toInt()}%' : '—';
+
+String _methodIcon(CenarioSalvo cenario) => switch (cenario.metodo.name) {
+  'sulco' => AppIrrigationIcons.metodoSulcos,
+  'faixa' => AppIrrigationIcons.metodoFaixas,
+  _ => AppIrrigationIcons.metodoInundacao,
 };

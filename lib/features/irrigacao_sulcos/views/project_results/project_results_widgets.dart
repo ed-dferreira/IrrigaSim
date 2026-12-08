@@ -45,9 +45,9 @@ class RecommendationBanner extends StatelessWidget {
     return IrrigationBanner(
       title: title,
       message:
-          'Sulco: L = ${state.comprimento.toStringAsFixed(0)} m, '
-          'Q = ${state.vazao.toStringAsFixed(2)} L/s por ${(result.tempoFornecimentoMin ?? state.tempoAplicacao).toStringAsFixed(0)} min. '
-          '${result.balancoSulco == null ? 'Ea' : 'Ea integral'} = ${(result.balancoSulco?.eficienciaAplicacaoIntegralPercentual ?? result.eficiencia).toStringAsFixed(1)}%, CUC = ${result.cuc.toStringAsFixed(1)}%.\n$message',
+          'Sulco: L: ${state.comprimento.toStringAsFixed(0)} m · '
+          'Q: ${state.vazao.toStringAsFixed(2)} L/s por ${(result.tempoFornecimentoMin ?? state.tempoAplicacao).toStringAsFixed(0)} min. '
+          '${result.balancoSulco == null ? 'Ea' : 'Ea integral'}: ${(result.balancoSulco?.eficienciaAplicacaoIntegralPercentual ?? result.eficiencia).toStringAsFixed(1)}% · CUC: ${result.cuc.toStringAsFixed(1)}%.\n$message',
       icon: good ? AppIcons.sucesso : AppIcons.atencao,
       tone: good
           ? IrrigationBannerTone.success

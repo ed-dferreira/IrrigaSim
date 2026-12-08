@@ -1,7 +1,7 @@
 // Projeto de irrigação por inundação — contrato versionado (Fase 6 e
 // Fase 1 do plano de cultura/clima/operacao). Espelha
 // lib/models/faixas/faixa_projeto.dart: campos imutáveis, validação
-// tipada ([BorderNotice]), serialização toMap/fromMap, migração fromLegacy e
+// tipada ([AvisoValidacao]), serialização toMap/fromMap, migração fromLegacy e
 // ponte para [IrrigationParameters] (toCompatParameters). As regras G1–G9 do
 // plano docs/Plano_implementacao_inundacao.md e as lacunas G12–G16 do plano
 // docs/Plano_implementacao_bacia_cultura_clima_operacao.md são validações do
@@ -268,11 +268,7 @@ class ProjetoInundacao implements ProjetoMetodo {
     return ProjetoInundacao(
       regime: TipoInundacao.intermitente,
       cenarioInfiltracao: CenarioInfiltracaoInundacao.primeira,
-      dadosPrimeira: DadosInfiltracao(
-        k: p.k,
-        a: p.a,
-        vibMMin: p.vibMMin,
-      ),
+      dadosPrimeira: DadosInfiltracao(k: p.k, a: p.a, vibMMin: p.vibMMin),
       dadosTerceira: DadosInfiltracao(
         k: p.kTerceira,
         a: p.aTerceira,
@@ -404,9 +400,18 @@ class ProjetoInundacao implements ProjetoMetodo {
       ? null
       : comprimentoMaximoPorDesnivel(laminaMediaPlanaltoM!, declividade!);
 
-  /// Vazão não erosiva total, L/s (Q0max × largura).
+  /// Vazão não erosiva total, L/s (Q0max × largura). Null quando a geometria,
+  /// Manning ou Vmax ainda não formam um domínio válido — os getters
+  /// derivados são usados durante a edição, antes da validação bloquear.
   double? get q0MaxLsTotal {
-    if (comprimentoM == null || larguraM == null || rugosidadeN == null) {
+    if (comprimentoM == null ||
+        comprimentoM! <= 0 ||
+        larguraM == null ||
+        larguraM! <= 0 ||
+        rugosidadeN == null ||
+        rugosidadeN! <= 0 ||
+        !vmaxMMin.isFinite ||
+        vmaxMMin <= 0) {
       return null;
     }
     final q0Max = vazaoNaoErosivaMaxima(vmaxMMin, rugosidadeN!, comprimentoM!);
@@ -523,13 +528,13 @@ class ProjetoInundacao implements ProjetoMetodo {
   // Validação tipada (G1–G9).
   // ---------------------------------------------------------------------------
 
-  BorderNotice? get impedimento {
-    BorderNotice? positivo(double? valor, String rotulo, {String? pagina}) =>
+  AvisoValidacao? get impedimento {
+    AvisoValidacao? positivo(double? valor, String rotulo, {String? pagina}) =>
         valor == null
         ? null
         : (!valor.isFinite || valor <= 0)
-        ? BorderNotice(
-            BorderStatus.entradaInvalida,
+        ? AvisoValidacao(
+            StatusValidacao.entradaInvalida,
             '$rotulo precisa ser maior que zero.',
             pagina: pagina,
           )
@@ -537,15 +542,15 @@ class ProjetoInundacao implements ProjetoMetodo {
 
     // Geometria do tabuleiro (G2).
     if (comprimentoM == null || larguraM == null) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'Informe o comprimento e a largura do tabuleiro.',
       );
     }
     final area = areaTabuleiroM2!;
     if (area < areaTabuleiroMinimaM2 || area > areaTabuleiroMaximaM2) {
-      return BorderNotice(
-        BorderStatus.entradaInvalida,
+      return AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'A área do tabuleiro (L × largura) deve ficar entre '
         '${areaTabuleiroMinimaM2.toStringAsFixed(0)} m² e '
         '${(areaTabuleiroMaximaM2 / 10000).toStringAsFixed(0)} ha.',
@@ -569,8 +574,8 @@ class ProjetoInundacao implements ProjetoMetodo {
       if (aviso != null) return aviso;
     }
     if (a != null && (!a!.isFinite || a! <= 0 || a! >= 1)) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'O expoente a da infiltração deve estar em (0,1).',
       );
     }
@@ -578,14 +583,14 @@ class ProjetoInundacao implements ProjetoMetodo {
     // Declividade (G9) e regra 2/3 (G1).
     if (declividade != null) {
       if (!declividade!.isFinite || declividade! < 0) {
-        return const BorderNotice(
-          BorderStatus.entradaInvalida,
+        return const AvisoValidacao(
+          StatusValidacao.entradaInvalida,
           'A declividade deve ser um valor não negativo em m/m.',
         );
       }
       if (declividade! >= declividadeMaxima) {
-        return const BorderNotice(
-          BorderStatus.foraDoDominio,
+        return const AvisoValidacao(
+          StatusValidacao.foraDoDominio,
           'A inundação exige declividade longitudinal inferior a 2%.',
           pagina: 'p. 20',
         );
@@ -593,8 +598,8 @@ class ProjetoInundacao implements ProjetoMetodo {
       if (desnivelAdmissivelM != null &&
           desnivelRealM != null &&
           desnivelRealM! > desnivelAdmissivelM! * (1 + 1e-9)) {
-        return BorderNotice(
-          BorderStatus.foraDoDominio,
+        return AvisoValidacao(
+          StatusValidacao.foraDoDominio,
           'A regra 2/3 limita o desnível do tabuleiro a '
           '${(desnivelAdmissivelM! * 100).toStringAsFixed(1)} cm '
           '(2/3 da lâmina média); o desnível real é '
@@ -608,8 +613,8 @@ class ProjetoInundacao implements ProjetoMetodo {
     if (alturaDiqueM != null &&
         (alturaDiqueM! < alturaDiqueMinimaM ||
             alturaDiqueM! > alturaDiqueMaximaM)) {
-      return BorderNotice(
-        BorderStatus.entradaInvalida,
+      return AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'A altura da taipa deve ficar entre '
         '${alturaDiqueMinimaM.toStringAsFixed(2)} e '
         '${alturaDiqueMaximaM.toStringAsFixed(2)} m.',
@@ -618,8 +623,8 @@ class ProjetoInundacao implements ProjetoMetodo {
     }
     if (baseDiqueM != null &&
         (baseDiqueM! < baseDiqueMinimaM || baseDiqueM! > baseDiqueMaximaM)) {
-      return BorderNotice(
-        BorderStatus.entradaInvalida,
+      return AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'A base da taipa deve ficar entre '
         '${baseDiqueMinimaM.toStringAsFixed(2)} e '
         '${baseDiqueMaximaM.toStringAsFixed(2)} m.',
@@ -629,8 +634,8 @@ class ProjetoInundacao implements ProjetoMetodo {
     if (margemLivreM != null &&
         (margemLivreM! < margemLivreMinimaM ||
             margemLivreM! > margemLivreMaximaM)) {
-      return BorderNotice(
-        BorderStatus.entradaInvalida,
+      return AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'A margem livre deve ficar entre '
         '${margemLivreMinimaM.toStringAsFixed(2)} e '
         '${margemLivreMaximaM.toStringAsFixed(2)} m.',
@@ -641,20 +646,35 @@ class ProjetoInundacao implements ProjetoMetodo {
     // Clima e demanda (G13): ETc e Pef fora de domínio bloqueiam.
     final etcClima = etcMmDia;
     if (etcClima != null && (!etcClima.isFinite || etcClima <= 0)) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'A evapotranspiração da cultura (ETc) precisa ser maior que zero.',
       );
     }
     final pefClima = precipitacaoEfetivaEfetivaMmDia;
     if (etcClima != null && pefClima != null && pefClima > etcClima) {
-      return const BorderNotice(
-        BorderStatus.entradaInvalida,
+      return const AvisoValidacao(
+        StatusValidacao.entradaInvalida,
         'A precipitação efetiva não pode superar a ETc da cultura.',
       );
     }
 
     if (regime == TipoInundacao.intermitente) {
+      for (final (valor, rotulo) in [
+        (k, 'k da infiltração'),
+        (a, 'expoente a da infiltração'),
+        (vibMMin, 'VIB'),
+        (rugosidadeN, 'rugosidade de Manning'),
+      ]) {
+        if (valor == null) {
+          return AvisoValidacao(
+            StatusValidacao.entradaInvalida,
+            'Informe o $rotulo para o regime intermitente.',
+          );
+        }
+      }
+      final avisoVmax = positivo(vmaxMMin, 'vazão erosiva Vmax');
+      if (avisoVmax != null) return avisoVmax;
       for (final (valor, rotulo) in [
         (irnEfetivaMm, 'lâmina requerida (IRN)'),
         (vazaoAplicadaLs, 'vazão total'),
@@ -667,8 +687,8 @@ class ProjetoInundacao implements ProjetoMetodo {
       }
       // G14: IRN calculada precisa dos insumos completos para existir.
       if (origemIrn == OrigemIrnInundacao.calculada && irnEfetivaMm == null) {
-        return const BorderNotice(
-          BorderStatus.entradaInvalida,
+        return const AvisoValidacao(
+          StatusValidacao.entradaInvalida,
           'A IRN calculada precisa dos dados agronômicos e climáticos '
           'completos (UCC, UPMP, Ds, raízes, fração, ETc e precipitação '
           'efetiva).',
@@ -677,8 +697,8 @@ class ProjetoInundacao implements ProjetoMetodo {
       // G12: intervalo de rega menor que o turno de rega pela IRN (p. 63).
       final trIrn = turnoRegaIrnDias;
       if (intervaloDias != null && trIrn != null && intervaloDias! < trIrn) {
-        return BorderNotice(
-          BorderStatus.avisoOrientativo,
+        return AvisoValidacao(
+          StatusValidacao.avisoOrientativo,
           'O intervalo entre irrigações ($intervaloDias dias) é menor que o '
           'turno de rega pela IRN (${trIrn.toStringAsFixed(1)} dias); a aula '
           'usa intervalo ≥ IRN/(ETc − Pef).',
@@ -689,8 +709,8 @@ class ProjetoInundacao implements ProjetoMetodo {
       if (maxima != null &&
           vazaoAplicadaLs != null &&
           vazaoAplicadaLs! > maxima * (1 + 1e-9)) {
-        return BorderNotice(
-          BorderStatus.avisoOrientativo,
+        return AvisoValidacao(
+          StatusValidacao.avisoOrientativo,
           'A vazão total informada supera a vazão não erosiva '
           '(${maxima.toStringAsFixed(1)} L/s); a aula recomenda usar Q0max.',
           pagina: 'p. 54',
@@ -705,8 +725,8 @@ class ProjetoInundacao implements ProjetoMetodo {
           areaDeclarada != null &&
           areaDeclarada > 0) {
         if (areaTabuleiroM2! > areaDeclarada * (1 + 1e-9)) {
-          return const BorderNotice(
-            BorderStatus.avisoOrientativo,
+          return const AvisoValidacao(
+            StatusValidacao.avisoOrientativo,
             'O comprimento × largura do tabuleiro supera a área declarada '
             'da unidade; confira a geometria planejada.',
             pagina: 'p. 73',
@@ -727,15 +747,15 @@ class ProjetoInundacao implements ProjetoMetodo {
         if (aviso != null) return aviso;
       }
       if (porosidade != null && (porosidade! <= 0 || porosidade! > 1)) {
-        return const BorderNotice(
-          BorderStatus.entradaInvalida,
+        return const AvisoValidacao(
+          StatusValidacao.entradaInvalida,
           'A porosidade deve estar entre 0 e 1.',
         );
       }
       if (fatorDisponibilidade != null &&
           (fatorDisponibilidade! <= 0 || fatorDisponibilidade! > 1)) {
-        return const BorderNotice(
-          BorderStatus.entradaInvalida,
+        return const AvisoValidacao(
+          StatusValidacao.entradaInvalida,
           'O fator de disponibilidade deve estar entre 0 e 1.',
         );
       }
@@ -1106,34 +1126,37 @@ class ProjetoInundacao implements ProjetoMetodo {
   /// Registros antigos sem o contrato versionado viram projeto legado
   /// (versão 0) montado a partir dos campos planos dos parâmetros; nada é
   /// fabricado para campos que os parâmetros não trazem.
-  factory ProjetoInundacao.fromLegacy(IrrigationParameters params) => ProjetoInundacao(
-    versao: 0,
-    legado: true,
-    regime: params.tipoInundacao,
-    comprimentoAreaM: params.comprimento,
-    larguraAreaM: params.larguraOuEspacamento,
-    comprimentoM: params.comprimento,
-    larguraM: params.larguraOuEspacamento,
-    declividade: params.declividade,
-    k: params.k,
-    a: params.a,
-    vibMMin: params.vib,
-    rugosidadeN: params.manningN,
-    vazaoTotalLs: params.vazao,
-    laminaRequeridaMm: params.laminaRequerida,
-    areaHectares: params.areaHectares,
-    porosidade: params.porosidade,
-    profundidadeCamadaMm: params.profundidadeCamadaMm,
-    condutividadeHidraulicaMmDia: params.condutividadeHidraulicaMmDia,
-    dtaMmCm: params.dtaMmCm,
-    fatorDisponibilidade: params.fatorDisponibilidade,
-    evapotranspiracaoMmDia: params.evapotranspiracaoMmDia,
-    laminaSuperficialMm: params.laminaSuperficialMm,
-    vazaoDisponivelLps: params.vazaoDisponivelLps,
-    jornadaHoras: params.jornadaDiariaH,
-    mudancaParcelaMin: params.tempoMudancaParcelaMin,
-    periodoDias: params.periodoIrrigacaoDias,
-  );
+  factory ProjetoInundacao.fromLegacy(IrrigationParameters params) =>
+      ProjetoInundacao(
+        versao: 0,
+        legado: true,
+        regime: params.tipoInundacao,
+        comprimentoAreaM: params.comprimento,
+        larguraAreaM: params.larguraOuEspacamento,
+        comprimentoM: params.comprimento,
+        larguraM: params.larguraOuEspacamento,
+        declividade: params.declividade,
+        k: params.k,
+        a: params.a,
+        vibMMin: params.vib,
+        rugosidadeN: params.manningN,
+        vazaoTotalLs: params.vazao,
+        laminaRequeridaMm: params.laminaRequerida,
+        areaHectares: params.areaHectares,
+        porosidade: params.porosidade,
+        profundidadeCamadaMm: params.profundidadeCamadaMm,
+        condutividadeHidraulicaMmDia: params.condutividadeHidraulicaMmDia,
+        dtaMmCm: params.dtaMmCm,
+        fatorDisponibilidade: params.fatorDisponibilidade,
+        evapotranspiracaoMmDia: params.evapotranspiracaoMmDia,
+        laminaSuperficialMm: params.laminaSuperficialMm,
+        vazaoDisponivelLps: params.vazaoDisponivelLps,
+        precipitacaoEfetivaMmDia: params.precipitacaoEfetivaMmDia,
+        cultura: params.nomeCultura.isEmpty ? null : params.nomeCultura,
+        jornadaHoras: params.jornadaDiariaH,
+        mudancaParcelaMin: params.tempoMudancaParcelaMin,
+        periodoDias: params.periodoIrrigacaoDias,
+      );
 
   /// Ponte para a camada de parâmetros usada pelos simuladores. Os campos
   /// obrigatórios são os que os validadores do wizard já exigiram; o regime
@@ -1169,6 +1192,9 @@ class ProjetoInundacao implements ProjetoMetodo {
         etcMmDia ?? evapotranspiracaoMmDia ?? etIntermitenteMmDia ?? 7.2,
     laminaSuperficialMm: laminaSuperficialMm ?? 150,
     vazaoDisponivelLps: vazaoDisponivelLps ?? vazaoTotalLs ?? 36,
+    precipitacaoEfetivaMmDia: precipitacaoEfetivaEfetivaMmDia ?? 0,
+    nomeCultura: culturaEfetiva ?? '',
+    kc: agronomia?.kc ?? 1,
     jornadaDiariaH: jornadaHoras,
     tempoMudancaParcelaMin: mudancaParcelaMin,
     periodoIrrigacaoDias: periodoDias,

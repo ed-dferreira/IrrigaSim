@@ -11,7 +11,8 @@ import 'package:irrigasim/features/irrigacao_sulcos/views/project_results/furrow
 import 'package:irrigasim/features/irrigacao_sulcos/views/project_results/operational_planning_section.dart';
 
 /// Seções auditáveis dos resultados de sulcos (medidas de segurança até
-/// fórmulas). O SaveCard fica fora, pois depende do estado de salvamento.
+/// detalhes técnicos). O SaveCard fica fora, pois depende do estado de
+/// salvamento.
 List<Widget> secoesAuditoriaSulco(
   EstadoParametrosSulco state,
   SimulationResult result,
@@ -102,11 +103,11 @@ List<Widget> secoesAuditoriaSulco(
         IrrigationAuditRow('Expoente a', '${state.a}'),
         if (state.origemAvanco == OrigemAvanco.estimativa)
           IrrigationAuditRow(
-            'Curva de avanço informada',
-            'Tx = ${state.coeficienteAvancoK.toStringAsPrecision(6)} · '
-                'x^${state.expoenteAvancoB.toStringAsFixed(5)}; '
-                'X=${state.comprimento.toStringAsFixed(2)} m',
-            detail: 'k em min/mᵇ; Tx em minutos.',
+            'Parâmetros da curva de avanço',
+            'k: ${state.coeficienteAvancoK.toStringAsPrecision(6)} · '
+                'b: ${state.expoenteAvancoB.toStringAsFixed(5)}; '
+                'X: ${state.comprimento.toStringAsFixed(2)} m',
+            detail: 'k em min/mᵇ; tempos em minutos.',
           ),
         if (state.origemAvanco == OrigemAvanco.ensaio) ...[
           IrrigationAuditRow(
@@ -169,7 +170,7 @@ List<Widget> secoesAuditoriaSulco(
               'X = ${(result.metricas['Distância X de referência'] ?? state.distanciaReferenciaAvancoM).toStringAsFixed(2)} m',
         ),
         IrrigationAuditRow(
-          'Tempo de fornecimento (Ti/Tt)',
+          'Tempo de fornecimento',
           result.tempoFornecimentoMin == null
               ? 'Não calculado'
               : '${result.tempoFornecimentoMin!.toStringAsFixed(0)} min (${(result.tempoFornecimentoMin! / 60).toStringAsFixed(2)} h)',
@@ -193,15 +194,15 @@ List<Widget> secoesAuditoriaSulco(
         if (result.metricas['Coeficiente da curva de avanço']
             case final advanceK?)
           IrrigationAuditRow(
-            'Curva ajustada Tx = k·xᵇ',
-            'k = ${advanceK.toStringAsPrecision(6)}; '
-                'b = ${(result.metricas['Expoente da curva de avanço'] ?? 0).toStringAsPrecision(5)}',
+            'Parâmetros da curva ajustada',
+            'k: ${advanceK.toStringAsPrecision(6)}; '
+                'b: ${(result.metricas['Expoente da curva de avanço'] ?? 0).toStringAsPrecision(5)}',
           ),
         if (result.metricas['R² log da curva de avanço']
             case final advanceR2?)
           IrrigationAuditRow(
             'Ajuste da regressão de avanço',
-            'R² log = ${advanceR2.toStringAsFixed(5)}',
+            'R² log: ${advanceR2.toStringAsFixed(5)}',
           ),
         IrrigationAuditRow(
           'Origem da infiltração',
@@ -209,24 +210,24 @@ List<Widget> secoesAuditoriaSulco(
         ),
         if (result.metricas['Coeficiente VI ajustado'] case final viK?)
           IrrigationAuditRow(
-            'Curva de taxa ajustada',
-            'VI = ${viK.toStringAsPrecision(5)} · '
-                'T^${(result.metricas['Expoente VI ajustado'] ?? 0).toStringAsFixed(4)} mm/h',
-            detail: 'Integrada com fator 1/60 para infiltração acumulada.',
+            'Parâmetros da taxa ajustada',
+            'k: ${viK.toStringAsPrecision(5)} · '
+                'n: ${(result.metricas['Expoente VI ajustado'] ?? 0).toStringAsFixed(4)}; mm/h',
+            detail: 'Taxa de infiltração em mm/h; tempo em minutos.',
           ),
         if (result.metricas['Coeficiente acumulado ajustado']
             case final infiltrationK?)
           IrrigationAuditRow(
-            'Equação acumulada ajustada',
-            'I(T) = ${infiltrationK.toStringAsPrecision(6)} · '
-                'T^${(result.metricas['Expoente acumulado ajustado'] ?? 0).toStringAsFixed(5)} mm',
-            detail: 'Curva que alimenta o perfil de infiltração; k em mm/minⁿ e T em minutos.',
+            'Parâmetros da curva acumulada',
+            'k: ${infiltrationK.toStringAsPrecision(6)} · '
+                'a: ${(result.metricas['Expoente acumulado ajustado'] ?? 0).toStringAsFixed(5)}; mm',
+            detail: 'Curva que alimenta o perfil de infiltração.',
           ),
         if (state.origemCurvaInfiltracao ==
             OrigemCurvaInfiltracao.equacaoAcumuladaInformada)
           IrrigationAuditRow(
-            'Curva acumulada informada',
-            'I = ${state.k} · T^${state.a} mm',
+            'Parâmetros da curva informada',
+            'k: ${state.k} · a: ${state.a}; mm',
             detail: 'Coeficiente em mm/minⁿ; tempo em minutos.',
           ),
         IrrigationAuditRow(
@@ -249,18 +250,18 @@ List<Widget> secoesAuditoriaSulco(
         IrrigationAuditRow(
           result.balancoSulco == null
               ? 'Eficiência de aplicação (Ea)'
-              : 'Ea slide (Lf/Lm; não fecha balanço)',
+              : 'Ea slide (não fecha balanço)',
           '${result.eficiencia.toStringAsFixed(2)}%',
           detail: result.classificacaoEa,
         ),
         if (result.balancoSulco case final balanco?) ...[
           IrrigationAuditRow(
-            'Ea integral (Lútil/Lm)',
+            'Ea integral',
             '${balanco.eficienciaAplicacaoIntegralPercentual.toStringAsFixed(2)}%',
             detail: 'Usada nos critérios de avaliação; perfil de 0 a L',
           ),
           IrrigationAuditRow(
-            'Pp slide (Lmi−IRN)/Lm',
+            'Pp slide',
             balanco.perdaPercolacaoSlidePercentual == null
                 ? 'Não aplicável sob déficit'
                 : '${balanco.perdaPercolacaoSlidePercentual!.toStringAsFixed(2)}%',
@@ -268,7 +269,7 @@ List<Widget> secoesAuditoriaSulco(
           IrrigationAuditRow(
             'Déficit espacial',
             '${balanco.deficitMm.toStringAsFixed(2)} mm',
-            detail: 'IRN = lâmina útil + déficit',
+            detail: 'Composta pela lâmina útil e pelo déficit espacial',
           ),
         ],
         IrrigationAuditRow(
@@ -285,7 +286,7 @@ List<Widget> secoesAuditoriaSulco(
           IrrigationAuditRow(
             'Eficiência de distribuição (Ed)',
             '${result.eficienciaDistribuicaoEd!.toStringAsFixed(2)}%',
-            detail: 'Lf / [(Li + Lf) / 2] × 100',
+            detail: 'Calculada pelas lâminas inicial e final do perfil.',
           ),
         if (result.adequacaoUtilGa != null)
           IrrigationAuditRow(
@@ -315,8 +316,8 @@ List<Widget> secoesAuditoriaSulco(
               : 'Escoamento integral',
           '${result.perdaEscoamento.toStringAsFixed(2)}%',
           detail: state.manejoSulco == ManejoSulco.reduzida
-              ? 'Pe = (Lm − Lmi) / Lm × 100; resíduo do balanço sob a hipótese de cobertura, não previsão hidráulica.'
-              : 'Pe integral = (Lm − Lmi) / Lm × 100; balanço válido',
+              ? 'Resíduo do balanço sob a hipótese de cobertura, não previsão hidráulica.'
+              : 'Balanço volumétrico válido.',
         ),
         if (state.manejoSulco == ManejoSulco.reduzida) ...[
           IrrigationAuditRow(
@@ -327,7 +328,7 @@ List<Widget> secoesAuditoriaSulco(
           IrrigationAuditRow(
             'Tempo com vazão reduzida',
             '${result.metricas['Tempo com vazão reduzida']?.toStringAsFixed(1) ?? 'Não calculado'}${result.metricas['Tempo com vazão reduzida'] == null ? '' : ' min'}',
-            detail: 'As duas fases somam Ti/Tt',
+            detail: 'As duas fases somam o tempo de fornecimento',
           ),
         ],
         IrrigationAuditRow(
@@ -370,80 +371,6 @@ List<Widget> secoesAuditoriaSulco(
       ),
       const SizedBox(height: 16),
     ],
-    IrrigationAuditSection(
-      title: 'Fórmulas utilizadas',
-      icon: Icons.functions_rounded,
-      children: [
-        IrrigationFormulaCard(
-          formula: result.balancoSulco == null
-              ? 'Ea = (Lf / Lm) × 100'
-              : 'Ea slide = (Lf / Lm) × 100',
-          description: result.balancoSulco == null
-              ? 'Eficiência de aplicação: lâmina infiltrada no final (Lf) sobre lâmina média aplicada (Lm).'
-              : 'Indicador didático pelo final do sulco; não representa o fechamento volumétrico.',
-        ),
-        const IrrigationFormulaCard(
-          formula: 'NTS = área / (C × E); NSD = NTS / período',
-          description: 'Número total de sulcos e sulcos que precisam ser irrigados por dia.',
-        ),
-        const IrrigationFormulaCard(
-          formula: 'TIP = Ti + tmudParcela; NPD = piso(jornada / TIP)',
-          description: 'Ti/Tt é o fornecimento por sulco; tmudParcela é o intervalo entre parcelas, separado do atraso de redução de vazão.',
-        ),
-        const IrrigationFormulaCard(
-          formula: 'NSP = NSD / NPD; Qprojeto = NSP × qi + perdas',
-          description: 'A operação verifica lotes parciais no período, vazão disponível e se TIP cabe na jornada.',
-        ),
-        const IrrigationFormulaCard(
-          formula: 'Ed = Lf / [(Li + Lf) / 2] × 100',
-          description: 'Eficiência de distribuição pelos extremos do perfil; não é a DU.',
-        ),
-        const IrrigationFormulaCard(
-          formula: 'GA útil = média[min(Li(x), IRN)] / IRN × 100',
-          description: 'Adequação limitada a 100%; o excesso fica contabilizado como percolação.',
-        ),
-        const IrrigationFormulaCard(
-          formula: 'Ea integral = Lútil/Lm; Pp integral = Lpercolada/Lm; Pe integral = (Lm−Lmi)/Lm',
-          description: 'Médias espaciais por trapézios de 0 a L: Lmi = Lútil + Lpercolada; IRN = Lútil + déficit. Balanço inconsistente impede o resultado.',
-        ),
-        IrrigationFormulaCard(
-          formula: state.manejoSulco == ManejoSulco.reduzida
-              ? 'Lm = [qi·tInicial + qr·tReduzido] × 60 / (C·E)'
-              : 'Lm = q·Tt × 60 / (C·E)',
-          description: 'Vazão em L/s, tempos em min, comprimento e espaçamento em m; lâmina em mm.',
-        ),
-        IrrigationFormulaCard(
-          formula: 'CUC = (1 - Σ|yi - ȳ| / (n × ȳ)) × 100',
-          description: 'Uniformidade de Christiansen baseada na média absoluta dos desvios.',
-        ),
-        IrrigationFormulaCard(
-          formula: 'DU = (L25 / ȳ) × 100',
-          description: 'Uniformidade de distribuição: média dos 25% menores sobre a média.',
-        ),
-        IrrigationFormulaCard(
-          formula: 'Tx = k × x^b',
-          description: 'Curva de avanço: tempo na distância x.',
-        ),
-        if (state.origemCurvaInfiltracao ==
-            OrigemCurvaInfiltracao.equacaoAcumuladaInformada)
-          const IrrigationFormulaCard(
-            formula: 'I(To) = aI × Toⁿ',
-            description: 'Equação acumulada informada; aI em mm/minⁿ e To em min.',
-          ),
-        if (state.origemCurvaInfiltracao ==
-            OrigemCurvaInfiltracao.ensaioEntradaSaida) ...[
-          const IrrigationFormulaCard(
-            formula: 'VI(T) = K × Tⁿ',
-            description: 'Taxa ajustada ao ensaio; K em mm/h e T em min.',
-          ),
-          const IrrigationFormulaCard(
-            formula: 'I(T) = [K/(60×(n+1))] × T^(n+1)',
-            description: 'Integração da taxa para formar a lâmina acumulada em mm.',
-          ),
-        ],
-      ],
-    ),
-    const SizedBox(height: 16),
     if (result.alertaVazaoExcedida != null)
       IrrigationAlertBanner(message: result.alertaVazaoExcedida!),
   ];

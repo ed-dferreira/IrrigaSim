@@ -11,28 +11,28 @@ export 'package:irrigasim/shared/irrigacao/models/validacao_superficie.dart';
 /// Erro de domínio/convergência do motor de faixas com código canônico e
 /// página da fonte; continua sendo `FormatException` para os tratadores
 /// existentes que só precisam da mensagem.
-class BorderModelException extends FormatException {
-  final BorderStatus status;
+class ExcecaoModeloFaixa extends FormatException {
+  final StatusValidacao status;
   final String? pagina;
-  const BorderModelException(this.status, String mensagem, {this.pagina})
+  const ExcecaoModeloFaixa(this.status, String mensagem, {this.pagina})
     : super(mensagem);
 
   String get mensagem => message;
   String get codigo => status.codigo;
-  BorderNotice get aviso => BorderNotice(status, mensagem, pagina: pagina);
+  AvisoValidacao get aviso => AvisoValidacao(status, mensagem, pagina: pagina);
 }
 
 /// Origem declarada do valor/fórmula conforme §10.1.
-enum BorderOrigemFonte { medida, assumida, derivada }
+enum OrigemFonteFaixa { medida, assumida, derivada }
 
 /// Proveniência de uma fórmula usada: documento, página, versão e origem.
-class BorderFormulaFonte {
+class FonteFormulaFaixa {
   final String id;
   final String descricao;
   final String pagina;
   final String versao;
-  final BorderOrigemFonte origem;
-  const BorderFormulaFonte(
+  final OrigemFonteFaixa origem;
+  const FonteFormulaFaixa(
     this.id,
     this.descricao,
     this.pagina,
@@ -41,9 +41,9 @@ class BorderFormulaFonte {
   );
 }
 
-class BorderProfilePoint {
+class PontoPerfilFaixa {
   final double xM, avancoMin, recessaoMin, oportunidadeMin, infiltracaoM;
-  const BorderProfilePoint(
+  const PontoPerfilFaixa(
     this.xM,
     this.avancoMin,
     this.recessaoMin,
@@ -52,35 +52,35 @@ class BorderProfilePoint {
   );
 }
 
-class BorderConvergenceHistory {
+class HistoricoConvergenciaFaixa {
   /// Valores por iteração de t0 (oportunidade), r (expoente de avanço) e td
-  /// (fim da depleção). As chaves de persistência permanecem em inglês para
-  /// preservar cenários e CSVs já salvos.
+  /// (fim da depleção). A leitura aceita as chaves antigas em inglês para
+  /// preservar cenários já salvos.
   final List<double> oportunidadeMin, expoenteAvanco, recessaoFinalMin;
-  const BorderConvergenceHistory({
+  const HistoricoConvergenciaFaixa({
     this.oportunidadeMin = const [],
     this.expoenteAvanco = const [],
     this.recessaoFinalMin = const [],
   });
   Map<String, dynamic> toMap() => {
-    'opportunityMin': oportunidadeMin,
-    'advanceExponent': expoenteAvanco,
-    'recessionEndMin': recessaoFinalMin,
+    'oportunidadeMin': oportunidadeMin,
+    'expoenteAvanco': expoenteAvanco,
+    'recessaoFinalMin': recessaoFinalMin,
   };
-  factory BorderConvergenceHistory.fromMap(Map<String, dynamic> map) =>
-      BorderConvergenceHistory(
+  factory HistoricoConvergenciaFaixa.fromMap(Map<String, dynamic> map) =>
+      HistoricoConvergenciaFaixa(
         oportunidadeMin:
-            (map['opportunityMin'] as List?)
+            ((map['oportunidadeMin'] ?? map['opportunityMin']) as List?)
                 ?.map((value) => (value as num).toDouble())
                 .toList() ??
             const [],
         expoenteAvanco:
-            (map['advanceExponent'] as List?)
+            ((map['expoenteAvanco'] ?? map['advanceExponent']) as List?)
                 ?.map((value) => (value as num).toDouble())
                 .toList() ??
             const [],
         recessaoFinalMin:
-            (map['recessionEndMin'] as List?)
+            ((map['recessaoFinalMin'] ?? map['recessionEndMin']) as List?)
                 ?.map((value) => (value as num).toDouble())
                 .toList() ??
             const [],
@@ -88,13 +88,13 @@ class BorderConvergenceHistory {
 }
 
 /// Divisão do volume infiltrado (por metro de largura) em relação à IRN.
-class BorderVolumes {
+class VolumesFaixa {
   final double utilM3M, percoladoM3M, deficitM3M;
   final double infiltradoAdequadoM3M, infiltradoDeficitarioM3M;
 
   /// Comprimento total (inclusive blocos não contíguos) com infiltração ≥ IRN.
   final double comprimentoAdequadoM;
-  const BorderVolumes(
+  const VolumesFaixa(
     this.utilM3M,
     this.percoladoM3M,
     this.deficitM3M, [
@@ -105,7 +105,7 @@ class BorderVolumes {
 }
 
 /// Resultado hidráulico por metro de largura; volumes totais multiplicam W uma vez.
-class BorderResult implements AnexoSimulacao {
+class ResultadoFaixa implements AnexoSimulacao {
   /// Selo do escopo realmente executado (F01–F32), com a versão dos expoentes
   /// da recessão adotada na p.43.
   static const versaoEquacoes = 'faixas-F01-F32-p43-v2';
@@ -125,208 +125,208 @@ class BorderResult implements AnexoSimulacao {
   };
 
   /// Proveniência das fórmulas usadas por este motor.
-  static const proveniencia = <BorderFormulaFonte>[
-    BorderFormulaFonte(
+  static const proveniencia = <FonteFormulaFaixa>[
+    FonteFormulaFaixa(
       'F01',
       'Hart et al. (1980) — vazão de projeto, reprodução literal',
       'p. 53',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F03',
       'Walker e Skogerboe (1984) — vazão mínima sugerida',
       'pp. 53–55',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F04',
       'Limite de comprimento L ≤ qmax/VIB',
       'pp. 53–55',
       'única',
-      BorderOrigemFonte.assumida,
+      OrigemFonteFaixa.assumida,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F05',
       'Profundidade na entrada y0',
       'pp. 53–55',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F06',
       'Kostiakov–Lewis I(τ) = k τ^a + VIB τ',
       'pp. 47, 56',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F07',
       'Oportunidade alvo por Newton–Raphson',
       'pp. 47, 56',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F08',
       'Lei de avanço ajustada a dados de campo (ensaio medido)',
       'pp. 45, 57–62',
       'única',
-      BorderOrigemFonte.medida,
+      OrigemFonteFaixa.medida,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F09',
       'Balanço volumétrico do avanço até a distância X',
       'pp. 45, 57–62',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F10',
       'Fator de forma σz',
       'pp. 45, 57–62',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F11',
       'Newton para o avanço',
       'pp. 45, 57–62',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F12',
       'Iteração de r por ln 2 / ln(ta/tm)',
       'p. 58',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F14',
       'Relação entre corte ti e término da depleção td',
       'p. 64',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F15',
       'Velocidade média no instante td',
       'pp. 43–45, 62–66',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F16',
       'Vazão residual qf, profundidade final e Sy',
       'p. 44',
       'divisão',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F17',
       'Duração da recessão, Strelkoff (1977)',
       'p. 43',
       'p43',
-      BorderOrigemFonte.assumida,
+      OrigemFonteFaixa.assumida,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F18',
       'Recessão alvo tr = td + Δtr',
       'p. 66',
       'p43',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F19',
       'Iteração de td até o alvo de oportunidade',
       'p. 66',
       'p43',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F20',
       'Verificação e correção de oportunidade na entrada',
       'pp. 62, 64',
       'p43',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F22',
       'Recessão linear e perfil τ(x)',
       'pp. 45, 68',
       'única',
-      BorderOrigemFonte.assumida,
+      OrigemFonteFaixa.assumida,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F23',
       'Regra dos trapézios sobre I(x)',
       'p. 47',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F24',
       'Avaliação por regiões (déficit e área atendida)',
       'p. 46',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F25',
       'Eficiência simplificada de dimensionamento',
       'pp. 64, 67',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F26',
       'Busca discreta em vazão por Δq',
       'p. 67',
       'única',
-      BorderOrigemFonte.assumida,
+      OrigemFonteFaixa.assumida,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'F27–F32',
       'TIP, NPD, APP, W0, NTF e Qt da organização do projeto',
       'pp. 69–71',
       'única',
-      BorderOrigemFonte.assumida,
+      OrigemFonteFaixa.assumida,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'Marr',
       'Tabela de sugestões de dimensionamento (1958)',
       'p. 20',
       'única',
-      BorderOrigemFonte.medida,
+      OrigemFonteFaixa.medida,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'Booher',
       'Vazão em sifões ou tubos',
       'p. 26',
       'única',
-      BorderOrigemFonte.medida,
+      OrigemFonteFaixa.medida,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'Geometria',
       'D = St·W, Dmax = 0,4 hn e Wmax = Dmax/|St|',
       'pp. 13, 19',
       'única',
-      BorderOrigemFonte.derivada,
+      OrigemFonteFaixa.derivada,
     ),
-    BorderFormulaFonte(
+    FonteFormulaFaixa(
       'Exemplo',
       'Entradas do exemplo da aula (cenários primeira/terceira)',
       'p. 73',
       'única',
-      BorderOrigemFonte.medida,
+      OrigemFonteFaixa.medida,
     ),
   ];
 
   /// Fórmulas efetivamente executadas por uma simulação hidráulica padrão.
   /// Ensaio medido, busca e cronograma são etapas independentes.
-  static List<BorderFormulaFonte> get provenienciaHidraulicaExecutada =>
+  static List<FonteFormulaFaixa> get provenienciaHidraulicaExecutada =>
       proveniencia
           .where(
             (fonte) => {
@@ -375,15 +375,15 @@ class BorderResult implements AnexoSimulacao {
   /// Vazão máxima não erosiva alternativa (F02) calculada quando
   /// ρ1, ρ2 e Vmax foram informados; nula caso contrário.
   final double? qmaxF02M3MinM;
-  final List<BorderProfilePoint> perfil;
-  final BorderStatus status;
-  final List<BorderNotice> avisos;
+  final List<PontoPerfilFaixa> perfil;
+  final StatusValidacao status;
+  final List<AvisoValidacao> avisos;
 
   /// Grupo numérico efetivamente usado nesta execução.
-  final BorderNumericConfig numerico;
-  final BorderConvergenceHistory convergencia;
+  final ConfiguracaoNumericaFaixa numerico;
+  final HistoricoConvergenciaFaixa convergencia;
 
-  const BorderResult({
+  const ResultadoFaixa({
     required this.t0Min,
     required this.taMetadeMin,
     required this.taFinalMin,
@@ -415,8 +415,8 @@ class BorderResult implements AnexoSimulacao {
     required this.perfil,
     required this.status,
     required this.avisos,
-    this.numerico = BorderNumericConfig.padrao,
-    this.convergencia = const BorderConvergenceHistory(),
+    this.numerico = ConfiguracaoNumericaFaixa.padrao,
+    this.convergencia = const HistoricoConvergenciaFaixa(),
   });
 
   double get volumeEntradaTotalM3 => volumeEntradaM3M * larguraM;
@@ -428,7 +428,7 @@ class BorderResult implements AnexoSimulacao {
   Map<String, dynamic> toMap() => {
     'versaoEquacoes': versaoEquacoes,
     'paginasFonte': paginasFonte,
-    'status': status.codigo,
+    'situacao': status.codigo,
     't0Min': t0Min,
     'taMetadeMin': taMetadeMin,
     'taFinalMin': taFinalMin,
@@ -473,9 +473,9 @@ class BorderResult implements AnexoSimulacao {
         .toList(),
   };
 
-  factory BorderResult.fromMap(Map<String, dynamic> map) {
+  factory ResultadoFaixa.fromMap(Map<String, dynamic> map) {
     double n(String key) => (map[key] as num).toDouble();
-    return BorderResult(
+    return ResultadoFaixa(
       t0Min: n('t0Min'),
       taMetadeMin: n('taMetadeMin'),
       taFinalMin: n('taFinalMin'),
@@ -506,23 +506,25 @@ class BorderResult implements AnexoSimulacao {
       infiltracaoFinalM: (map['infiltracaoFinalM'] as num?)?.toDouble() ?? 0,
       larguraM: n('larguraM'),
       qmaxF02M3MinM: (map['qmaxF02M3MinM'] as num?)?.toDouble(),
-      status: BorderStatus.deNome(map['status'] as String?),
+      status: StatusValidacao.deNome(
+        (map['situacao'] ?? map['status']) as String?,
+      ),
       numerico: map['numerico'] is Map
-          ? BorderNumericConfig.fromMap(
+          ? ConfiguracaoNumericaFaixa.fromMap(
               Map<String, dynamic>.from(map['numerico'] as Map),
             )
-          : BorderNumericConfig.padrao,
+          : ConfiguracaoNumericaFaixa.padrao,
       convergencia: map['convergencia'] is Map
-          ? BorderConvergenceHistory.fromMap(
+          ? HistoricoConvergenciaFaixa.fromMap(
               Map<String, dynamic>.from(map['convergencia'] as Map),
             )
-          : const BorderConvergenceHistory(),
+          : const HistoricoConvergenciaFaixa(),
       avisos:
-          (map['avisos'] as List?)?.map(BorderNotice.fromMap).toList() ??
+          (map['avisos'] as List?)?.map(AvisoValidacao.fromMap).toList() ??
           const [],
       perfil: (map['perfil'] as List).map((item) {
         final p = Map<String, dynamic>.from(item as Map);
-        return BorderProfilePoint(
+        return PontoPerfilFaixa(
           (p['xM'] as num).toDouble(),
           (p['avancoMin'] as num).toDouble(),
           (p['recessaoMin'] as num).toDouble(),
@@ -538,6 +540,6 @@ class BorderResult implements AnexoSimulacao {
 const chaveAnexoResultadoFaixa = 'resultadoFaixa';
 
 extension ResultadoFaixaEmSimulacao on SimulationResult {
-  BorderResult? get borderResult =>
-      anexos[chaveAnexoResultadoFaixa] as BorderResult?;
+  ResultadoFaixa? get resultadoFaixa =>
+      anexos[chaveAnexoResultadoFaixa] as ResultadoFaixa?;
 }

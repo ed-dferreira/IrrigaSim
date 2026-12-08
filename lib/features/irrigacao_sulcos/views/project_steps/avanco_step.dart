@@ -100,6 +100,7 @@ class OrigemAvancoStep extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           TextFormField(
+            key: const ValueKey('condicoesEnsaioAvancoText'),
             initialValue: state.condicoesEnsaioAvanco,
             onChanged: ref
                 .read(provedorParametrosSulco.notifier)
@@ -159,6 +160,7 @@ class OrigemAvancoStep extends ConsumerWidget {
         if (state.ensaioErosao case final ensaio?) ...[
           const SizedBox(height: 10),
           TextFormField(
+            key: const ValueKey('erosaoVazao'),
             initialValue: ensaio.vazaoLs.toString(),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (value) => ref
@@ -178,6 +180,7 @@ class OrigemAvancoStep extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           TextFormField(
+            key: const ValueKey('erosaoCondicoes'),
             initialValue: ensaio.condicoes,
             onChanged: (value) => ref
                 .read(provedorParametrosSulco.notifier)
@@ -345,6 +348,7 @@ class PontosAvancoEditorState extends State<PontosAvancoEditor> {
         wide: MediaQuery.sizeOf(context).width >= 700,
         fields: [
           TextFormField(
+            key: const ValueKey('estacasCount'),
             controller: _countController,
             keyboardType: TextInputType.number,
             onChanged: (_) => _emit(),
@@ -354,6 +358,7 @@ class PontosAvancoEditorState extends State<PontosAvancoEditor> {
             ),
           ),
           TextFormField(
+            key: const ValueKey('estacasSpacing'),
             controller: _spacingController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (_) => _emit(),
@@ -366,6 +371,7 @@ class PontosAvancoEditorState extends State<PontosAvancoEditor> {
       ),
       const SizedBox(height: 10),
       TextField(
+        key: const ValueKey('estacasTimes'),
         controller: _timesController,
         minLines: 3,
         maxLines: 9,
@@ -442,6 +448,7 @@ class EntradaSaidaEditorState extends State<EntradaSaidaEditor> {
 
   @override
   Widget build(BuildContext context) => TextField(
+    key: const ValueKey('entradaSaidaText'),
     controller: _controller,
     minLines: 3,
     maxLines: 9,
@@ -508,6 +515,7 @@ class RecessaoEditorState extends State<RecessaoEditor> {
 
   @override
   Widget build(BuildContext context) => TextField(
+    key: const ValueKey('recessaoText'),
     controller: _controller,
     minLines: 2,
     maxLines: 8,

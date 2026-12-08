@@ -1,206 +1,456 @@
-xx<p align="center">
-<img src="docs/logo.png" width="160" alt="IrrigaSIM Logo" />
-
+<p align="center">
+  <img src="web/icons/Icon-192.png" width="140" alt="IrrigaSIM" />
 </p>
 
-# IrrigaSIM 💧
+<h1 align="center">IrrigaSIM 💧</h1>
 
-### Ferramenta Multiplataforma para Simulação e Ensino de Irrigação por Superfície
+<p align="center">
+  <strong>Simulação e ensino de irrigação por superfície</strong><br />
+  Sulcos · Faixas · Inundação/Bacias
+</p>
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-1.9.20-purple.svg?style=flat-square&logo=kotlin)](https://kotlinlang.org/)
-[![Compose Multiplatform](https://img.shields.io/badge/Compose_Multiplatform-1.5.10-blue.svg?style=flat-square&logo=jetpackcompose)](https://www.jetbrains.com/lp/compose-multiplatform/)
-[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-green.svg?style=flat-square)](#)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](#)
+<p align="center">
+  <a href="https://flutter.dev/"><img src="https://img.shields.io/badge/Flutter-stable-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter" /></a>
+  <a href="https://dart.dev/"><img src="https://img.shields.io/badge/Dart-3.13-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart" /></a>
+  <a href="https://riverpod.dev/"><img src="https://img.shields.io/badge/Riverpod-2.6-2E7D32?style=flat-square" alt="Riverpod" /></a>
+  <a href="#"><img src="https://img.shields.io/badge/Plataformas-Android%20%7C%20iOS%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-3DDC84?style=flat-square" alt="Android, iOS, Web, Windows e Linux" /></a>
+  <a href="#"><img src="https://img.shields.io/badge/Offline--first-100%25-1565C0?style=flat-square" alt="Offline-first" /></a>
+</p>
 
-O **IrrigaSIM** é um aplicativo mobile multiplataforma (Android e iOS) desenvolvido em **Kotlin Multiplatform (KMP)** e **Compose Multiplatform**, voltado à simulação didática e dimensionamento hidráulico de sistemas de **irrigação por superfície** (Sulcos, Faixas e Inundação/Bacias).
+---
 
-Desenvolvido no âmbito de um **projeto de pesquisa (UFLA/DEG)**, o projeto oferece a estudantes e professores de Agronomia e Engenharia Agrícola uma ferramenta interativa, gratuita e offline-first para visualizar, calcular e compreender os fenômenos de avanço, infiltração e uniformidade da água no campo.
+O **IrrigaSIM** é um aplicativo **Flutter/Dart** para simulação didática e dimensionamento
+preliminar de **irrigação por superfície**. O usuário configura solo, cultura, clima, geometria e
+operação em um assistente guiado e recebe indicadores de desempenho, balanço hídrico e gráficos
+para interpretar o cálculo.
+
+O app foi pensado para uso em sala de aula e em campo: funciona **integralmente offline**, não exige
+cadastro, login ou backend e mantém perfil, preferências e cenários salvos no próprio dispositivo.
+
+> **Público-alvo:** estudantes de Agronomia e Engenharia Agrícola, professores, extensionistas e
+> técnicos que precisam comparar alternativas de irrigação superficial.
 
 ---
 
 ## 📌 Sumário
 
-- [Recursos Principais](#-recursos-principais)
-- [Métodos de Irrigação Suportados](#-métodos-de-irrigação-suportados)
-- [Fundamentação Matemática](#-fundamentação-matemática)
-- [Arquitetura & Tecnologias](#-arquitetura--tecnologias)
-- [Estrutura do Projeto](#-estrutura-do-projeto)
-- [Como Executar e Compilar](#-como-executar-e-compilar)
-- [Sincronização Git](#-sincronização-git)
-- [Licença](#-licença)
+- [Recursos](#-recursos)
+- [Métodos suportados](#-métodos-suportados)
+- [Fluxo de uso](#-fluxo-de-uso)
+- [Fundamentação dos cálculos](#-fundamentação-dos-cálculos)
+- [Arquitetura e tecnologias](#-arquitetura-e-tecnologias)
+- [Estrutura do projeto](#-estrutura-do-projeto)
+- [Como executar](#-como-executar)
+- [Testes e análise estática](#-testes-e-análise-estática)
+- [Build e release](#-build-e-release)
+- [Git e contribuição](#-git-e-contribuição)
+- [Documentação](#-documentação)
+- [Autoria e uso acadêmico](#-autoria-e-uso-acadêmico)
 
 ---
 
-## 🚀 Recursos Principais
+## 🚀 Recursos
 
-- 🌾 **3 Métodos de Irrigação**: Sulcos (seção trapezoidal), Faixas (_Border_) e Inundação/Bacia (_Basin_).
-- 🧙 **Wizard Didático em 4 Etapas**: guia interativo no primeiro acesso — método → solo & requerimento da cultura (presets de solo) → geometria & declividade → manejo hidráulico.
-- 📈 **Gráficos Descritivos Nativos em Canvas**:
-  - **Balanço Hídrico Volumétrico**: Gráfico Donut (% Aproveitado, Percolação Profunda e Escoamento Superficial).
-  - **Curva de Avanço da Água**: Tempo $\times$ Distância ($t_a$).
-  - **Perfil Longitudinal Infiltrado**: Lâmina infiltrada $\times$ Comprimento do terreno com linha de referência da lâmina requerida ($LN$).
-- 🧮 **Indicadores de Desempenho Completos**:
-  - **CUC** (_Christiansen Uniformity Coefficient_)
-  - **DU** (_Distribution Uniformity_ / Quarto Inferior)
-  - **Ea** (Eficiência de Aplicação) & **Er** (Eficiência de Requerimento)
-- 💧 **Otimizador de Vazão** (faixas): recomendação de vazão dentro dos limites não erosivos e do requerimento de lâmina.
-- 🗂️ **Histórico de Cenários Salvos**: reabra resultados anteriores e exclua cenários; comparação lado a lado (máx. 2) prevista na especificação do produto.
-- ♿ **Acessibilidade Persistida**: tema claro/escuro, tamanho de fonte, alto contraste, negrito, espaçamento de texto, redução de animações e modo leitor de tela — salvos por plataforma (SharedPreferences / NSUserDefaults).
-- 🔗 **Navegação Type-Safe + Deep Linking**: pilha manual com transições animadas, botão voltar do sistema, pager sincronizado com a bottom bar e esquema `irrigasim://` para abrir telas específicas.
-- 🔒 **100% Offline-First**: sem login e sem backend — preferências e perfil salvos localmente; cálculos 100% offline para uso em campo.
+### Simulação guiada
 
----
+- 🌾 **Três métodos de irrigação superficial**: sulcos, faixas e inundação/bacias.
+- 🧙 **Assistentes em etapas**, com confirmação obrigatória de cada etapa antes do cálculo:
+    - **Sulcos:** 7 etapas (área/geometria, solo, cultura, clima, avanço, operação e revisão).
+    - **Faixas:** 8 etapas (inclui dimensões da faixa e avanço/manejo).
+    - **Inundação:** 8 etapas (regime, área, tabuleiro/taipa, solo, cultura, clima, operação e
+      revisão).
+- 📋 **Etapa de revisão** com pendências e botão **Calcular** liberado somente após as confirmações.
+- 🧪 **Dados de campo**: ensaio de avanço, ensaio de entrada e saída, erosão, recessão e presets de
+  solo/cultura quando aplicável.
+- 🌱 **Presets de cultura e clima**, incluindo demanda por evapotranspiração e lâmina requerida.
 
-## 📐 Métodos de Irrigação Suportados
+### Resultados e visualizações
 
-| Método                  | Aplicação Típica                          | Geometria / Característica                                                           |
-| ----------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------ |
-| **Sulcos (_Furrow_)**   | Culturas em fileira (Milho, Feijão, Cana) | Seção trapezoidal ($b$, $m$), vazão não erosiva $Q_{máx}$, rugosidade de Manning $n$ |
-| **Faixa (_Border_)**    | Pastagens, Cereais de inverno             | Lâmina plana contínua em declive controlado ($S_0$)                                  |
-| **Inundação (_Basin_)** | Arroz irrigado, Talhões nivelados         | Bacias niveladas com tempo de enchimento e corte ótimo $t_c$                         |
+- 📊 **Gráficos** de avanço da água, infiltração, tempo de oportunidade, balanço hídrico, perfil
+  longitudinal, barras de desempenho e comparação entre cenários.
+- 🧮 **Indicadores de desempenho**:
+    - **Ea** — Eficiência de aplicação;
+    - **Er** — Eficiência de requerimento;
+    - **CUC** — Coeficiente de uniformidade de Christiansen;
+    - **DU** — Uniformidade de distribuição;
+    - Eficiência de distribuição, perdas por percolação e escoamento, entre outras métricas do
+      método.
+- 🧾 **Auditoria do cálculo**: seções que distinguem dados informados, valores calculados,
+  hipóteses e alertas.
+- 🗺️ **Vista do terreno** para representar o traçado e a geometria do método.
+- 💧 **Recomendações orientativas**, como busca de alternativas de vazão em faixas e avaliação de
+  comprimento em sulcos.
 
----
+### Cenários
 
-## 🧮 Fundamentação Matemática
+- 🗂️ **Histórico local** com busca por nome ou método, detalhes, edição e exclusão.
+- ⚖️ **Comparação lado a lado** de dois ou mais cenários **do mesmo método**, com destaque das
+  melhores métricas e gráficos comparativos.
+- 📥 **Importação de CSV** gerado pelo próprio IrrigaSIM, com revisão antes de salvar.
+- 📤 **Exportação em CSV e PDF A4**, com compartilhamento nativo no Android/iOS, diálogo de gravação
+  em plataformas com seletor de arquivos e download no navegador.
+- 🔄 **Migração** automática dos cenários do formato antigo em `SharedPreferences` para o SQLite.
 
-### 1. Modelo de Infiltração (Kostiakov-Lewis)
+### Perfil, tutorial e acessibilidade
 
-A lâmina infiltrada acumulada $Z(\tau)$ em mm em função do tempo de oportunidade $\tau$ (horas) é dada por:
-
-$$Z(\tau) = k \cdot \tau^a + VIB \cdot \tau$$
-
-Onde:
-
-- $k$: Coeficiente empírico de Kostiakov ($\text{mm/h}^a$)
-- $a$: Expoente de infiltração ($0 < a < 1$)
-- $VIB$: Taxa de infiltração básica ($\text{mm/h}$)
-
-### 2. Uniformidade de Distribuição (CUC e DU)
-
-- **CUC (Christiansen)**:
-  $$CUC = \left( 1 - \frac{\sum |Z_i - \bar{Z}|}{n \cdot \bar{Z}} \right) \times 100$$
-
-- **DU (Distribution Uniformity)**:
-  $$DU = \left( \frac{\bar{Z}_{qi}}{\bar{Z}} \right) \times 100$$
-  _(onde $\bar{Z}_{qi}$ é a média das 25% menores lâminas infiltradas).\_
-
-### 3. Eficiências & Balanço Volumétrico
-
-- **Eficiência de Aplicação ($E_a$)**:
-  $$E_a = \frac{\text{Lâmina armazenada na zona radicular}}{\text{Lâmina total aplicada}} \times 100$$
+- 👤 **Perfil local**: nome, instituição e curso; total de simulações e método mais usado.
+- ♿ **Preferências persistidas**: tema claro/escuro, alto contraste, texto em negrito, tamanho da
+  fonte, redução de animações e modo leitor de tela.
+- 📖 **Tutorial embutido** em Markdown, organizado por categorias, com atalhos para telas reais.
+- 🔒 **Sem login e sem backend**: apenas armazenamento local.
+- 🛡️ **Privacidade (LGPD)**: aviso de privacidade no app e ação para apagar perfil, preferências e cenários do dispositivo.
 
 ---
 
-## 🏗️ Arquitetura & Tecnologias
+## 📐 Métodos suportados
 
-O IrrigaSIM adota a arquitetura **Clean Architecture + MVVM**, com UI, estado e domínio compartilhados:
+| Método               | Aplicação típica                          | Características principais                                                                                                                                                      |
+|----------------------|-------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Sulcos**           | Culturas em fileira (milho, feijão, cana) | Seis tipos de sulco; seção trapezoidal; vazão máxima não erosiva; curvas de avanço medidas ou estimadas; manejos de vazão constante, reduzida e surtirção.                      |
+| **Faixas**           | Pastagens e cereais                       | Lâmina contínua em faixa com declive controlado; largura máxima limitada pelo desnível transversal; ensaio de avanço; busca de alternativas de vazão; tabelas de Marr e Booher. |
+| **Inundação/Bacias** | Arroz irrigado e talhões nivelados        | Regime intermitente ou permanente; tabuleiro e taipa; checagem hidráulica; tela de referência do método.                                                                        |
+
+> Tipos de sulco disponíveis: comuns, em contorno, corrugados, em nível (tabuleiros), em nível
+> (fechados) e em zigue-zague. O motor de sulco aberto bloqueia tipos incompatíveis com escoamento
+> terminal e explica o motivo.
+
+---
+
+## 🔄 Fluxo de uso
 
 ```mermaid
-graph TD
-    A[androidApp / iOSApp] --> B[shared / UI Layer<br/>screens · components · navigation · theme]
-    B --> C[shared / ViewModel Layer<br/>BaseViewModel + StateFlow]
-    C --> D[shared / Domain Layer<br/>Kostiakov-Lewis · Balanço Volumétrico<br/>Indicadores CUC/DU/Ea/Er · Otimizador]
-    C --> E[shared / Data Layer<br/>Preferências + Repositório de Cenários]
+flowchart LR
+    A[Home] --> B[Método]
+    B --> C[Assistente em etapas]
+    C --> D[Confirmação de cada etapa]
+    D --> E[Revisão]
+    E --> F[Calcular]
+    F --> G[Resultados]
+    G --> H[Salvar cenário]
+    H --> I[(SQLite local)]
+    G --> J[Exportar CSV/PDF]
+    I --> K[Comparar cenários]
 ```
 
-### Stack Tecnológica
+A navegação principal tem três abas fixas:
 
-- **Linguagem**: Kotlin 1.9.20
-- **Multiplataforma**: Compose Multiplatform 1.5.10 (Android & iOS), Android Gradle Plugin 8.2.2
-- **Desenho de Gráficos**: Compose Canvas (100% nativo KMP, sem bibliotecas externas)
-- **Autenticação**: nenhuma — o app não possui login nem dependência de backend
-- **Persistência local**: SharedPreferences (Android) / NSUserDefaults (iOS)
+1. **Simulação** — escolha do método e início de um novo projeto.
+2. **Cenários** — lista, busca, comparação, importação e exportação.
+3. **Perfil** — dados do usuário, estatísticas, tutorial, acessibilidade e cálculos.
 
 ---
 
-## 📁 Estrutura do Projeto
+## 🧮 Fundamentação dos cálculos
 
+O núcleo de cálculo fica em `lib/shared/irrigacao/services/` e nos `services/` de cada feature.
+
+### Infiltração — Kostiakov-Lewis
+
+$$
+Z(\tau) = k \cdot \tau^{a} + VIB \cdot \tau
+$$
+
+- $Z$: lâmina infiltrada acumulada;
+- $\tau$: tempo de oportunidade;
+- $k$ e $a$: coeficientes empíricos;
+- $VIB$: taxa de infiltração básica.
+
+### Avanço da água
+
+Curva potencial ajustada por dois pontos ou por mínimos quadrados, ou informada por ensaio de campo:
+
+$$
+T(x) = k \cdot x^{b}
+$$
+
+### Lâmina requerida e turno de rega
+
+$$
+IRN = \frac{(UCC - UPMP)}{10} \cdot D_s \cdot z \cdot f
+\qquad
+TR = \frac{IRN}{\text{demanda diária}}
+$$
+
+### Indicadores de desempenho
+
+- **Eficiência de aplicação:
+  ** $E_a = \dfrac{\text{lâmina armazenada}}{\text{lâmina aplicada}} \times 100$
+- **Eficiência de requerimento:** relação entre a lâmina útil e a lâmina requerida.
+- **CUC:** $CUC = \left(1 - \dfrac{\sum |Z_i - \bar{Z}|}{n \cdot \bar{Z}}\right) \times 100$
+- **DU:** relação entre a média do terço inferior e a média geral das lâminas infiltradas.
+- **Balanço hídrico:** lâmina útil, percolação profunda, escoamento superficial, déficit e resíduo.
+
+As equações completas, com exemplos e observações de divergência das fontes, estão em
+[`docs/documentação_sistema/formulas/`](docs/documentação_sistema/formulas/):
+[sulcos](docs/documentação_sistema/formulas/formulas_sulcos.md),
+[faixas](docs/documentação_sistema/formulas/formulas_faixas.md) e
+[inundação](docs/documentação_sistema/formulas/formulas_inundacao.md).
+
+---
+
+## 🏗️ Arquitetura e tecnologias
+
+O projeto usa **feature-first + camadas**, com estado compartilhado via Riverpod e navegação
+centralizada no `go_router`:
+
+```mermaid
+flowchart TD
+    UI[app + core + features/*/views] --> VM[Controllers / ViewModels<br/>Riverpod StateNotifier]
+    VM --> DOM[Domínio<br/>features/*/services + shared/irrigacao/services]
+    VM --> DATA[Dados locais<br/>SQLite + SharedPreferences]
+    DOM --> MOD[Modelos<br/>shared/irrigacao/models + models por feature]
+    UI --> ROUTER[go_router<br/>StatefulShellRoute]
 ```
+
+- **Composition root:** `lib/app/router/app_router.dart` monta as rotas de cada feature.
+- **Estado:** `flutter_riverpod`, com controllers por método e providers de cenários/perfil.
+- **Navegação:** `go_router` com `StatefulShellRoute.indexedStack` (abas com estado preservado) e
+  deep links por query string (`?cenarioId=...`).
+- **Domínio:** cálculos puros e testáveis, separados das telas.
+- **Persistência:** SQLite (`sqflite`) para cenários e `SharedPreferences` para perfil/preferências.
+- **UI:** Material 3, componentes próprios em `core/widgets` e `shared/irrigacao/widgets`.
+
+### Stack
+
+| Item          | Definição                                                           |
+|---------------|---------------------------------------------------------------------|
+| Linguagem     | Dart (`^3.13.2`)                                                    |
+| Framework     | Flutter (canal stable)                                              |
+| UI            | Material 3, temas claro e escuro                                    |
+| Estado        | `flutter_riverpod`                                                  |
+| Navegação     | `go_router`                                                         |
+| Persistência  | `sqflite` / `sqflite_common_ffi` + `shared_preferences`             |
+| Gráficos      | `fl_chart` + pintura nativa (`CustomPainter`)                       |
+| Relatórios    | `pdf`, `share_plus`, `file_selector`, `web`                         |
+| Conteúdo      | `flutter_markdown`, `markdown`                                      |
+| Utilitários   | `uuid`, `intl`, `path_provider`, `path`, `url_launcher`             |
+| Plataformas   | Android, iOS, Web, Windows e Linux                                  |
+| Idioma        | Português do Brasil                                                 |
+| Conectividade | Não requerida; sem backend                                          |
+
+> O `pubspec.yaml` é a fonte de verdade das versões.
+
+---
+
+## 📁 Estrutura do projeto
+
+```text
 IrrigaSim/
-├── androidApp/                   # App Android (MainActivity)
-├── iosApp/                       # App iOS (SwiftUI + ComposeUIViewController, CocoaPods)
-├── shared/                       # Módulo Kotlin Multiplatform compartilhado
-│   └── src/
-│       ├── commonMain/kotlin/com/irrigasim/
-│       │   ├── domain/
-│       │   │   ├── Models.kt              # MetodoIrrigacao, Parametros, Resultado,
-│       │   │   │                          # Simulacao.executar() (dispatcher central)
-│       │   │   ├── infiltracao/           # KostiakovLewis.kt
-│       │   │   ├── sulcos/                # SimulacaoSulcos.kt, ParametrosSulco.kt
-│       │   │   ├── faixas/                # SimulacaoFaixas.kt, BalancoVolumetrico.kt,
-│       │   │   │                          # OtimizadorVazao.kt, VazaoLimites.kt
-│       │   │   ├── inundacao/             # SimulacaoInundacao.kt
-│       │   │   └── indicadores/           # IndicadoresDesempenho.kt (CUC, DU, Ea, Er)
-│       │   ├── data/
-│       │   │   ├── PreferenciasApp.kt     # expect: preferências persistidas por plataforma
-│       │   │   └── RepositorioSimulacoesFactory.kt  # expect: CRUD de cenários salvos
-│       │   └── ui/
-│       │       ├── App.kt                 # Entrypoint Compose + navegação + pager
-│       │       ├── screens/               # Metodo, Wizard, Parametros, Resultado,
-│       │       │   │                      # Historico, Perfil
-│       │       ├── components/            # KpiCard, Campo, CustomChip, CustomProgressBar,
-│       │       │                          # GraficoAvanco, GraficoBalancoHidrico,
-│       │       │                          # GraficoLaminaLongitudinal
-│       │       ├── navigation/            # ScreenRoute, AppNavigation, DeepLink, BackHandler
-│       │       ├── theme/                 # Theme.kt (acessibilidade), Icons.kt
-│       │       └── viewmodel/             # BaseViewModel + 6 ViewModels (StateFlow)
-│       ├── androidMain/                   # SharedPreferences, OnBackPressedDispatcher
-│       ├── iosMain/                       # NSUserDefaults, ComposeUIViewController
-│       └── commonTest/                    # Domínio, ViewModels, navegação, tema
-└── docs/                         # Documentação técnica e ADRs
+├── android/                         # Projeto Android (Flutter)
+├── ios/                             # Projeto iOS (Flutter)
+├── web/                             # Alvo Web
+├── linux/                           # Alvo Linux desktop
+├── windows/                         # Alvo Windows desktop
+├── lib/
+│   ├── main.dart                    # Bootstrap: codecs + preferências + ProviderScope
+│   ├── app/
+│   │   ├── app.dart                 # MaterialApp.router + tema + acessibilidade
+│   │   ├── codecs.dart              # Registro dos codecs de persistência
+│   │   ├── router/                  # Rotas canônicas e composition root
+│   │   └── theme/                   # Tema, tipografia e animações
+│   ├── core/
+│   │   ├── navigation/              # MainShell com as três abas
+│   │   ├── theme/                   # Cores e ícones
+│   │   └── widgets/                 # Componentes reutilizáveis
+│   ├── features/
+│   │   ├── home/                    # Escolha do método
+│   │   ├── irrigacao_sulcos/        # Modelos, serviços, controllers, wizard e resultados
+│   │   ├── irrigacao_faixas/        # Idem para faixas
+│   │   ├── irrigacao_inundacao/     # Idem para inundação/bacias
+│   │   ├── cenarios/                # SQLite, importação/exportação, comparação e exemplos
+│   │   ├── perfil/                  # Dados, preferências e conteúdo de cálculos
+│   │   └── tutorial/                # Manual de operação em Markdown
+│   └── shared/
+│       ├── clima/                   # Evapotranspiração e demanda
+│       ├── comum/                   # Unidades e utilitários
+│       ├── cultura/                 # Presets de cultura
+│       └── irrigacao/               # Modelos, serviços e widgets comuns aos métodos
+├── test/                            # Testes de domínio, telas, persistência e acessibilidade
+├── docs/
+│   ├── documentação_sistema/        # Visão geral, requisitos, fórmulas e diagramas
+│   └── materiais_origem/            # PDFs e planilhas de referência
+├── .github/workflows/               # CI e build de release
+├── analysis_options.yaml
+└── pubspec.yaml
 ```
 
 ---
 
-## ⚡ Como Executar e Compilar
+## ⚡ Como executar
 
 ### Pré-requisitos
 
-- **JDK 17** ou superior
-- **Android Studio Jellyfish** (ou superior) com SDK Android 34+
-- **Xcode 15+** (apenas para compilação iOS em macOS)
+- **Flutter** no canal stable com **Dart 3.13+**
+- **Android Studio** e **Android SDK** para Android
+- **Xcode 15+** em macOS para iOS
+- **Visual Studio 2022** com o workload **Desktop development with C++** para Windows
+- **clang**, **cmake**, **ninja-build**, **pkg-config** e **libgtk-3-dev** para Linux
+- Um dispositivo, emulador ou navegador disponível
 
-### 1. Gerar o APK Android (Debug)
-
-Para gerar o executável APK diretamente sem abrir o Android Studio:
+Verifique o ambiente:
 
 ```bash
-./gradlew :androidApp:assembleDebug
+flutter doctor -v
 ```
 
-O arquivo APK gerado ficará em:
-`androidApp/build/outputs/apk/debug/androidApp-debug.apk`
-
-### 2. Instalar e Rodar no Celular/Emulador via USB
+### Instalar dependências e rodar
 
 ```bash
-./gradlew :androidApp:installDebug
+git clone https://github.com/ed-dferreira/IrrigaSim.git
+cd IrrigaSim
+flutter pub get
+flutter run
 ```
 
-### 3. Executar Testes Unitários
+Para escolher o dispositivo:
 
 ```bash
-./gradlew :shared:check
+flutter devices
+flutter run -d <device-id>
+```
+
+Execução por plataforma:
+
+```bash
+flutter run -d chrome     # Web
+flutter run -d linux      # Linux desktop
+flutter run -d windows    # Windows desktop
 ```
 
 ---
 
-## 🔄 Sincronização Git
-
-O repositório está versionado e sincronizado com o remote oficial:
+## 🧪 Testes e análise estática
 
 ```bash
-# Repositório Remote
+flutter analyze
+flutter test
+```
+
+Os testes cobrem, entre outros pontos:
+
+- cálculos de domínio dos três métodos e regressões numéricas;
+- contratos de persistência e migração de cenários;
+- importação/exportação CSV e geração de PDF;
+- navegação dos wizards e telas de resultados;
+- comparação de cenários e resumo do perfil;
+- acessibilidade e conteúdo do tutorial.
+
+A integração contínua (`.github/workflows/ci.yml`) executa `flutter pub get`, `flutter analyze` e
+`flutter test` em pull requests e pushes para a branch `main`.
+
+---
+
+## 📦 Build e release
+
+### Android
+
+```bash
+flutter build apk --release
+flutter build appbundle --release
+```
+
+Artefatos:
+
+- `build/app/outputs/flutter-apk/app-release.apk`
+- `build/app/outputs/bundle/release/app-release.aab`
+
+### iOS
+
+```bash
+flutter build ios --release --no-codesign
+```
+
+### Web
+
+```bash
+flutter build web --release
+```
+
+Artefato: `build/web/`. Para publicar em um subdiretório (por exemplo, GitHub Pages em
+`https://usuario.github.io/IrrigaSim/`), use `flutter build web --release --base-href /IrrigaSim/`.
+
+### Linux
+
+```bash
+flutter build linux --release
+```
+
+Artefato: `build/linux/x64/release/bundle/`.
+
+### Windows
+
+```bash
+flutter build windows --release
+```
+
+Artefato: `build/windows/x64/runner/Release/`.
+
+### Release automatizado
+
+O workflow `.github/workflows/build.yml` é disparado por tags `v*` (ou manualmente pela aba
+**Actions**) e:
+
+1. compila APK e AAB;
+2. compila o app iOS sem assinatura e empacota em ZIP;
+3. compila o app Web e empacota em ZIP;
+4. compila o app Linux (x64) e empacota em TAR.GZ;
+5. compila o app Windows (x64) e empacota em ZIP;
+6. publica os artefatos em um GitHub Release.
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+> O build Android usa os secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+> `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`.
+
+---
+
+## 🔄 Git e contribuição
+
+```bash
+# Remote atual
 git remote -v
-# origin  git@github.com:lowgue/IrrigaSim.git (fetch)
-# origin  git@github.com:lowgue/IrrigaSim.git (push)
-
-# Clonar o repositório
-git clone git@github.com:lowgue/IrrigaSim.git
+# origin  https://github.com/ed-dferreira/IrrigaSim.git (fetch)
+# origin  https://github.com/ed-dferreira/IrrigaSim.git (push)
 ```
+
+- **Branches principais:** `main` e `develop`.
+- **Commits:** padrão [Conventional Commits](https://www.conventionalcommits.org/).
+- **Hook de validação:** habilitar com
+
+  ```bash
+  git config core.hooksPath .githooks
+  ```
+
+Antes de abrir um pull request, rode `flutter analyze` e `flutter test` e preencha o template em
+`.github/PULL_REQUEST_TEMPLATE.md`.
 
 ---
 
-## 📄 Licença
+## 📚 Documentação
 
-Desenvolvido para fins de pesquisa científica e ensino acadêmico no âmbito do Departamento de Engenharia da Universidade Federal de Lavras (**UFLA/DEG**).
+| Documento                                                                        | Conteúdo                                                     |
+|----------------------------------------------------------------------------------|--------------------------------------------------------------|
+| [Visão geral do sistema](docs/documentação_sistema/visão_geral.md)               | Objetivo, escopo, funcionalidades, arquitetura e padrões.    |
+| [Requisitos](docs/documentação_sistema/requisitos.md)                            | Requisitos funcionais e não funcionais.                      |
+| [Fórmulas — sulcos](docs/documentação_sistema/formulas/formulas_sulcos.md)       | Avanço, infiltração, lâminas, eficiências e dimensionamento. |
+| [Fórmulas — faixas](docs/documentação_sistema/formulas/formulas_faixas.md)       | Declividade, largura, avanço, recessão e tabelas.            |
+| [Fórmulas — inundação](docs/documentação_sistema/formulas/formulas_inundacao.md) | Tabuleiros, bacias, regime intermitente e permanente.        |
+| [Diagramas](docs/documentação_sistema/diagramas/)                                | Casos de uso e classes.                                      |
+| [Materiais de origem](docs/materiais_origem/)                                    | Aulas, planilhas e exemplos de dimensionamento.              |
+
+---
+
+## 👥 Autoria e uso acadêmico
+
+Desenvolvido como projeto acadêmico no âmbito da **UNIPAMPA — Campus Alegrete**, com apoio de
+materiais didáticos de irrigação por superfície.
+
+- **Eduardo Ferreira** — [@ed-dferreira](https://github.com/ed-dferreira)
+- **Luan Martins** — [@lowgue](https://github.com/lowgue)
+
+> O repositório não inclui um arquivo de licença. O código é disponibilizado para fins de pesquisa,
+> ensino e avaliação acadêmica. Para reutilização, distribuição ou uso comercial, consulte os
+> autores.

@@ -242,9 +242,7 @@ class _TabelaComparacao extends StatelessWidget {
     double melhor = metrica.valor(cenarios.first);
     for (final cenario in cenarios.skip(1)) {
       final valor = metrica.valor(cenario);
-      final supera = metrica.orientacao == 1
-          ? valor > melhor
-          : valor < melhor;
+      final supera = metrica.orientacao == 1 ? valor > melhor : valor < melhor;
       if (supera) melhor = valor;
     }
     return melhor;
@@ -266,31 +264,26 @@ class _TabelaComparacao extends StatelessWidget {
             _linhaMetrica(context, metrica, _melhorValor(metrica)),
         ]),
         _cabecalhoSecao(context, 'Parâmetros principais'),
-        _tabela(
-          context,
-          [
-            for (final parametro in parametros)
-              _linhaParametro(context, parametro),
-          ],
-        ),
+        _tabela(context, [
+          for (final parametro in parametros)
+            _linhaParametro(context, parametro),
+        ]),
         if (chavesMetricas.isNotEmpty) ...[
           _cabecalhoSecao(context, 'Métricas do simulador'),
-          _tabela(
-            context,
-            [
-              for (final chave in chavesMetricas)
-                _linhaParametro(context, _linhaDeMetrica(chave)),
-            ],
-          ),
+          _tabela(context, [
+            for (final chave in chavesMetricas)
+              _linhaParametro(context, _linhaDeMetrica(chave)),
+          ]),
         ],
       ],
     );
   }
 
   /// Linha da tabela para uma métrica dinâmica do mapa `metricas`, com a
-  /// unidade reportada pelo próprio resultado.
+  /// unidade reportada pelo próprio resultado. A unidade pode estar em
+  /// qualquer cenário — não necessariamente no primeiro.
   _ParametroComparacao _linhaDeMetrica(String chave) {
-    final unidade = cenarios.first.resultado.unidadesMetricas[chave] ?? '';
+    final unidade = _unidadeDeMetrica(chave);
     String valor(CenarioSalvo cenario) {
       final v = cenario.resultado.metricas[chave];
       if (v == null || v.isNaN || v.isInfinite) return '—';
@@ -303,6 +296,14 @@ class _TabelaComparacao extends StatelessWidget {
     }
 
     return _ParametroComparacao(chave, valor);
+  }
+
+  String _unidadeDeMetrica(String chave) {
+    for (final cenario in cenarios) {
+      final unidade = cenario.resultado.unidadesMetricas[chave];
+      if (unidade != null && unidade.isNotEmpty) return unidade;
+    }
+    return '';
   }
 
   Widget _tabela(BuildContext context, List<TableRow> linhas) {
@@ -382,7 +383,10 @@ class _TabelaComparacao extends StatelessWidget {
     );
   }
 
-  TableRow _linhaParametro(BuildContext context, _ParametroComparacao parametro) {
+  TableRow _linhaParametro(
+    BuildContext context,
+    _ParametroComparacao parametro,
+  ) {
     return TableRow(
       children: [
         _celulaRotulo(context, parametro.rotulo),
@@ -415,7 +419,8 @@ class _TabelaComparacao extends StatelessWidget {
     final valor = metrica.valor(cenario);
     final detalhe = metrica.detalhe?.call(cenario);
     final destaque =
-        melhor != null && (valor - melhor).abs() < 0.001 &&
+        melhor != null &&
+        (valor - melhor).abs() < 0.001 &&
         cenarios.length > 1 &&
         valor != 0;
     return Padding(
@@ -439,9 +444,7 @@ class _TabelaComparacao extends StatelessWidget {
             if (detalhe != null)
               Text(
                 detalhe,
-                style: text.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
+                style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
               ),
             if (destaque)
               Row(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 import 'package:irrigasim/features/perfil/models/calculos_simulacao.dart';
 import 'package:irrigasim/features/perfil/views/calculos_conteudo_section.dart';
 
@@ -19,6 +20,28 @@ void main() {
     expect(find.text('Faixas'), findsOneWidget);
     expect(find.text('Inundação'), findsOneWidget);
     expect(find.text('Base comum'), findsOneWidget);
+  });
+
+  testWidgets('métodos usam os ícones ilustrados de assets', (tester) async {
+    await tester.pumpWidget(tela());
+
+    expect(find.byType(AppAssetIcon), findsNWidgets(3));
+  });
+
+  testWidgets('ícones ilustrados aparecem também no modo não expansível', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: CalculosConteudoSection(expansivel: false),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(AppAssetIcon), findsNWidgets(3));
   });
 
   testWidgets('expandir o método de inundação revela os cálculos', (

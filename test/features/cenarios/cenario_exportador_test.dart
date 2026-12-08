@@ -22,8 +22,8 @@ void main() {
   final exportador = CenarioExportador(projectStore: store);
 
   CenarioSalvo cenario(String nome) {
-    final parametros = BorderProject.ilustrativo.toCompatParameters();
-    final resultado = const RunBorderSimulation()(parametros);
+    final parametros = ProjetoFaixa.ilustrativo.toCompatParameters();
+    final resultado = const SimuladorFaixas()(parametros);
     return CenarioSalvo(
       id: 'x',
       nome: nome,
@@ -78,12 +78,65 @@ void main() {
     test('produz bytes de PDF válido', () async {
       final bytes = await exportador.gerarPdf(cenario('Faixa ensaio'));
 
-      expect(
-        String.fromCharCodes(bytes.sublist(0, 5)),
-        '%PDF-',
-      );
+      expect(String.fromCharCodes(bytes.sublist(0, 5)), '%PDF-');
       // Relatório com dezenas de linhas nunca cabe em 2 KB.
       expect(bytes.length, greaterThan(2000));
+    });
+  });
+
+  group('exportar em dispositivo móvel', () {
+    late Directory temporario;
+
+    setUp(() async {
+      temporario = await Directory.systemTemp.createTemp('irrigasim_movel');
+    });
+
+    tearDown(() async {
+      await temporario.delete(recursive: true);
+    });
+
+    CenarioExportador exportadorMovel({bool cancelar = false}) {
+      return CenarioExportador(
+        projectStore: store,
+        dispositivoMovel: true,
+        // Não deve ser chamado no fluxo móvel.
+        escolherDestino: (_, _) async => throw StateError('diálogo desktop'),
+        salvarEmDispositivo: (nome, _, bytes) async {
+          if (cancelar) return null;
+          final caminho = '${temporario.path}/$nome';
+          await File(caminho).writeAsBytes(bytes);
+          return caminho;
+        },
+      );
+    }
+
+    test('exportarCsv usa o diálogo nativo de gravação', () async {
+      final caminho = await exportadorMovel().exportarCsv(
+        cenario('Faixa Android'),
+      );
+
+      expect(caminho, endsWith('.csv'));
+      expect(File(caminho!).existsSync(), isTrue);
+      expect(utf8.decode(File(caminho).readAsBytesSync()), contains('Cenário'));
+    });
+
+    test('exportarPdf usa o diálogo nativo de gravação', () async {
+      final caminho = await exportadorMovel().exportarPdf(
+        cenario('Faixa Android pdf'),
+      );
+
+      expect(caminho, endsWith('.pdf'));
+      expect(
+        String.fromCharCodes(File(caminho!).readAsBytesSync().sublist(0, 5)),
+        '%PDF-',
+      );
+    });
+
+    test('cancelar o diálogo nativo devolve null', () async {
+      expect(
+        await exportadorMovel(cancelar: true).exportarCsv(cenario('Cancela')),
+        isNull,
+      );
     });
   });
 
@@ -106,29 +159,30 @@ void main() {
       );
     }
 
-    test('exportarCsv grava o arquivo com BOM e conteúdo do relatório',
-        () async {
-      final caminho = await exportadorComDestino()
-          .exportarCsv(cenario('Faixa destino csv'));
+    test(
+      'exportarCsv grava o arquivo com BOM e conteúdo do relatório',
+      () async {
+        final caminho = await exportadorComDestino().exportarCsv(
+          cenario('Faixa destino csv'),
+        );
 
-      expect(caminho, endsWith('.csv'));
-      expect(File(caminho!).existsSync(), isTrue);
-      final bytes = File(caminho).readAsBytesSync();
-      // BOM UTF-8 para o Excel respeitar a codificação.
-      expect(bytes.first, 0xEF);
-      expect(utf8.decode(bytes), contains('Seção;Campo;Valor'));
-    });
+        expect(caminho, endsWith('.csv'));
+        expect(File(caminho!).existsSync(), isTrue);
+        final bytes = File(caminho).readAsBytesSync();
+        // BOM UTF-8 para o Excel respeitar a codificação.
+        expect(bytes.first, 0xEF);
+        expect(utf8.decode(bytes), contains('Seção;Campo;Valor'));
+      },
+    );
 
     test('exportarPdf grava um PDF válido no destino escolhido', () async {
-      final caminho = await exportadorComDestino()
-          .exportarPdf(cenario('Faixa destino pdf'));
+      final caminho = await exportadorComDestino().exportarPdf(
+        cenario('Faixa destino pdf'),
+      );
 
       expect(caminho, endsWith('.pdf'));
       final bytes = File(caminho!).readAsBytesSync();
-      expect(
-        String.fromCharCodes(bytes.sublist(0, 5)),
-        '%PDF-',
-      );
+      expect(String.fromCharCodes(bytes.sublist(0, 5)), '%PDF-');
       expect(bytes.length, greaterThan(2000));
     });
 
@@ -140,6 +194,50 @@ void main() {
 
       expect(await cancelado.exportarCsv(cenario('Cancela csv')), isNull);
       expect(await cancelado.exportarPdf(cenario('Cancela pdf')), isNull);
+    });
+  });
+
+  group('nome do arquivo exportado', () {
+    late String? nomeCapturado;
+
+    CenarioExportador exportadorQueCapturaNome() {
+      return CenarioExportador(
+        projectStore: store,
+        dispositivoMovel: true,
+        salvarEmDispositivo: (nome, _, _) async {
+          nomeCapturado = nome;
+          return nome;
+        },
+      );
+    }
+
+    setUp(() => nomeCapturado = null);
+
+    test('remove separadores repetidos e pontas soltas do nome', () async {
+      await exportadorQueCapturaNome().exportarCsv(
+        cenario('  Relatório / teste /// final  '),
+      );
+
+      expect(nomeCapturado, isNotNull);
+      expect(nomeCapturado, startsWith('cenario-Relatório-teste-final-'));
+      expect(nomeCapturado, isNot(contains('--')));
+      expect(nomeCapturado, endsWith('.csv'));
+    });
+
+    test('usa nome padrão quando o cenário só tem pontuação', () async {
+      await exportadorQueCapturaNome().exportarCsv(cenario('!!! ??? ///'));
+
+      expect(nomeCapturado, isNotNull);
+      expect(nomeCapturado, startsWith('cenario-'));
+      expect(nomeCapturado, isNot(contains('--')));
+      expect(nomeCapturado, endsWith('.csv'));
+    });
+
+    test('mantém letras acentuadas e números no nome', () async {
+      await exportadorQueCapturaNome().exportarPdf(cenario('Café 2ª safra'));
+
+      expect(nomeCapturado, startsWith('cenario-Café-2ª-safra-'));
+      expect(nomeCapturado, endsWith('.pdf'));
     });
   });
 }

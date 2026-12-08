@@ -71,7 +71,7 @@ void main() {
 
       expect(find.text('Aplicação e desempenho'), findsOneWidget);
       expect(find.text('Avanço e infiltração'), findsOneWidget);
-      expect(find.text('Equação acumulada ajustada'), findsOneWidget);
+      expect(find.text('Parâmetros da curva acumulada'), findsOneWidget);
       await tester.ensureVisible(
         find.text('Planejamento operacional por parcela').first,
       );

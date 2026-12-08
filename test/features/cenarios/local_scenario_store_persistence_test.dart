@@ -19,8 +19,8 @@ void main() {
   });
 
   CenarioSalvo cenario(String id, String nome) {
-    final parametros = BorderProject.ilustrativo.toCompatParameters();
-    final resultado = const RunBorderSimulation()(parametros);
+    final parametros = ProjetoFaixa.ilustrativo.toCompatParameters();
+    final resultado = const SimuladorFaixas()(parametros);
     return CenarioSalvo(
       id: id,
       nome: nome,
@@ -75,6 +75,29 @@ void main() {
     await conectar().excluir('a1');
     lidos = await conectar().listar();
     expect(lidos.map((c) => c.id), ['a2']);
+  });
+
+  test('cenários de exemplo semeados por versões antigas são removidos',
+      () async {
+    final (conectar, _) = await criarBanco();
+    await conectar().salvar(cenario('exemplo-sulco-1', 'Exemplo antigo'));
+    await conectar().salvar(cenario('a1', 'Cenário do usuário'));
+
+    final lidos = await conectar().listar();
+    expect(lidos.map((c) => c.id), ['a1']);
+    expect((await conectar().listar()).map((c) => c.id), ['a1']);
+  });
+
+  test('excluirTodos esvazia o banco e permanece vazio ao reabrir', () async {
+    final (conectar, _) = await criarBanco();
+    await conectar().salvar(cenario('a1', 'Um'));
+    await conectar().salvar(cenario('a2', 'Dois'));
+
+    await conectar().excluirTodos();
+    expect(await conectar().listar(), isEmpty);
+
+    final reaberto = await conectar().listar();
+    expect(reaberto, isEmpty);
   });
 
   test('cenários de shared_preferences são migrados e a chave descartada',

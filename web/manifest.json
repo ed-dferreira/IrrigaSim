@@ -1,11 +1,13 @@
 {
-    "name": "irrigasim",
-    "short_name": "irrigasim",
+    "name": "IrrigaSIM",
+    "short_name": "IrrigaSIM",
+    "lang": "pt-BR",
+    "dir": "ltr",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F7F3E8",
+    "theme_color": "#276749",
+    "description": "Simulação e ensino de irrigação por superfície.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -105,6 +105,16 @@ class PerfilController extends StateNotifier<PerfilState> {
     ]);
   }
 
+  // ---- Privacidade ----
+
+  /// Remove do dispositivo o perfil e todas as preferências, restaurando os
+  /// valores padrão na interface.
+  Future<void> apagarDadosLocais() async {
+    _edicaoAnterior = null;
+    state = const PerfilState();
+    await PreferenciasApp.limpar();
+  }
+
   void atualizarNome(String nome) {
     state = state.copyWith(nome: nome);
   }

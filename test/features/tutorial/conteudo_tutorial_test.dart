@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irrigasim/app/router/app_routes.dart';
+import 'package:irrigasim/core/theme/app_irrigation_icons.dart';
 import 'package:irrigasim/features/tutorial/content/manual_operacao.dart';
 import 'package:irrigasim/features/tutorial/models/artigo_tutorial.dart';
 
@@ -61,5 +62,20 @@ void main() {
   test('busca artigo por ID e devolve null para desconhecido', () {
     expect(buscarArtigoTutorial('sulcos')?.titulo, 'Sulcos');
     expect(buscarArtigoTutorial('inexistente'), isNull);
+  });
+
+  test('artigos de métodos usam os ícones ilustrados de assets', () {
+    expect(
+      buscarArtigoTutorial('sulcos')?.iconeAsset,
+      AppIrrigationIcons.metodoSulcos,
+    );
+    expect(
+      buscarArtigoTutorial('faixas')?.iconeAsset,
+      AppIrrigationIcons.metodoFaixas,
+    );
+    expect(
+      buscarArtigoTutorial('inundacao')?.iconeAsset,
+      AppIrrigationIcons.metodoInundacao,
+    );
   });
 }

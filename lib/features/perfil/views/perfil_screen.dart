@@ -3,13 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:irrigasim/app/router/app_routes.dart';
 import 'package:irrigasim/core/theme/app_icons.dart';
+import 'package:irrigasim/core/theme/app_irrigation_icons.dart';
+import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 import 'package:irrigasim/features/cenarios/providers/scenario_providers.dart';
 import 'package:irrigasim/features/cenarios/services/resumo_cenarios.dart';
+import 'package:irrigasim/shared/irrigacao/models/irrigation_parameters.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/tamanho_fonte.dart';
 import '../viewmodels/perfil_controller.dart';
 import 'calculos_conteudo_section.dart';
+import 'privacidade_card.dart';
 
 const _appVersion = '1.0.0';
 
@@ -67,7 +71,7 @@ class PerfilScreen extends ConsumerWidget {
                       const SizedBox(height: 16),
                       _StatisticsGrid(
                         totalSimulacoes: resumo.total,
-                        metodoFavorito: resumo.metodoMaisUsado?.nomeNoPerfil,
+                        metodoFavorito: resumo.metodoMaisUsado,
                       ),
                       const SizedBox(height: 16),
                       const _TutorialCard(),
@@ -79,6 +83,10 @@ class PerfilScreen extends ConsumerWidget {
                       const _SectionHeader(title: 'Sobre'),
                       const SizedBox(height: 12),
                       const _AboutCard(),
+                      const SizedBox(height: 28),
+                      const _SectionHeader(title: 'Privacidade'),
+                      const SizedBox(height: 12),
+                      const PrivacidadeCard(),
                       const SizedBox(height: 28),
                       const _CalculosCard(),
                     ],
@@ -398,15 +406,23 @@ class _UserAvatar extends StatelessWidget {
 
 class _StatisticsGrid extends StatelessWidget {
   final int totalSimulacoes;
-  final String? metodoFavorito;
+  final MetodoIrrigacao? metodoFavorito;
 
   const _StatisticsGrid({
     required this.totalSimulacoes,
     required this.metodoFavorito,
   });
 
+  String? get _metodoIconAsset => switch (metodoFavorito) {
+    MetodoIrrigacao.sulco => AppIrrigationIcons.metodoSulcos,
+    MetodoIrrigacao.faixa => AppIrrigationIcons.metodoFaixas,
+    MetodoIrrigacao.inundacao => AppIrrigationIcons.metodoInundacao,
+    null => null,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final favoritoLabel = metodoFavorito?.nomeNoPerfil ?? 'ainda não definido';
     return LayoutBuilder(
       builder: (context, constraints) {
         final twoColumns = constraints.maxWidth >= 520;
@@ -415,7 +431,7 @@ class _StatisticsGrid extends StatelessWidget {
             : constraints.maxWidth;
         return Semantics(
           label:
-              '$totalSimulacoes simulações salvas. Método favorito: ${metodoFavorito ?? 'ainda não definido'}',
+              '$totalSimulacoes simulações salvas. Método favorito: $favoritoLabel',
           child: Wrap(
             spacing: 12,
             runSpacing: 12,
@@ -432,9 +448,10 @@ class _StatisticsGrid extends StatelessWidget {
               SizedBox(
                 width: width,
                 child: _StatCard(
-                  value: metodoFavorito ?? '—',
+                  value: metodoFavorito?.nomeNoPerfil ?? '—',
                   label: 'Método favorito',
                   icon: AppIcons.simulations,
+                  iconAsset: _metodoIconAsset,
                   primary: false,
                 ),
               ),
@@ -449,14 +466,17 @@ class _StatisticsGrid extends StatelessWidget {
 class _StatCard extends StatelessWidget {
   final String value;
   final String label;
-  final IconData icon;
+  final IconData? icon;
+  final String? iconAsset;
   final bool primary;
   const _StatCard({
     required this.value,
     required this.label,
-    required this.icon,
+    this.icon,
+    this.iconAsset,
     required this.primary,
-  });
+  }) : assert(icon != null || iconAsset != null);
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -476,7 +496,15 @@ class _StatCard extends StatelessWidget {
                 color: foreground.withValues(alpha: .1),
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: Icon(icon, color: foreground),
+              child: iconAsset != null
+                  ? Center(
+                      child: AppAssetIcon(
+                        iconAsset!,
+                        color: foreground,
+                        size: 26,
+                      ),
+                    )
+                  : Icon(icon, color: foreground),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -656,8 +684,14 @@ class _PreferenceSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Semantics(
+      container: true,
+      button: true,
       toggled: value,
       label: '$title. $description',
+      onTap: () => onChanged(!value),
+      // O Switch interno criaria um nó acionável sem rótulo próprio; o nó
+      // externo concentra rótulo, estado e ação (WCAG 4.1.2 / eMAG).
+      excludeSemantics: true,
       child: InkWell(
         onTap: () => onChanged(!value),
         child: Padding(
@@ -702,16 +736,19 @@ class _FontSizeControl extends StatelessWidget {
   final TamanhoFonte value;
   final ValueChanged<TamanhoFonte> onChanged;
   const _FontSizeControl({required this.value, required this.onChanged});
+
   @override
   Widget build(BuildContext context) {
     final options = TamanhoFonte.values;
     final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 42,
@@ -731,44 +768,57 @@ class _FontSizeControl extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Tamanho da fonte',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+                    Text('Tamanho da fonte', style: text.titleMedium),
                     Text(
                       'Ajusta o texto em todo o aplicativo',
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: colors.onSurfaceVariant),
+                      style: text.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Slider(
             value: value.index.toDouble(),
             min: 0,
             max: (options.length - 1).toDouble(),
             divisions: options.length - 1,
             label: value.label,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            semanticFormatterCallback: (next) =>
+                options[next.round().clamp(0, options.length - 1)].label,
             onChanged: (next) =>
                 onChanged(options[next.round().clamp(0, options.length - 1)]),
           ),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 12,
-            runSpacing: 4,
-            children: options.map((option) {
-              final selected = option == value;
-              return Text(
-                option.label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: selected ? colors.primary : colors.onSurfaceVariant,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  options.first.label,
+                  style: text.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              );
-            }).toList(),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  options.last.label,
+                  style: text.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
         ],
       ),

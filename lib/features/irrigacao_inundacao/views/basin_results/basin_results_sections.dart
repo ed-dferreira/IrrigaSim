@@ -16,21 +16,21 @@ import 'package:irrigasim/shared/irrigacao/widgets/auditable_widgets.dart';
 import 'basin_results_kpis.dart';
 
 /// Ícone por status do impedimento do modelo (G1/G2/G9).
-IconData iconeStatusBasin(BorderStatus status) => switch (status) {
-  BorderStatus.validoNoModelo => AppIcons.sucesso,
-  BorderStatus.avisoOrientativo => AppIcons.atencao,
+IconData iconeStatusBasin(StatusValidacao status) => switch (status) {
+  StatusValidacao.validoNoModelo => AppIcons.sucesso,
+  StatusValidacao.avisoOrientativo => AppIcons.atencao,
   _ => AppIcons.statusBloqueio,
 };
 
 /// Texto humano por status; o código canônico fica na seção de auditoria.
-String textoStatusBasin(BorderStatus status) => switch (status) {
-  BorderStatus.validoNoModelo =>
+String textoStatusBasin(StatusValidacao status) => switch (status) {
+  StatusValidacao.validoNoModelo =>
     'Cálculo concluído dentro do modelo; nenhuma ressalva.',
-  BorderStatus.avisoOrientativo =>
+  StatusValidacao.avisoOrientativo =>
     'Cálculo concluído; há recomendação orientativa de referência.',
-  BorderStatus.entradaInvalida =>
+  StatusValidacao.entradaInvalida =>
     'Há entrada pendente ou inválida; complete os dados faltantes.',
-  BorderStatus.foraDoDominio =>
+  StatusValidacao.foraDoDominio =>
     'Geometria ou regime fora do domínio aceito pelo modelo.',
   _ => 'Há ressalva registrada pelo modelo; trate o resultado com cautela.',
 };
@@ -132,7 +132,7 @@ List<Widget> secoesResultadoBasin({
               ? 'Não informado'
               : f(project.agronomia?.kc),
           detail:
-              'Entra em ETc = ETo × Kc quando o método usa ETo.',
+              'Entra no cálculo da ETc quando o método usa ETo.',
         ),
         row(
           'Profundidade do sistema radicular z',
@@ -188,7 +188,7 @@ List<Widget> secoesResultadoBasin({
             project.etoMmDia == null
                 ? 'Não informado'
                 : '${f(project.etoMmDia)} mm/dia',
-            detail: 'Referência digitada; ETc = ETo × Kc.',
+            detail: 'Referência digitada para a demanda da cultura.',
           )
         else if (project.metodoEtc == MetodoEtc.blaneyCriddle)
           row(
@@ -264,7 +264,7 @@ List<Widget> secoesResultadoBasin({
             ),
           ],
           row(
-            'TR = IRN / (ETc − Pef)',
+            'TR (turno de rega)',
             project.turnoRegaIrnDias == null
                 ? 'Não calculado'
                 : '${f(project.turnoRegaIrnDias, casas: 1)} dias',
@@ -287,8 +287,8 @@ List<Widget> secoesResultadoBasin({
                 : '${f(r.metricas['Turno de rega'], casas: 1)} '
                       'dias',
             detail:
-                'TR = DTA · Z · f / ETc; a ETc vem do clima e '
-                'os campos de camada estão na etapa de Cultura.',
+                'A ETc vem do clima e os campos de camada estão '
+                'na etapa de Cultura.',
           ),
         ],
       ],
@@ -490,7 +490,7 @@ List<Widget> secoesResultadoBasin({
                 'Não presumido; lacuna preservada do quadro original.',
           ),
       ], icon: AppIcons.balancoHidrico),
-    BasinReferencePanel(projeto: project),
+    BasinReferencePanel(projeto: project, exibirFormulas: false),
     section(
       'Métricas completas',
       [

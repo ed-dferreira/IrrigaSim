@@ -32,6 +32,18 @@ class LocalScenarioStore {
   /// usada na migração e nos testes dessa migração.
   static const String chaveMigracao = 'cenarios_salvos_v1';
 
+  /// Ids dos cenários de exemplo que versões anteriores semeavam
+  /// automaticamente. São removidos ao abrir o banco para que não continuem
+  /// aparecendo em instalações que já receberam a semeadura.
+  static const Set<String> _idsExemplosAntigos = {
+    'exemplo-sulco-1',
+    'exemplo-sulco-2',
+    'exemplo-faixa-1',
+    'exemplo-faixa-2',
+    'exemplo-inundacao-1',
+    'exemplo-inundacao-2',
+  };
+
   final List<CenarioSalvo> _cenarios = [];
   final _controller = StreamController<List<CenarioSalvo>>.broadcast();
   sqflite.Database? _banco;
@@ -75,6 +87,25 @@ class LocalScenarioStore {
           where: 'id = ?',
           whereArgs: [id],
         );
+      } catch (_) {
+        // Sem acesso ao banco: segue operando em memória.
+      }
+    }
+    _controller.add(List.unmodifiable(_cenarios));
+  }
+
+  /// Remove todos os cenários do banco e da memória.
+  ///
+  /// Usado pela ação de privacidade "Apagar meus dados". A exclusão é
+  /// best-effort no disco: se o banco estiver indisponível, a lista em
+  /// memória ainda é esvaziada e o app continua funcionando.
+  Future<void> excluirTodos() async {
+    await _garantirCarregado();
+    _cenarios.clear();
+    final banco = _banco;
+    if (banco != null && !_falhaPersistente) {
+      try {
+        await banco.delete(_tabela);
       } catch (_) {
         // Sem acesso ao banco: segue operando em memória.
       }
@@ -131,8 +162,28 @@ class LocalScenarioStore {
       )
     ''');
     await _migrarRegistrosAntigos(banco);
+    await _removerExemplosAntigos(banco);
     _banco = banco;
     return banco;
+  }
+
+  /// Remove os cenários que versões anteriores criavam automaticamente para
+  /// demonstração. A limpeza é best-effort e usa os ids fixos da semeadura,
+  /// sem tocar nos cenários criados pelo usuário.
+  Future<void> _removerExemplosAntigos(sqflite.Database banco) async {
+    try {
+      final marcadores = List.filled(
+        _idsExemplosAntigos.length,
+        '?',
+      ).join(', ');
+      await banco.delete(
+        _tabela,
+        where: 'id IN ($marcadores)',
+        whereArgs: _idsExemplosAntigos.toList(),
+      );
+    } catch (_) {
+      // Falha na limpeza não impede a abertura do banco.
+    }
   }
 
   Future<void> _gravar(CenarioSalvo cenario) async {

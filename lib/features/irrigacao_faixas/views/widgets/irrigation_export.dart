@@ -27,10 +27,7 @@ Future<void> showIrrigationExportSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              title,
-              style: Theme.of(sheetContext).textTheme.titleLarge,
-            ),
+            Text(title, style: Theme.of(sheetContext).textTheme.titleLarge),
             if (description.trim().isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
@@ -43,9 +40,9 @@ Future<void> showIrrigationExportSheet(
               constraints: const BoxConstraints(maxHeight: 260),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Theme.of(
-                  sheetContext,
-                ).colorScheme.surfaceContainerHighest,
+                color: Theme.of(sheetContext)
+                    .colorScheme
+                    .surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: SingleChildScrollView(

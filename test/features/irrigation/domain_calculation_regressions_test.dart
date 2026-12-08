@@ -252,7 +252,9 @@ void main() {
       () async {
         final controller = ControladorParametrosSulco();
         controller.definirOrigemAvanco(OrigemAvanco.ensaio);
-        controller.definirMetodoCurvaAvanco(MetodoAjusteAvanco.minimosQuadrados);
+        controller.definirMetodoCurvaAvanco(
+          MetodoAjusteAvanco.minimosQuadrados,
+        );
         controller.atualizarCampo(campo: 'vazaoEnsaioAvancoLs', valor: '1');
         controller.definirCondicoesEnsaioAvanco(
           'Solo médio, seção em V e orientação ensaiada',
@@ -327,7 +329,8 @@ void main() {
           laminaRequerida: 42,
           tempoAvancoMetadeMin: 35,
           tempoAvancoFinalMin: 90,
-          origemCurvaInfiltracao: OrigemCurvaInfiltracao.ensaioEntradaSaida.name,
+          origemCurvaInfiltracao:
+              OrigemCurvaInfiltracao.ensaioEntradaSaida.name,
           distanciaEnsaioInfiltracaoM: 100,
           espacamentoEnsaioInfiltracaoM: .9,
           medicoesEntradaSaida: [
@@ -481,35 +484,61 @@ void main() {
       expect(result.metricas['Lâmina aplicada'], closeTo(51.6666666667, 1e-9));
     });
 
-    test(
-      'closed, level and zig-zag furrows are blocked by open-flow engine',
-      () {
-        const base = IrrigationParameters(
-          comprimento: 100,
-          declividade: .001,
+    test('closed, level and zig-zag presets run in the engine', () {
+      const presets = [
+        IrrigationParameters(
+          tipoSulco: 'sulcos_nivel_tabuleiros',
+          comprimento: 80,
+          declividade: .0005,
           larguraOuEspacamento: 1,
-          k: .1,
-          a: .5,
-          vib: 0,
-          vazao: .2,
+          k: 2.83,
+          a: .554,
+          vib: .0001,
+          vazao: .5,
           tempoAplicacao: 100,
-          laminaRequerida: 20,
+          laminaRequerida: 50,
           tempoAvancoMetadeMin: 20,
-          tempoAvancoFinalMin: 50,
+          tempoAvancoFinalMin: 60,
+        ),
+        IrrigationParameters(
+          tipoSulco: 'sulcos_nivel_fechados',
+          comprimento: 50,
+          declividade: .0005,
+          larguraOuEspacamento: 1.2,
+          k: 2.83,
+          a: .554,
+          vib: .0001,
+          vazao: .6,
+          tempoAplicacao: 80,
+          laminaRequerida: 45,
+          tempoAvancoMetadeMin: 15,
+          tempoAvancoFinalMin: 40,
+        ),
+        IrrigationParameters(
+          tipoSulco: 'sulcos_em_zigue_zague',
+          comprimento: 100,
+          declividade: .003,
+          larguraOuEspacamento: .8,
+          k: 2.83,
+          a: .554,
+          vib: .0001,
+          vazao: .7,
+          tempoAplicacao: 110,
+          laminaRequerida: 40,
+          tempoAvancoMetadeMin: 20,
+          tempoAvancoFinalMin: 55,
+        ),
+      ];
+      for (final params in presets) {
+        final result = SimuladorSulcos()(params);
+        expect(result.tempoAvanco, greaterThan(0), reason: params.tipoSulco);
+        expect(
+          result.laminaAplicadaMediaMm,
+          isNotNull,
+          reason: params.tipoSulco,
         );
-        for (final tipo in [
-          TipoSulco.sulcos_nivel_tabuleiros,
-          TipoSulco.sulcos_nivel_fechados,
-          TipoSulco.sulcos_em_zigue_zague,
-        ]) {
-          expect(
-            () => SimuladorSulcos()(base.copyWith(tipoSulco: tipo.name)),
-            throwsFormatException,
-            reason: tipo.displayName,
-          );
-        }
-      },
-    );
+      }
+    });
 
     test('length selector uses mm dimension and type slope constraints', () {
       const advance = ResultadoCurvaAvanco(
@@ -536,20 +565,20 @@ void main() {
       expect(valid.comprimentoEscolhidoM, 100);
       expect(valid.avaliacoes.single.eficienciaEstimada, 100);
 
-      final unsupported = SeletorComprimento.selecionar(
+      final outOfRange = SeletorComprimento.selecionar(
         comprimentosCandidatos: const [100],
         parametrosAvanco: advance,
         parametrosInfiltracao: infiltration,
         vazaoLs: .5,
         espacamentoM: 1,
-        declividadePercent: .1,
+        declividadePercent: 3,
         tempoAplicacaoMin: 100,
-        tipo: TipoSulco.sulcos_nivel_fechados,
+        tipo: TipoSulco.sulcos_em_zigue_zague,
       );
-      expect(unsupported.comprimentoEscolhidoM, isNull);
+      expect(outOfRange.comprimentoEscolhidoM, isNull);
       expect(
-        unsupported.avaliacoes.single.motivo,
-        contains('não têm escoamento'),
+        outOfRange.avaliacoes.single.motivo,
+        contains('Declividade fora da faixa usável'),
       );
     });
 

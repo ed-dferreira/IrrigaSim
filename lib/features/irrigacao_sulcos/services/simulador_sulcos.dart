@@ -29,9 +29,6 @@ class SimuladorSulcos {
     }
     final calculationParams = _parametersWithSelectedInfiltration(params);
     final tipo = TipoSulco.deNome(calculationParams.tipoSulco) ?? TipoSulco.sulcos_comuns;
-    if (!tipo.suportaEscoamentoTerminal) {
-      throw FormatException(tipo.motivoSemSuporteTerminal);
-    }
     _validate(calculationParams);
     final slopePercent = calculationParams.declividade * 100;
     final maximumFlowLps = _calcularVazaoMaxima(

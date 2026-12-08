@@ -1,5 +1,6 @@
 import 'package:irrigasim/app/router/app_routes.dart';
 import 'package:irrigasim/core/theme/app_icons.dart';
+import 'package:irrigasim/core/theme/app_irrigation_icons.dart';
 
 import '../models/artigo_tutorial.dart';
 
@@ -74,12 +75,14 @@ const manualOperacao = <ArtigoTutorial>[
         descricao: 'Veja a primeira tela do fluxo de Sulcos.',
         rota: AppRoutes.sulcosTipo,
         icone: AppIcons.sulco,
+        iconeAsset: AppIrrigationIcons.metodoSulcos,
       ),
       AtalhoTutorial(
         rotulo: 'Abrir projeto de Sulcos',
         descricao: 'Pratique o preenchimento das etapas.',
         rota: AppRoutes.sulcosProjeto,
         icone: AppIcons.projetoArea,
+        iconeAsset: AppIrrigationIcons.metodoSulcos,
       ),
     ],
   ),
@@ -89,6 +92,7 @@ const manualOperacao = <ArtigoTutorial>[
     resumo: 'Do tipo de sulco ao resultado da simulação.',
     categoria: CategoriaTutorial.metodos,
     icone: AppIcons.sulco,
+    iconeAsset: AppIrrigationIcons.metodoSulcos,
     secoes: [
       SecaoTutorial(
         titulo: 'Escolha o tipo de sulco',
@@ -124,12 +128,14 @@ const manualOperacao = <ArtigoTutorial>[
         descricao: 'Comece pela escolha do tipo de sulco.',
         rota: AppRoutes.sulcosTipo,
         icone: AppIcons.sulco,
+        iconeAsset: AppIrrigationIcons.metodoSulcos,
       ),
       AtalhoTutorial(
         rotulo: 'Abrir projeto de Sulcos',
         descricao: 'Vá direto para o assistente de projeto.',
         rota: AppRoutes.sulcosProjeto,
         icone: AppIcons.projetoArea,
+        iconeAsset: AppIrrigationIcons.metodoSulcos,
       ),
     ],
   ),
@@ -139,6 +145,7 @@ const manualOperacao = <ArtigoTutorial>[
     resumo: 'O assistente de projeto de faixas, etapa por etapa.',
     categoria: CategoriaTutorial.metodos,
     icone: AppIcons.faixa,
+    iconeAsset: AppIrrigationIcons.metodoFaixas,
     secoes: [
       SecaoTutorial(
         titulo: 'Comece pela Home',
@@ -174,6 +181,7 @@ const manualOperacao = <ArtigoTutorial>[
         descricao: 'Vá direto para o assistente de faixas.',
         rota: AppRoutes.faixasProjeto,
         icone: AppIcons.faixa,
+        iconeAsset: AppIrrigationIcons.metodoFaixas,
       ),
     ],
   ),
@@ -183,6 +191,7 @@ const manualOperacao = <ArtigoTutorial>[
     resumo: 'Regime, tabuleiro, taipa e operação da inundação.',
     categoria: CategoriaTutorial.metodos,
     icone: AppIcons.inundacao,
+    iconeAsset: AppIrrigationIcons.metodoInundacao,
     secoes: [
       SecaoTutorial(
         titulo: 'Escolha o regime',
@@ -218,6 +227,7 @@ const manualOperacao = <ArtigoTutorial>[
         descricao: 'Vá direto para o assistente de inundação.',
         rota: AppRoutes.inundacaoProjeto,
         icone: AppIcons.inundacao,
+        iconeAsset: AppIrrigationIcons.metodoInundacao,
       ),
       AtalhoTutorial(
         rotulo: 'Abrir referência de Inundação',

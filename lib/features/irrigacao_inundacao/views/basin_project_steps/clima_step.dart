@@ -7,7 +7,6 @@ import 'package:irrigasim/features/irrigacao_inundacao/views/basin_project/basin
 import 'package:irrigasim/shared/clima/models/clima_demanda.dart';
 import 'package:irrigasim/shared/irrigacao/models/irrigation_parameters.dart';
 import 'package:irrigasim/shared/irrigacao/widgets/auditable_widgets.dart';
-import 'package:irrigasim/shared/irrigacao/widgets/irrigation_forms.dart';
 import 'package:irrigasim/shared/irrigacao/widgets/irrigation_project_components.dart';
 
 const _mesesNomes = [
@@ -93,9 +92,8 @@ List<Widget> climaStep(
       else
         Text(
           'Informe a ETo e o Kc da etapa Cultura para estimar a ETc.',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
     ],
     if (project.metodoEtc == MetodoEtc.blaneyCriddle) ...[
@@ -122,9 +120,8 @@ List<Widget> climaStep(
         Text(
           'Preencha temperatura, latitude e mês; a latitude fica entre '
           '−60° e 60° (negativa no hemisfério sul).',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
     ],
     fields.select<OrigemChuva>(
@@ -181,61 +178,54 @@ List<Widget> climaStep(
 }
 
 Widget _latitudeField(BasinProjectFields fields, ProjetoInundacao project) =>
-    IrrigationLabeledField(
-      label: 'Latitude (sul negativa)',
-      child: TextFormField(
-        key: const ValueKey('latitudeGraus'),
-        initialValue: project.latitudeGraus == null
-            ? ''
-            : project.latitudeGraus.toString().replaceAll('.', ','),
-        decoration: const InputDecoration(
-          suffixText: '°',
-          helperText: 'Opcional; entre −60° e 60°',
-        ),
-        keyboardType: const TextInputType.numberWithOptions(
-          decimal: true,
-          signed: true,
-        ),
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'[0-9,.-]')),
-        ],
-        validator: (texto) {
-          if (texto == null || texto.trim().isEmpty) return null;
-          final parsed = double.tryParse(texto.replaceAll(',', '.'));
-          if (parsed == null || !parsed.isFinite) return 'Valor inválido.';
-          if (parsed.abs() > 60) return 'Use latitude entre −60° e 60°.';
-          return null;
-        },
-        onChanged: (texto) {
-          fields.unconfirm();
-          fields.controller.setNumero('latitudeGraus', texto);
-        },
+    TextFormField(
+      key: const ValueKey('latitudeGraus'),
+      initialValue: project.latitudeGraus == null
+          ? ''
+          : project.latitudeGraus.toString().replaceAll('.', ','),
+      decoration: const InputDecoration(
+        labelText: 'Latitude (sul negativa)',
+        suffixText: '°',
+        helperText: 'Opcional; entre −60° e 60°',
       ),
+      keyboardType: const TextInputType.numberWithOptions(
+        decimal: true,
+        signed: true,
+      ),
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,.-]'))],
+      validator: (texto) {
+        if (texto == null || texto.trim().isEmpty) return null;
+        final parsed = double.tryParse(texto.replaceAll(',', '.'));
+        if (parsed == null || !parsed.isFinite) return 'Valor inválido.';
+        if (parsed.abs() > 60) return 'Use latitude entre −60° e 60°.';
+        return null;
+      },
+      onChanged: (texto) {
+        fields.unconfirm();
+        fields.controller.setNumero('latitudeGraus', texto);
+      },
     );
 
-Widget _mesReferenciaField(BasinProjectFields fields, ProjetoInundacao project) =>
-    IrrigationLabeledField(
-      label: 'Mês de referência',
-      child: DropdownButtonFormField<int>(
-        initialValue: project.mesReferencia,
-        decoration: const InputDecoration(),
-        items: _mesesNomes
-            .asMap()
-            .entries
-            .map(
-              (entry) => DropdownMenuItem(
-                value: entry.key + 1,
-                child: Text(entry.value),
-              ),
-            )
-            .toList(),
-        onChanged: (value) {
-          if (value == null) return;
-          fields.unconfirm();
-          fields.controller.setMesReferencia(value);
-        },
-      ),
-    );
+Widget _mesReferenciaField(
+  BasinProjectFields fields,
+  ProjetoInundacao project,
+) => DropdownButtonFormField<int>(
+  initialValue: project.mesReferencia,
+  decoration: const InputDecoration(labelText: 'Mês de referência'),
+  items: _mesesNomes
+      .asMap()
+      .entries
+      .map(
+        (entry) =>
+            DropdownMenuItem(value: entry.key + 1, child: Text(entry.value)),
+      )
+      .toList(),
+  onChanged: (value) {
+    if (value == null) return;
+    fields.unconfirm();
+    fields.controller.setMesReferencia(value);
+  },
+);
 
 /// Card derivado do turno de rega contínuo (G15; p. 73), com o valor vivo
 /// quando DTA, Z, f e ETc estão completos.

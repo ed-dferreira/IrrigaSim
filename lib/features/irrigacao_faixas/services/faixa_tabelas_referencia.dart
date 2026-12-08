@@ -1,11 +1,11 @@
 import 'package:irrigasim/shared/irrigacao/models/irrigation_parameters.dart';
 import 'package:irrigasim/features/irrigacao_faixas/models/faixa_resultado.dart';
 
-class MarrSuggestion {
+class SugestaoMarr {
   final TexturaSolo textura;
   final double decliveMinPercent, decliveMaxPercent;
   final String vazaoLsM, laminaMm, larguraM, comprimentoM;
-  const MarrSuggestion(
+  const SugestaoMarr(
     this.textura,
     this.decliveMinPercent,
     this.decliveMaxPercent,
@@ -16,13 +16,13 @@ class MarrSuggestion {
   );
 
   /// Tabela de sugestões: orientativa, nunca coeficiente de infiltração.
-  BorderStatus get status => BorderStatus.avisoOrientativo;
+  StatusValidacao get status => StatusValidacao.avisoOrientativo;
 }
 
-class BooherCell {
+class CelulaBooher {
   final double diametroCm, cargaCm, impressoLs;
   final double? propostoLs;
-  const BooherCell(
+  const CelulaBooher(
     this.diametroCm,
     this.cargaCm,
     this.impressoLs, [
@@ -31,16 +31,16 @@ class BooherCell {
   bool get revisaoPendente => propostoLs != null;
 
   /// Célula sob revisão é `dado_fonte_suspeito`; as demais são orientativas.
-  BorderStatus get status => revisaoPendente
-      ? BorderStatus.dadoFonteSuspeito
-      : BorderStatus.avisoOrientativo;
+  StatusValidacao get status => revisaoPendente
+      ? StatusValidacao.dadoFonteSuspeito
+      : StatusValidacao.avisoOrientativo;
   static const pagina = 26;
 }
 
-class BorderReferenceTables {
-  const BorderReferenceTables();
-  static const marr = <MarrSuggestion>[
-    MarrSuggestion(
+class TabelasReferenciaFaixa {
+  const TabelasReferenciaFaixa();
+  static const marr = <SugestaoMarr>[
+    SugestaoMarr(
       TexturaSolo.muitoFina,
       .15,
       .6,
@@ -49,7 +49,7 @@ class BorderReferenceTables {
       '5–18',
       '150–300',
     ),
-    MarrSuggestion(
+    SugestaoMarr(
       TexturaSolo.muitoFina,
       .6,
       1.5,
@@ -58,46 +58,25 @@ class BorderReferenceTables {
       '5–6',
       '150–400',
     ),
-    MarrSuggestion(
-      TexturaSolo.muitoFina,
-      1.5,
-      4,
-      '1–2',
-      '100–150',
-      '5–6',
-      '200',
-    ),
-    MarrSuggestion(
-      TexturaSolo.fina,
-      .15,
-      .6,
-      '6–8',
-      '50–100',
-      '5–18',
-      '90–180',
-    ),
-    MarrSuggestion(
-      TexturaSolo.fina,
-      .6,
-      1.5,
-      '4–6',
-      '50–100',
-      '5–6',
-      '100–200',
-    ),
-    MarrSuggestion(TexturaSolo.fina, 1.5, 4, '2–4', '50–100', '5–6', '100'),
-    MarrSuggestion(TexturaSolo.media, 1, 4, '1–4', '25–75', '5–6', '100–300'),
+    SugestaoMarr(TexturaSolo.muitoFina, 1.5, 4, '1–2', '100–150', '5–6', '200'),
+    SugestaoMarr(TexturaSolo.fina, .15, .6, '6–8', '50–100', '5–18', '90–180'),
+    SugestaoMarr(TexturaSolo.fina, .6, 1.5, '4–6', '50–100', '5–6', '100–200'),
+    SugestaoMarr(TexturaSolo.fina, 1.5, 4, '2–4', '50–100', '5–6', '100'),
+    SugestaoMarr(TexturaSolo.media, 1, 4, '1–4', '25–75', '5–6', '100–300'),
   ];
+
   /// Linhas da tabela Marr (§4) que atendem à textura e declive informados.
-  List<MarrSuggestion> sugestoesMarr(TexturaSolo textura, double declivePercent) =>
-      marr
-          .where(
-            (row) =>
-                row.textura == textura &&
-                declivePercent >= row.decliveMinPercent &&
-                declivePercent <= row.decliveMaxPercent,
-          )
-          .toList();
+  List<SugestaoMarr> sugestoesMarr(
+    TexturaSolo textura,
+    double declivePercent,
+  ) => marr
+      .where(
+        (row) =>
+            row.textura == textura &&
+            declivePercent >= row.decliveMinPercent &&
+            declivePercent <= row.decliveMaxPercent,
+      )
+      .toList();
 
   static const cargasCm = [5.0, 7.5, 10.0, 12.5, 15.0, 20.0, 25.0];
   static const diametrosCm = [10.0, 12.5, 15.0, 20.0, 25.0, 30.0, 35.0];
@@ -110,7 +89,7 @@ class BorderReferenceTables {
     [42.0, 51.5, 59.4, 66.4, 72.8, 84.0, 94.0],
     [57.2, 70.0, 80.9, 90.4, 993.1, 114.4, 127.9],
   ];
-  BooherCell? booher(double diametroCm, double cargaCm) {
+  CelulaBooher? booher(double diametroCm, double cargaCm) {
     final row = diametrosCm.indexOf(diametroCm),
         col = cargasCm.indexOf(cargaCm);
     if (row < 0 || col < 0) return null;
@@ -120,14 +99,14 @@ class BorderReferenceTables {
       (6, 4) => 99.1,
       _ => null,
     };
-    return BooherCell(diametroCm, cargaCm, valoresLs[row][col], proposed);
+    return CelulaBooher(diametroCm, cargaCm, valoresLs[row][col], proposed);
   }
 
   /// Célula elegível para sugestão automática; valores sob revisão
   /// (1,03/505,5/993,1 L/s) retornam null e nunca viram recomendação.
-  BooherCell? sugestao(double diametroCm, double cargaCm) {
+  CelulaBooher? sugestao(double diametroCm, double cargaCm) {
     final cell = booher(diametroCm, cargaCm);
-    if (cell == null || cell.status == BorderStatus.dadoFonteSuspeito) {
+    if (cell == null || cell.status == StatusValidacao.dadoFonteSuspeito) {
       return null;
     }
     return cell;

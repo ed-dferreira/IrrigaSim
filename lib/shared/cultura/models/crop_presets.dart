@@ -1,5 +1,5 @@
 // Predefinições de cultura compartilhadas pelos projetos de irrigação
-// superficial (migradas de lib/views/irrigation/faixas/border_project_screen.dart
+// superficial (migradas de lib/views/irrigation/faixas/projeto_faixa_screen.dart
 // para reuso no wizard de inundação, conforme o plano de cultura/clima).
 class CropPreset {
   const CropPreset(

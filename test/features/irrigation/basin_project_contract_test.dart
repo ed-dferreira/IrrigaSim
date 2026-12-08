@@ -62,7 +62,9 @@ void main() {
 
     test('toCompatParameters/fromLegacy são inversos nos campos comuns', () {
       final project = ProjetoInundacao.exemploAula8Intermitente();
-      final restored = ProjetoInundacao.fromLegacy(project.toCompatParameters());
+      final restored = ProjetoInundacao.fromLegacy(
+        project.toCompatParameters(),
+      );
 
       expect(restored.regime, project.regime);
       expect(restored.comprimentoM, project.comprimentoM);
@@ -94,7 +96,7 @@ void main() {
         comprimentoM: base.comprimentoMaximoDesnivelM! * 2,
       );
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.foraDoDominio);
+      expect(notice.status, StatusValidacao.foraDoDominio);
       expect(notice.pagina, 'p. 20');
       expect(notice.mensagem, contains('2/3'));
     });
@@ -105,7 +107,7 @@ void main() {
         larguraM: 200,
       );
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.entradaInvalida);
+      expect(notice.status, StatusValidacao.entradaInvalida);
       expect(notice.mensagem, contains('área do tabuleiro'));
     });
 
@@ -114,7 +116,7 @@ void main() {
         alturaDiqueM: 0.3,
       );
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.entradaInvalida);
+      expect(notice.status, StatusValidacao.entradaInvalida);
       expect(notice.pagina, 'p. 35');
     });
 
@@ -123,7 +125,7 @@ void main() {
         baseDiqueM: 0.2,
       );
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.entradaInvalida);
+      expect(notice.status, StatusValidacao.entradaInvalida);
       expect(notice.mensagem, contains('base da taipa'));
     });
 
@@ -132,7 +134,7 @@ void main() {
         margemLivreM: 0.5,
       );
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.entradaInvalida);
+      expect(notice.status, StatusValidacao.entradaInvalida);
       expect(notice.mensagem, contains('margem livre'));
     });
 
@@ -141,7 +143,7 @@ void main() {
         declividade: 0.03,
       );
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.foraDoDominio);
+      expect(notice.status, StatusValidacao.foraDoDominio);
       expect(notice.pagina, 'p. 20');
       expect(notice.mensagem, contains('2%'));
     });
@@ -151,16 +153,18 @@ void main() {
       final q0max = base.q0MaxLsTotal!;
       final project = base.copyWith(vazaoTotalLs: q0max * 2);
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.avisoOrientativo);
+      expect(notice.status, StatusValidacao.avisoOrientativo);
       expect(notice.status.bloqueia, isFalse);
       expect(notice.mensagem, contains('não erosiva'));
       expect(notice.pagina, 'p. 54');
     });
 
     test('expoente a fora de (0,1) bloqueia', () {
-      final project = ProjetoInundacao.exemploAula8Intermitente().copyWith(a: 1.2);
+      final project = ProjetoInundacao.exemploAula8Intermitente().copyWith(
+        a: 1.2,
+      );
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.entradaInvalida);
+      expect(notice.status, StatusValidacao.entradaInvalida);
       expect(notice.mensagem, contains('(0,1)'));
     });
   });
@@ -174,7 +178,7 @@ void main() {
         );
         expect(project.turnoRegaIrnDias, closeTo(7, 1e-9));
         final notice = project.impedimento!;
-        expect(notice.status, BorderStatus.avisoOrientativo);
+        expect(notice.status, StatusValidacao.avisoOrientativo);
         expect(notice.status.bloqueia, isFalse);
         expect(notice.mensagem, contains('turno de rega pela IRN'));
         expect(notice.mensagem, contains('IRN/(ETc − Pef)'));
@@ -194,7 +198,7 @@ void main() {
         etIntermitenteMmDia: 0,
       );
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.entradaInvalida);
+      expect(notice.status, StatusValidacao.entradaInvalida);
       expect(notice.mensagem, contains('ETc'));
       expect(notice.mensagem, contains('maior que zero'));
     });
@@ -205,7 +209,7 @@ void main() {
       );
       expect(project.etcMmDia, 8);
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.entradaInvalida);
+      expect(notice.status, StatusValidacao.entradaInvalida);
       expect(notice.mensagem, contains('precipitação efetiva'));
     });
 
@@ -216,7 +220,7 @@ void main() {
       );
       expect(project.irnEfetivaMm, isNull);
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.entradaInvalida);
+      expect(notice.status, StatusValidacao.entradaInvalida);
       expect(notice.mensagem, contains('IRN calculada'));
     });
 
@@ -236,11 +240,13 @@ void main() {
       expect(loaded.irnEfetivaMm, 50);
       expect(loaded.irnCalculadaMm, closeTo(56, 1e-9));
 
-      final calculada = project.copyWith(origemIrn: OrigemIrnInundacao.calculada);
+      final calculada = project.copyWith(
+        origemIrn: OrigemIrnInundacao.calculada,
+      );
       expect(calculada.irnEfetivaMm, closeTo(56, 1e-9));
       expect(
         calculada.impedimento?.status,
-        isNot(BorderStatus.entradaInvalida),
+        isNot(StatusValidacao.entradaInvalida),
         reason: 'com insumos completos a calculada é válida',
       );
     });
@@ -303,7 +309,7 @@ void main() {
         larguraAreaM: 50,
       );
       final notice = project.impedimento!;
-      expect(notice.status, BorderStatus.avisoOrientativo);
+      expect(notice.status, StatusValidacao.avisoOrientativo);
       expect(notice.status.bloqueia, isFalse);
       expect(notice.mensagem, contains('tabuleiro'));
     });

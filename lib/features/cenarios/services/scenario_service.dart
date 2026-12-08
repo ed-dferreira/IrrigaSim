@@ -14,5 +14,7 @@ class ScenarioService {
 
   Future<void> excluir(String id) => _local.excluir(id);
 
+  Future<void> excluirTodos() => _local.excluirTodos();
+
   Stream<List<CenarioSalvo>> observar() => _local.observar();
 }

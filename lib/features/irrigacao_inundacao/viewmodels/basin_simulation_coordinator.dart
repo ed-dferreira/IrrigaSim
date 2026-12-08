@@ -163,7 +163,9 @@ class BasinSimulationCoordinator {
     final k = projeto.k;
     final a = projeto.a;
     final vib = projeto.vibMMin;
-    final irnM = projeto.laminaMediaPlanaltoM;
+    final irnM = projeto.irnEfetivaMm == null
+        ? null
+        : projeto.irnEfetivaMm! / 1000;
     final altura = projeto.alturaDiqueM;
     final margem = projeto.margemLivreM;
     if (candidatas.isEmpty ||

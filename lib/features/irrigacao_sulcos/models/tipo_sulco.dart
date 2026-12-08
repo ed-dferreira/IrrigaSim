@@ -24,23 +24,6 @@ enum TipoSulco {
 }
 
 extension TipoSulcoExtension on TipoSulco {
-  /// O motor de sulco aberto representa uma saída pelo final do sulco.
-  bool get suportaEscoamentoTerminal => switch (this) {
-    TipoSulco.sulcos_comuns ||
-    TipoSulco.sulcos_contorno ||
-    TipoSulco.sulcos_corrugados => true,
-    TipoSulco.sulcos_nivel_tabuleiros ||
-    TipoSulco.sulcos_nivel_fechados ||
-    TipoSulco.sulcos_em_zigue_zague => false,
-  };
-
-  String get motivoSemSuporteTerminal => switch (this) {
-    TipoSulco.sulcos_nivel_tabuleiros => 'Sulcos em nível/tabuleiros requerem balanço de armazenamento compatível com declividade nula.',
-    TipoSulco.sulcos_nivel_fechados => 'Sulcos fechados não têm escoamento de saída pelo final; o motor de sulco aberto não é aplicável.',
-    TipoSulco.sulcos_em_zigue_zague => 'O traçado hidráulico em zigue-zague não pode ser representado pelo comprimento retilíneo informado.',
-    _ => '',
-  };
-
   String get displayName => switch (this) {
     TipoSulco.sulcos_comuns => 'Sulcos Comuns',
     TipoSulco.sulcos_contorno => 'Sulcos em Contorno',

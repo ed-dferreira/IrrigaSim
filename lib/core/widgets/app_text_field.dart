@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:irrigasim/app/theme/app_text_styles.dart';
 
 class AppTextField extends StatelessWidget {
   final String label;
@@ -29,59 +28,65 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(label, style: AppTextStyles.label),
-        const SizedBox(height: 6),
-        TextFormField(
-          initialValue: value,
-          onChanged: onChanged,
-          keyboardType: keyboardType,
-          enabled: enabled,
-          maxLines: maxLines,
-          style: AppTextStyles.body,
-          decoration: InputDecoration(
-            hintText: hint,
-            errorText: error,
-            prefixIcon: prefixIcon != null
-                ? Icon(
-                    prefixIcon,
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-                    size: 20,
-                  )
-                : null,
-            suffixIcon: suffix,
-            filled: true,
-            fillColor: enabled
-                ? colorScheme.surfaceContainerHighest
-                : colorScheme.surfaceContainerHigh,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colorScheme.outline),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colorScheme.outline),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colorScheme.primary, width: 2),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colorScheme.error),
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
+    // MergeSemantics associa o rótulo visível ao campo para leitores de tela.
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          TextFormField(
+            initialValue: value,
+            onChanged: onChanged,
+            keyboardType: keyboardType,
+            enabled: enabled,
+            maxLines: maxLines,
+            style: theme.textTheme.bodyLarge,
+            decoration: InputDecoration(
+              hintText: hint,
+              errorText: error,
+              prefixIcon: prefixIcon != null
+                  ? Icon(
+                      prefixIcon,
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.6,
+                      ),
+                      size: 20,
+                    )
+                  : null,
+              suffixIcon: suffix,
+              filled: true,
+              fillColor: enabled
+                  ? colorScheme.surfaceContainerHighest
+                  : colorScheme.surfaceContainerHigh,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: colorScheme.outline),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: colorScheme.outline),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: colorScheme.primary, width: 2),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: colorScheme.error),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 14,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

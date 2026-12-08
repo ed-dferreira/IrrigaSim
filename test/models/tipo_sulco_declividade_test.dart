@@ -67,28 +67,59 @@ void main() {
     );
 
     test(
-      'tabuleiros, fechados e zigue-zague não têm faixas numéricas na aula',
+      'fechados: ideal até 0,1%; aconselhável até 0,2%; usável até 0,5%',
       () {
-        for (final tipo in [
-          TipoSulco.sulcos_nivel_tabuleiros,
-          TipoSulco.sulcos_nivel_fechados,
-          TipoSulco.sulcos_em_zigue_zague,
-        ]) {
-          final r = range(tipo);
-          expect(r.idealMin, isNull, reason: tipo.name);
-          expect(r.aconselhavelMax, isNull, reason: tipo.name);
-          expect(r.usavelMax, isNull, reason: tipo.name);
-          expect(
-            r.classificar(0),
-            FaixaDeclividade.naoInformada,
-            reason: tipo.name,
-          );
-          expect(
-            r.classificar(0.5),
-            FaixaDeclividade.naoInformada,
-            reason: tipo.name,
-          );
-        }
+        final r = range(TipoSulco.sulcos_nivel_fechados);
+        expect(r.idealMin, 0);
+        expect(r.idealMax, 0.1);
+        expect(r.aconselhavelMin, 0);
+        expect(r.aconselhavelMax, 0.2);
+        expect(r.usavelMin, 0);
+        expect(r.usavelMax, 0.5);
+
+        expect(r.classificar(0), FaixaDeclividade.ideal);
+        expect(r.classificar(0.05), FaixaDeclividade.ideal);
+        expect(r.classificar(0.15), FaixaDeclividade.aconselhavel);
+        expect(r.classificar(0.3), FaixaDeclividade.usavel);
+        expect(r.classificar(0.6), FaixaDeclividade.fora);
+      },
+    );
+
+    test(
+      'zigue-zague: ideal 0,1–0,5%; aconselhável 0,05–1%; usável 0,02–2%',
+      () {
+        final r = range(TipoSulco.sulcos_em_zigue_zague);
+        expect(r.idealMin, 0.1);
+        expect(r.idealMax, 0.5);
+        expect(r.aconselhavelMin, 0.05);
+        expect(r.aconselhavelMax, 1.0);
+        expect(r.usavelMin, 0.02);
+        expect(r.usavelMax, 2.0);
+
+        expect(r.classificar(0.3), FaixaDeclividade.ideal);
+        expect(r.classificar(0.7), FaixaDeclividade.aconselhavel);
+        expect(r.classificar(1.5), FaixaDeclividade.usavel);
+        expect(r.classificar(3.0), FaixaDeclividade.fora);
+        expect(r.classificar(0.01), FaixaDeclividade.fora);
+      },
+    );
+
+    test(
+      'tabuleiros: ideal até 0,1%; aconselhável até 0,2%; usável até 0,5%',
+      () {
+        final r = range(TipoSulco.sulcos_nivel_tabuleiros);
+        expect(r.idealMin, 0);
+        expect(r.idealMax, 0.1);
+        expect(r.aconselhavelMin, 0);
+        expect(r.aconselhavelMax, 0.2);
+        expect(r.usavelMin, 0);
+        expect(r.usavelMax, 0.5);
+
+        expect(r.classificar(0), FaixaDeclividade.ideal);
+        expect(r.classificar(0.05), FaixaDeclividade.ideal);
+        expect(r.classificar(0.15), FaixaDeclividade.aconselhavel);
+        expect(r.classificar(0.3), FaixaDeclividade.usavel);
+        expect(r.classificar(0.6), FaixaDeclividade.fora);
       },
     );
   });
@@ -108,6 +139,9 @@ void main() {
         TipoSulco.sulcos_comuns: [0.1, 0.2, 0.5],
         TipoSulco.sulcos_contorno: [1.0, 0.5, 2.0],
         TipoSulco.sulcos_corrugados: [1.0, 2.0, 0.5, 12.0],
+        TipoSulco.sulcos_nivel_tabuleiros: [0, 0.05, 0.15],
+        TipoSulco.sulcos_nivel_fechados: [0, 0.05, 0.15],
+        TipoSulco.sulcos_em_zigue_zague: [0.1, 0.3, 0.5, 0.9],
       };
       semAlerta.forEach((tipo, percents) {
         for (final p in percents) {
@@ -131,7 +165,7 @@ void main() {
       expect(alerta(TipoSulco.sulcos_corrugados, 13.0), isNotNull);
       expect(alerta(TipoSulco.sulcos_nivel_tabuleiros, 0.5), isNotNull);
       expect(alerta(TipoSulco.sulcos_nivel_fechados, 0.5), isNotNull);
-      expect(alerta(TipoSulco.sulcos_em_zigue_zague, 0.5), isNotNull);
+      expect(alerta(TipoSulco.sulcos_em_zigue_zague, 1.5), isNotNull);
     });
 
     test('limites com zeros não geram falso positivo por ponto flutuante', () {

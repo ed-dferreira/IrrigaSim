@@ -4,7 +4,6 @@ import 'package:irrigasim/core/widgets/calculated_field.dart';
 import 'package:irrigasim/features/irrigacao_inundacao/models/projeto_inundacao.dart';
 import 'package:irrigasim/features/irrigacao_inundacao/services/nucleo_referencia_inundacao.dart';
 import 'package:irrigasim/features/irrigacao_inundacao/views/basin_project/basin_project_fields.dart';
-import 'package:irrigasim/shared/irrigacao/widgets/irrigation_forms.dart';
 
 /// Etapa 4: solo e infiltração — variante intermitente com o cenário
 /// k/a/VIB dos testes de irrigação (p. 53) e campo calculado I(t).
@@ -69,33 +68,29 @@ List<Widget> _infiltracaoCalculadaFields(
   required double tempoInfiltracaoMin,
   required ValueChanged<double> onTempoInfiltracaoChanged,
 }) => [
-  IrrigationLabeledField(
-    label: 'Tempo de contato t',
-    child: TextFormField(
-      key: const ValueKey('tempoInfiltracaoMin'),
-      initialValue: tempoInfiltracaoMin.toString().replaceAll('.', ','),
-      decoration: const InputDecoration(
-        suffixText: 'min',
-        helperText: 'Tempo usado no cálculo de I(t)',
-      ),
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'[0-9,.-]')),
-      ],
-      validator: (texto) {
-        if (texto == null || texto.trim().isEmpty) return 'Informe o tempo.';
-        final parsed = double.tryParse(texto.replaceAll(',', '.'));
-        if (parsed == null || !parsed.isFinite || parsed <= 0) {
-          return 'Maior que zero.';
-        }
-        return null;
-      },
-      onChanged: (texto) {
-        final parsed = double.tryParse(texto.replaceAll(',', '.'));
-        if (parsed == null || !parsed.isFinite || parsed <= 0) return;
-        onTempoInfiltracaoChanged(parsed);
-      },
+  TextFormField(
+    key: const ValueKey('tempoInfiltracaoMin'),
+    initialValue: tempoInfiltracaoMin.toString().replaceAll('.', ','),
+    decoration: const InputDecoration(
+      labelText: 'Tempo de contato t',
+      suffixText: 'min',
+      helperText: 'Tempo usado no cálculo de I(t)',
     ),
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,.-]'))],
+    validator: (texto) {
+      if (texto == null || texto.trim().isEmpty) return 'Informe o tempo.';
+      final parsed = double.tryParse(texto.replaceAll(',', '.'));
+      if (parsed == null || !parsed.isFinite || parsed <= 0) {
+        return 'Maior que zero.';
+      }
+      return null;
+    },
+    onChanged: (texto) {
+      final parsed = double.tryParse(texto.replaceAll(',', '.'));
+      if (parsed == null || !parsed.isFinite || parsed <= 0) return;
+      onTempoInfiltracaoChanged(parsed);
+    },
   ),
   if (_infiltracaoAcumuladaMm(project, tempoInfiltracaoMin) != null)
     CalculatedField(
