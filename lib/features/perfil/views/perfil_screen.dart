@@ -679,8 +679,14 @@ class _PreferenceSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Semantics(
+      container: true,
+      button: true,
       toggled: value,
       label: '$title. $description',
+      onTap: () => onChanged(!value),
+      // O Switch interno criaria um nó acionável sem rótulo próprio; o nó
+      // externo concentra rótulo, estado e ação (WCAG 4.1.2 / eMAG).
+      excludeSemantics: true,
       child: InkWell(
         onTap: () => onChanged(!value),
         child: Padding(

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:irrigasim/features/irrigacao_faixas/models/faixa_projeto.dart';
 import 'package:irrigasim/features/irrigacao_faixas/views/projeto_faixa/campos_projeto_faixa.dart';
-import 'package:irrigasim/shared/irrigacao/widgets/irrigation_forms.dart';
 
 /// Etapa 2: dimensões da faixa e condição de jusante.
 List<Widget> dimensoesStep(CamposProjetoFaixa fields, ProjetoFaixa p) => [
@@ -38,18 +37,16 @@ List<Widget> dimensoesStep(CamposProjetoFaixa fields, ProjetoFaixa p) => [
     'm',
     optional: true,
   ),
-  IrrigationLabeledField(
-    label: 'Tipo de dique (registro construtivo opcional)',
-    child: TextFormField(
-      initialValue: p.tipoDique,
-      decoration: const InputDecoration(
-        hintText: 'Ex.: dique de terra compactada',
-        helperText: 'Registro descritivo; não altera o cálculo hidráulico.',
-      ),
-      onChanged: (value) {
-        fields.controller.setTipoDique(value);
-        fields.unconfirm();
-      },
+  TextFormField(
+    initialValue: p.tipoDique,
+    decoration: const InputDecoration(
+      labelText: 'Tipo de dique (registro construtivo opcional)',
+      hintText: 'Ex.: dique de terra compactada',
+      helperText: 'Registro descritivo; não altera o cálculo hidráulico.',
     ),
+    onChanged: (value) {
+      fields.controller.setTipoDique(value);
+      fields.unconfirm();
+    },
   ),
 ];

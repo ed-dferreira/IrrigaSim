@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:irrigasim/shared/irrigacao/services/formatacao_numerica.dart';
-import 'package:irrigasim/shared/irrigacao/widgets/irrigation_forms.dart';
 
 /// Campo numérico comum às telas de projeto de irrigação.
 ///
@@ -99,21 +98,19 @@ class _IrrigationNumberFieldState extends State<IrrigationNumberField> {
   }
 
   @override
-  Widget build(BuildContext context) => IrrigationLabeledField(
-    label: widget.label,
-    child: TextFormField(
-      key: widget.fieldKey,
-      controller: _controller,
-      focusNode: _focusNode,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,.-]'))],
-      decoration: InputDecoration(
-        suffixText: widget.unit,
-        helperText: widget.helper,
-      ),
-      onChanged: widget.onChanged,
-      validator: widget.validator,
+  Widget build(BuildContext context) => TextFormField(
+    key: widget.fieldKey,
+    controller: _controller,
+    focusNode: _focusNode,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,.-]'))],
+    decoration: InputDecoration(
+      labelText: widget.label,
+      suffixText: widget.unit,
+      helperText: widget.helper,
     ),
+    onChanged: widget.onChanged,
+    validator: widget.validator,
   );
 }
 
@@ -137,26 +134,24 @@ class IrrigationSelectField<T> extends StatelessWidget {
   final bool expanded;
 
   @override
-  Widget build(BuildContext context) => IrrigationLabeledField(
-    label: label,
-    child: DropdownButtonFormField<T>(
-      initialValue: value,
-      isExpanded: expanded,
-      items: [
-        for (final option in options)
-          DropdownMenuItem<T>(
-            value: option,
-            child: Text(
-              labelFor(option),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+  Widget build(BuildContext context) => DropdownButtonFormField<T>(
+    initialValue: value,
+    isExpanded: expanded,
+    decoration: InputDecoration(labelText: label),
+    items: [
+      for (final option in options)
+        DropdownMenuItem<T>(
+          value: option,
+          child: Text(
+            labelFor(option),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-      ],
-      onChanged: (option) {
-        if (option == null) return;
-        onChanged(option);
-      },
-    ),
+        ),
+    ],
+    onChanged: (option) {
+      if (option == null) return;
+      onChanged(option);
+    },
   );
 }

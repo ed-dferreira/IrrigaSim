@@ -38,12 +38,15 @@ void main() {
 
     final temperatura = find.byType(TextFormField).at(0);
     await tester.ensureVisible(temperatura);
+    await tester.pumpAndSettle();
     await tester.enterText(temperatura, '25');
     final latitude = find.byType(TextFormField).at(1);
     await tester.ensureVisible(latitude);
+    await tester.pumpAndSettle();
     await tester.enterText(latitude, '-23.5');
     final mes = find.byType(DropdownButtonFormField<int>);
     await tester.ensureVisible(mes);
+    await tester.pumpAndSettle();
     await tester.tap(mes);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Janeiro').last);

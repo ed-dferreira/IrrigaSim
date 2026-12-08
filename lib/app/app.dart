@@ -27,6 +27,10 @@ class App extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'IrrigaSim',
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR')],
+      // O material_ui fornece os três delegates (Material, Widgets e Cupertino).
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: AppTheme.light(
         fontScale: effectiveFontScale,
         highContrast: highContrast,
@@ -52,10 +56,8 @@ class App extends ConsumerWidget {
           child: Overlay(
             initialEntries: [
               OverlayEntry(
-                builder:
-                    (context) => SelectionArea(
-                      child: child ?? const SizedBox.shrink(),
-                    ),
+                builder: (context) =>
+                    SelectionArea(child: child ?? const SizedBox.shrink()),
               ),
             ],
           ),

@@ -5,6 +5,10 @@ import 'package:irrigasim/core/theme/app_icons.dart';
 import 'irrigation_project_components.dart';
 
 /// Rótulo acima do campo, no padrão das telas de projeto de irrigação.
+///
+/// Use apenas para agrupar visualmente controles que já têm `labelText`
+/// próprio. Para um único campo, prefira `InputDecoration.labelText`, que
+/// fornece o nome acessível nativo ao leitor de tela.
 class IrrigationLabeledField extends StatelessWidget {
   const IrrigationLabeledField({
     super.key,
@@ -46,9 +50,10 @@ class IrrigationFieldGrid extends StatelessWidget {
       final maxWidth = constraints.maxWidth;
       final columns = maxWidth <= 0
           ? 1
-          : ((maxWidth + spacing) / (maxFieldWidth + spacing))
-                .floor()
-                .clamp(1, 3);
+          : ((maxWidth + spacing) / (maxFieldWidth + spacing)).floor().clamp(
+              1,
+              3,
+            );
       final fieldWidth = (maxWidth - (columns - 1) * spacing) / columns;
       return Wrap(
         spacing: spacing,
@@ -56,7 +61,8 @@ class IrrigationFieldGrid extends StatelessWidget {
         children: [
           for (final field in fields)
             SizedBox(
-              width: field is IrrigationLabeledField ||
+              width:
+                  field is IrrigationLabeledField ||
                       field is IrrigationNumberField ||
                       field is IrrigationSelectField
                   ? fieldWidth
@@ -168,10 +174,7 @@ class IrrigationStepNavigation extends StatelessWidget {
             children: [
               previous,
               Flexible(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: actions,
-                ),
+                child: Align(alignment: Alignment.centerRight, child: actions),
               ),
             ],
           );

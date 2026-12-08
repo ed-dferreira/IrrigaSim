@@ -3,7 +3,6 @@ import 'package:irrigasim/features/irrigacao_faixas/models/faixa_projeto.dart';
 import 'package:irrigasim/features/irrigacao_faixas/models/faixa_medicoes.dart';
 import 'package:irrigasim/features/irrigacao_faixas/views/projeto_faixa/campos_projeto_faixa.dart';
 import 'package:irrigasim/shared/irrigacao/widgets/auditable_widgets.dart';
-import 'package:irrigasim/shared/irrigacao/widgets/irrigation_forms.dart';
 
 /// Etapa 1: levantamento topográfico.
 List<Widget> areaStep(
@@ -31,18 +30,16 @@ List<Widget> areaStep(
         ? 'Área útil não pode exceder a área bruta'
         : null,
   ),
-  IrrigationLabeledField(
-    label: 'Orientação da área (opcional)',
-    child: TextFormField(
-      initialValue: p.orientacaoArea,
-      decoration: const InputDecoration(
-        hintText: 'Ex.: Norte–Sul; sentido do avanço',
-      ),
-      onChanged: (value) {
-        fields.controller.setOrientacaoArea(value);
-        fields.unconfirm();
-      },
+  TextFormField(
+    initialValue: p.orientacaoArea,
+    decoration: const InputDecoration(
+      labelText: 'Orientação da área (opcional)',
+      hintText: 'Ex.: Norte–Sul; sentido do avanço',
     ),
+    onChanged: (value) {
+      fields.controller.setOrientacaoArea(value);
+      fields.unconfirm();
+    },
   ),
   fields.number(
     'desnivelLongitudinalM',

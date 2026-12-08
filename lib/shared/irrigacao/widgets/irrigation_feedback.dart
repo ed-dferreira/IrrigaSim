@@ -51,7 +51,7 @@ class IrrigationBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: foreground, size: 32),
+          ExcludeSemantics(child: Icon(icon, color: foreground, size: 32)),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -67,9 +67,8 @@ class IrrigationBanner extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   message,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: foreground),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: foreground),
                 ),
               ],
             ),
@@ -79,7 +78,15 @@ class IrrigationBanner extends StatelessWidget {
     );
 
     final label = semanticsLabel;
-    if (label == null || label.trim().isEmpty) return banner;
-    return Semantics(label: label, container: true, child: banner);
+    final temRotulo = label != null && label.trim().isNotEmpty;
+    // liveRegion faz o leitor de tela anunciar o resultado assim que ele
+    // aparece (WCAG 4.1.3 / eMAG).
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: temRotulo ? label : null,
+      excludeSemantics: temRotulo,
+      child: banner,
+    );
   }
 }

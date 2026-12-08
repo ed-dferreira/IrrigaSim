@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:irrigasim/shared/cultura/models/crop_presets.dart';
-import 'package:irrigasim/shared/irrigacao/widgets/irrigation_forms.dart';
 import 'package:irrigasim/shared/irrigacao/widgets/irrigation_input_fields.dart';
 
 /// Etapa de cultura e sistema radicular compartilhada pelos projetos de
@@ -124,41 +123,39 @@ class CulturaStepForm extends StatelessWidget {
         Text(introducao!),
         const SizedBox(height: 16),
       ],
-      IrrigationLabeledField(
-        label: 'Predefinição de cultura',
-        child: DropdownButtonFormField<CropPreset?>(
-          key: ValueKey('cultura-preset-$revision'),
-          isExpanded: true,
-          initialValue: presetInicial,
-          decoration: const InputDecoration(
-            helperText:
-                'Selecione uma cultura para preencher os parâmetros; eles '
-                'podem ser ajustados depois.',
+      DropdownButtonFormField<CropPreset?>(
+        key: ValueKey('cultura-preset-$revision'),
+        isExpanded: true,
+        initialValue: presetInicial,
+        decoration: const InputDecoration(
+          labelText: 'Predefinição de cultura',
+          helperText:
+              'Selecione uma cultura para preencher os parâmetros; eles '
+              'podem ser ajustados depois.',
+        ),
+        items: [
+          const DropdownMenuItem<CropPreset?>(
+            value: null,
+            child: Text(
+              'Personalizada / sem predefinição',
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
-          items: [
-            const DropdownMenuItem<CropPreset?>(
-              value: null,
+          ...cropPresets.map(
+            (preset) => DropdownMenuItem<CropPreset?>(
+              value: preset,
               child: Text(
-                'Personalizada / sem predefinição',
+                preset.name,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
             ),
-            ...cropPresets.map(
-              (preset) => DropdownMenuItem<CropPreset?>(
-                value: preset,
-                child: Text(
-                  preset.name,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-              ),
-            ),
-          ],
-          onChanged: (preset) {
-            if (preset != null) onPresetSelecionado(preset);
-          },
-        ),
+          ),
+        ],
+        onChanged: (preset) {
+          if (preset != null) onPresetSelecionado(preset);
+        },
       ),
       const SizedBox(height: 12),
       LayoutBuilder(
@@ -173,16 +170,14 @@ class CulturaStepForm extends StatelessWidget {
             runSpacing: 12,
             children: [
               campo(
-                IrrigationLabeledField(
-                  label: 'Nome da cultura',
-                  child: TextFormField(
-                    key: ValueKey('cultura-nome-$revision'),
-                    initialValue: nomeCultura ?? '',
-                    decoration: const InputDecoration(
-                      helperText: 'Ex: Milho, Soja, Algodão',
-                    ),
-                    onChanged: onNomeAlterado,
+                TextFormField(
+                  key: ValueKey('cultura-nome-$revision'),
+                  initialValue: nomeCultura ?? '',
+                  decoration: const InputDecoration(
+                    labelText: 'Nome da cultura',
+                    helperText: 'Ex: Milho, Soja, Algodão',
                   ),
+                  onChanged: onNomeAlterado,
                 ),
               ),
               campo(

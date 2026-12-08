@@ -560,3 +560,6 @@ verificação final inclui inspeção e teste manual quando indicado.
 - WCAG 2.1 — Web Content Accessibility Guidelines, nível AA.
 - eMAG — Modelo de Acessibilidade em Governo Eletrônico.
 - LGPD — Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
+
+
+fazer a implementação desses ultimos 3 topicos

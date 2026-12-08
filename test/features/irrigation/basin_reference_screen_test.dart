@@ -3,32 +3,30 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:irrigasim/features/irrigacao_inundacao/content/resumo_inundacao_aula8.dart';
 import 'package:irrigasim/features/irrigacao_inundacao/views/basin_reference_screen.dart';
 import 'package:markdown/markdown.dart' show ExtensionSet;
 
-const assetEsperado = 'docs/Pacote_Inundacao/Resumo_irrigacao_por_inundacao.md';
-
 void main() {
-  test('pubspec.yaml declara o resumo da Aula 8 como asset (Fase 7)', () {
+  test('o resumo da Aula 8 é embutido no código e não depende de assets', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(
-        r'assets:\s*\n\s+- docs/Pacote_Inundacao/Resumo_irrigacao_por_inundacao\.md',
-      ).hasMatch(pubspec),
-      isTrue,
+      pubspec.contains(
+        'docs/Pacote_Inundacao/Resumo_irrigacao_por_inundacao.md',
+      ),
+      isFalse,
       reason:
-          'o resumo precisa estar em flutter.assets para a tela de '
-          'referência carregá-lo',
+          'a tela de referência deve funcionar sem depender de assets '
+          'declarados no pubspec',
     );
-    expect(File(assetEsperado).existsSync(), isTrue);
+    expect(resumoInundacaoAula8, contains('Aula 8 — Irrigação por Inundação'));
+    expect(resumoInundacaoAula8, contains('2/3 da lâmina média'));
   });
 
   testWidgets('tela de referência renderiza o resumo da Aula 8', (
     tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: BasinReferenceScreen()));
-    expect(find.text('Carregando resumo da Aula 8…'), findsOneWidget);
-    await tester.pumpAndSettle();
 
     expect(find.text('Referência — Aula 8'), findsOneWidget);
 

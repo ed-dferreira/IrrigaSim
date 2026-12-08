@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:irrigasim/app/router/app_routes.dart';
 import 'package:irrigasim/core/theme/app_colors.dart';
-import 'package:irrigasim/app/theme/app_text_styles.dart';
 import 'package:irrigasim/core/theme/app_irrigation_icons.dart';
 import 'package:irrigasim/core/widgets/app_asset_icon.dart';
 import 'package:irrigasim/features/irrigacao_sulcos/models/tipo_sulco_info.dart';
@@ -24,7 +23,14 @@ class TipoSulcoScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Selecione o Tipo de Sulco', style: AppTextStyles.heading2),
+            Semantics(
+              header: true,
+              child: Text(
+                'Selecione o Tipo de Sulco',
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
             const SizedBox(height: 8),
             Text(
               'Escolha o tipo de sulco mais adequado para suas condições de terreno e cultura.',

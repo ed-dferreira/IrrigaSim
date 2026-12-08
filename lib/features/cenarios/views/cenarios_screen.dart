@@ -120,44 +120,37 @@ class _CenariosScreenState extends ConsumerState<CenariosScreen> {
                               ),
                             ),
                             if (cenarios.length >= 2) ...[
-                              Tooltip(
-                                message: 'Comparar cenários',
-                                child: _modoComparacao
-                                    ? IconButton.filledTonal(
-                                        onPressed: _alternarModoComparacao,
-                                        icon: const Icon(AppIcons.comparar),
-                                      )
-                                    : IconButton.outlined(
-                                        onPressed: _alternarModoComparacao,
-                                        icon: const Icon(AppIcons.comparar),
-                                      ),
-                              ),
+                              _modoComparacao
+                                  ? IconButton.filledTonal(
+                                      tooltip: 'Comparar cenários',
+                                      onPressed: _alternarModoComparacao,
+                                      icon: const Icon(AppIcons.comparar),
+                                    )
+                                  : IconButton.outlined(
+                                      tooltip: 'Comparar cenários',
+                                      onPressed: _alternarModoComparacao,
+                                      icon: const Icon(AppIcons.comparar),
+                                    ),
                               const SizedBox(width: 8),
                             ],
-                            Tooltip(
-                              message: 'Importar cenário (CSV)',
-                              child: IconButton.outlined(
-                                onPressed: _importando
-                                    ? null
-                                    : _importarCenario,
-                                icon: _importando
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const Icon(AppIcons.importarCenario),
-                              ),
+                            IconButton.outlined(
+                              tooltip: 'Importar cenário (CSV)',
+                              onPressed: _importando ? null : _importarCenario,
+                              icon: _importando
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(AppIcons.importarCenario),
                             ),
                             const SizedBox(width: 8),
-                            Tooltip(
-                              message: 'Nova simulação',
-                              child: IconButton.filled(
-                                onPressed: () => context.go(AppRoutes.home),
-                                icon: const Icon(AppIcons.novoCenario),
-                              ),
+                            IconButton.filled(
+                              tooltip: 'Nova simulação',
+                              onPressed: () => context.go(AppRoutes.home),
+                              icon: const Icon(AppIcons.novoCenario),
                             ),
                           ],
                         ),
@@ -169,6 +162,7 @@ class _CenariosScreenState extends ConsumerState<CenariosScreen> {
                                 setState(() => _query = value),
                             textInputAction: TextInputAction.search,
                             decoration: InputDecoration(
+                              labelText: 'Buscar cenários',
                               hintText: 'Buscar por nome ou método',
                               prefixIcon: const Icon(Icons.search_rounded),
                               suffixIcon: _query.isEmpty
@@ -576,13 +570,11 @@ class _CenarioCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Tooltip(
-                        message: 'Excluir cenário',
-                        child: IconButton.outlined(
-                          onPressed: () => _confirmDelete(context),
-                          color: colors.error,
-                          icon: const Icon(AppIcons.excluirCenario),
-                        ),
+                      IconButton.outlined(
+                        tooltip: 'Excluir cenário',
+                        onPressed: () => _confirmDelete(context),
+                        color: colors.error,
+                        icon: const Icon(AppIcons.excluirCenario),
                       ),
                     ],
                   ),

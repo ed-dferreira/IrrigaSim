@@ -4,12 +4,13 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:irrigasim/features/irrigacao_inundacao/content/resumo_inundacao_aula8.dart';
 import 'package:irrigasim/features/irrigacao_inundacao/services/tabelas_referencia_inundacao.dart';
 import 'package:irrigasim/shared/irrigacao/models/validacao_superficie.dart';
 
 void main() {
-  const resumoPath = 'docs/Pacote_Inundacao/Resumo_irrigacao_por_inundacao.md';
-  const formulasPath = 'docs/documentação_sistema/formulas/formulas_inundacao.md';
+  const formulasPath =
+      'docs/documentação_sistema/formulas/formulas_inundacao.md';
   const materiaisOrigem = <String>[
     'docs/materiais_origem/Aula 8 - Irrigação por Inundação.pdf',
     'docs/materiais_origem/Projeto Inundação intermitente - Dimensionamento exemplo.xlsx',
@@ -17,30 +18,33 @@ void main() {
   ];
 
   group('arquivos de documentação e materiais de origem', () {
-    test('resumo, fórmulas e materiais de origem existem e não estão vazios', () {
-      for (final path in [resumoPath, formulasPath, ...materiaisOrigem]) {
+    test('fórmulas e materiais de origem existem e não estão vazios', () {
+      for (final path in [formulasPath, ...materiaisOrigem]) {
         final file = File(path);
         expect(file.existsSync(), isTrue, reason: 'Ausente: $path');
         expect(file.lengthSync(), greaterThan(0), reason: 'Vazio: $path');
       }
     });
 
-    test('resumo de inundação contém seções principais e referências da Aula 8', () {
-      final resumo = File(resumoPath).readAsStringSync();
-      for (final trecho in [
-        'Aula 8 — Irrigação por Inundação',
-        'I(t) = k t^a + VIB t',
-        'Q0max = [Vmax^(13/3) n² L / 3600]^(3/7)',
-        'TR = DTA f Z / ETc',
-        '0,872889',
-        '22,029325',
-        '58,244903',
-        '166,576 L/s',
-        '32,944 L/s',
-      ]) {
-        expect(resumo, contains(trecho));
-      }
-    });
+    test(
+      'resumo de inundação contém seções principais e referências da Aula 8',
+      () {
+        final resumo = resumoInundacaoAula8;
+        for (final trecho in [
+          'Aula 8 — Irrigação por Inundação',
+          'I(t) = k t^a + VIB t',
+          'Q0max = [Vmax^(13/3) n² L / 3600]^(3/7)',
+          'TR = DTA f Z / ETc',
+          '0,872889',
+          '22,029325',
+          '58,244903',
+          '166,576 L/s',
+          '32,944 L/s',
+        ]) {
+          expect(resumo, contains(trecho));
+        }
+      },
+    );
 
     test('documento de fórmulas de inundação contém equações essenciais', () {
       final formulas = File(formulasPath).readAsStringSync();
@@ -66,22 +70,25 @@ void main() {
       expect(tabelas.areaSugerida('argiloso', 10), closeTo(0.04, 1e-9));
     });
 
-    test('tabela de Booher (p. 38) tem grade 7×7 e marca células suspeitas', () {
-      expect(TabelasReferencia.diametrosCm.length, 7);
-      expect(TabelasReferencia.cargasCm.length, 7);
-      expect(TabelasReferencia.valoresLs.length, 7);
-      for (final linha in TabelasReferencia.valoresLs) {
-        expect(linha.length, 7);
-      }
+    test(
+      'tabela de Booher (p. 38) tem grade 7×7 e marca células suspeitas',
+      () {
+        expect(TabelasReferencia.diametrosCm.length, 7);
+        expect(TabelasReferencia.cargasCm.length, 7);
+        expect(TabelasReferencia.valoresLs.length, 7);
+        for (final linha in TabelasReferencia.valoresLs) {
+          expect(linha.length, 7);
+        }
 
-      for (final (d, c) in celulasBooherSuspeitas) {
-        final celula = tabelas.booher(d, c);
-        expect(celula, isNotNull);
-        expect(celula!.sobRevisao, isTrue);
-        expect(celula.status, StatusValidacao.dadoFonteSuspeito);
-        expect(tabelas.sugestao(d, c), isNull);
-      }
-    });
+        for (final (d, c) in celulasBooherSuspeitas) {
+          final celula = tabelas.booher(d, c);
+          expect(celula, isNotNull);
+          expect(celula!.sobRevisao, isTrue);
+          expect(celula.status, StatusValidacao.dadoFonteSuspeito);
+          expect(tabelas.sugestao(d, c), isNull);
+        }
+      },
+    );
 
     test('predefinições da Aula 8 refletem os dados documentados (pp. 63, 73 e 84)', () {
       const p63 = TabelasReferencia.intermitenteAula8;

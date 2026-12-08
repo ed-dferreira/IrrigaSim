@@ -10,7 +10,6 @@ import 'package:irrigasim/features/irrigacao_faixas/views/projeto_faixa_screen.d
 import 'package:irrigasim/shared/cultura/models/crop_presets.dart';
 import 'package:irrigasim/shared/irrigacao/models/irrigation_parameters.dart';
 import 'package:irrigasim/shared/irrigacao/models/validacao_superficie.dart';
-import 'package:irrigasim/shared/irrigacao/widgets/irrigation_forms.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -82,9 +81,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Finder decoracaoComRotulo(String rotulo) => find.byWidgetPredicate(
+    (widget) =>
+        widget is InputDecorator && widget.decoration.labelText == rotulo,
+  );
+
   Finder campoComRotulo(String rotulo) => find.ancestor(
-    of: find.text(rotulo),
-    matching: find.byType(IrrigationLabeledField),
+    of: decoracaoComRotulo(rotulo),
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget is TextFormField || widget is DropdownButtonFormField<dynamic>,
+    ),
   );
 
   Future<void> escolherNoDropdown<T>(
@@ -92,9 +99,11 @@ void main() {
     String rotulo,
     String opcao,
   ) async {
-    final campo = find.descendant(
-      of: campoComRotulo(rotulo),
-      matching: find.byType(DropdownButtonFormField<T>),
+    final campo = find.ancestor(
+      of: decoracaoComRotulo(rotulo),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is DropdownButtonFormField<T>,
+      ),
     );
     await tester.ensureVisible(campo);
     await tester.pumpAndSettle();
@@ -407,10 +416,7 @@ void main() {
 
       await irPara(tester, 0);
       await tester.enterText(
-        find.descendant(
-          of: campoComRotulo('Orientação da área (opcional)'),
-          matching: find.byType(TextFormField),
-        ),
+        campoComRotulo('Orientação da área (opcional)'),
         'Norte–Sul',
       );
       await tester.pumpAndSettle();
@@ -418,10 +424,7 @@ void main() {
 
       await irPara(tester, 1);
       await tester.enterText(
-        find.descendant(
-          of: campoComRotulo('Tipo de dique (registro construtivo opcional)'),
-          matching: find.byType(TextFormField),
-        ),
+        campoComRotulo('Tipo de dique (registro construtivo opcional)'),
         'terra compactada',
       );
       await tester.pumpAndSettle();
@@ -439,13 +442,7 @@ void main() {
         ),
         ('Observações de campo (opcional)', 'observacoesEnsaio'),
       ]) {
-        await tester.enterText(
-          find.descendant(
-            of: campoComRotulo(rotulo),
-            matching: find.byType(TextFormField),
-          ),
-          'texto de $campo',
-        );
+        await tester.enterText(campoComRotulo(rotulo), 'texto de $campo');
         await tester.pumpAndSettle();
       }
       final p = container.read(projetoFaixaProvider);
@@ -510,10 +507,7 @@ void main() {
     testWidgets('data ISO valida e invalida o campo', (tester) async {
       final container = await montar(tester);
       await irPara(tester, 5);
-      final campo = find.descendant(
-        of: campoComRotulo('Data do ensaio (opcional)'),
-        matching: find.byType(TextFormField),
-      );
+      final campo = campoComRotulo('Data do ensaio (opcional)');
 
       await tester.enterText(campo, '2025-02-30');
       await tester.pumpAndSettle();

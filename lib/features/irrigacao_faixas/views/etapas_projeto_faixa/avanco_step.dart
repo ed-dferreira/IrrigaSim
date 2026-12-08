@@ -11,7 +11,6 @@ import 'package:irrigasim/features/irrigacao_faixas/viewmodels/controlador_proje
 import 'package:irrigasim/features/irrigacao_faixas/views/projeto_faixa/campos_projeto_faixa.dart';
 import 'package:irrigasim/features/irrigacao_faixas/views/grafico_ensaio_faixa.dart';
 import 'package:irrigasim/shared/irrigacao/widgets/auditable_widgets.dart';
-import 'package:irrigasim/shared/irrigacao/widgets/irrigation_forms.dart';
 
 /// Etapa 6: manejo, vazão, ensaio de campo com estacas.
 List<Widget> avancoStep(
@@ -59,18 +58,16 @@ List<Widget> avancoStep(
     regraExtra: (n) => n == 2 ? 'ρ2 não pode ser 2 na forma transcrita' : null,
   ),
   fields.number('vmaxF02', 'Vmax (opcional)', p.vmaxF02, '', optional: true),
-  IrrigationLabeledField(
-    label: 'Unidade de Vmax',
-    child: TextFormField(
-      initialValue: p.unidadeVmaxF02,
-      decoration: const InputDecoration(
-        hintText: 'Unidade conforme a fonte consultada',
-      ),
-      onChanged: (value) {
-        fields.controller.setUnidadeVmaxF02(value);
-        fields.unconfirm();
-      },
+  TextFormField(
+    initialValue: p.unidadeVmaxF02,
+    decoration: const InputDecoration(
+      labelText: 'Unidade de Vmax',
+      hintText: 'Unidade conforme a fonte consultada',
     ),
+    onChanged: (value) {
+      fields.controller.setUnidadeVmaxF02(value);
+      fields.unconfirm();
+    },
   ),
   fields.number(
     'rInicial',
@@ -82,20 +79,20 @@ List<Widget> avancoStep(
   const Text(
     'O tempo de corte do dimensionamento é calculado. Para avaliar um ensaio medido, informe estacas; o corte abaixo só vale para esse ensaio.',
   ),
-  IrrigationLabeledField(
-    label: 'Referência de corte antecipado (condicional)',
-    child: DropdownButtonFormField<double?>(
-      initialValue: p.fracaoCortePlanejada,
-      items: const [
-        DropdownMenuItem<double?>(value: null, child: Text('Não selecionar')),
-        DropdownMenuItem<double?>(value: 2 / 3, child: Text('2/3 de L')),
-        DropdownMenuItem<double?>(value: .75, child: Text('3/4 de L')),
-      ],
-      onChanged: (value) {
-        fields.controller.setFracaoCorte(value);
-        fields.unconfirm();
-      },
+  DropdownButtonFormField<double?>(
+    initialValue: p.fracaoCortePlanejada,
+    decoration: const InputDecoration(
+      labelText: 'Referência de corte antecipado (condicional)',
     ),
+    items: const [
+      DropdownMenuItem<double?>(value: null, child: Text('Não selecionar')),
+      DropdownMenuItem<double?>(value: 2 / 3, child: Text('2/3 de L')),
+      DropdownMenuItem<double?>(value: .75, child: Text('3/4 de L')),
+    ],
+    onChanged: (value) {
+      fields.controller.setFracaoCorte(value);
+      fields.unconfirm();
+    },
   ),
   if (p.fracaoCortePlanejada != null)
     const IrrigationAlertBanner(
@@ -210,49 +207,45 @@ List<Widget> avancoStep(
       label: const Text('Copiar CSV do ensaio'),
     ),
   ],
-  IrrigationLabeledField(
-    label: 'Data do ensaio (opcional)',
-    child: TextFormField(
-      initialValue: p.dataEnsaioIso,
-      decoration: const InputDecoration(
-        hintText: 'AAAA-MM-DD',
-        helperText: 'Data civil local registrada; não é inferida.',
-      ),
-      validator: (value) {
-        if (value == null || value.trim().isEmpty) return null;
-        return dataIsoFaixaValida(value.trim())
-            ? null
-            : 'Use uma data ISO válida';
-      },
-      onChanged: (value) {
-        fields.controller.setDataEnsaio(value);
-        fields.unconfirm();
-      },
+  TextFormField(
+    initialValue: p.dataEnsaioIso,
+    decoration: const InputDecoration(
+      labelText: 'Data do ensaio (opcional)',
+      hintText: 'AAAA-MM-DD',
+      helperText: 'Data civil local registrada; não é inferida.',
     ),
+    validator: (value) {
+      if (value == null || value.trim().isEmpty) return null;
+      return dataIsoFaixaValida(value.trim())
+          ? null
+          : 'Use uma data ISO válida';
+    },
+    onChanged: (value) {
+      fields.controller.setDataEnsaio(value);
+      fields.unconfirm();
+    },
   ),
-  IrrigationLabeledField(
-    label: 'Referência do relógio do ensaio (opcional)',
-    child: TextFormField(
-      initialValue: p.referenciaRelogioEnsaio,
-      decoration: const InputDecoration(
-        hintText: 'Ex.: instante inicial do cronômetro',
-      ),
-      onChanged: (value) {
-        fields.controller.setReferenciaRelogioEnsaio(value);
-        fields.unconfirm();
-      },
+  TextFormField(
+    initialValue: p.referenciaRelogioEnsaio,
+    decoration: const InputDecoration(
+      labelText: 'Referência do relógio do ensaio (opcional)',
+      hintText: 'Ex.: instante inicial do cronômetro',
     ),
+    onChanged: (value) {
+      fields.controller.setReferenciaRelogioEnsaio(value);
+      fields.unconfirm();
+    },
   ),
-  IrrigationLabeledField(
-    label: 'Observações de campo (opcional)',
-    child: TextFormField(
-      initialValue: p.observacoesEnsaio,
-      minLines: 2,
-      maxLines: 4,
-      onChanged: (value) {
-        fields.controller.setObservacoesEnsaio(value);
-        fields.unconfirm();
-      },
+  TextFormField(
+    initialValue: p.observacoesEnsaio,
+    minLines: 2,
+    maxLines: 4,
+    decoration: const InputDecoration(
+      labelText: 'Observações de campo (opcional)',
     ),
+    onChanged: (value) {
+      fields.controller.setObservacoesEnsaio(value);
+      fields.unconfirm();
+    },
   ),
 ];

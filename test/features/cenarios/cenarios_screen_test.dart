@@ -837,7 +837,7 @@ void main() {
       await tester.pump();
 
       final botao = tester.widget<IconButton>(
-        find.descendant(
+        find.ancestor(
           of: find.byTooltip('Importar cenário (CSV)'),
           matching: find.byType(IconButton),
         ),

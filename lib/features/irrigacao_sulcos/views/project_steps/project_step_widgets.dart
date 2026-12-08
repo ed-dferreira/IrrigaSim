@@ -148,14 +148,11 @@ class StepStringField extends ConsumerWidget {
   final String? helper;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => IrrigationLabeledField(
-    label: label,
-    child: TextFormField(
-      initialValue: value,
-      decoration: InputDecoration(helperText: helper),
-      onChanged: (text) =>
-          ref.read(provedorParametrosSulco.notifier).definirNomeCultura(text),
-    ),
+  Widget build(BuildContext context, WidgetRef ref) => TextFormField(
+    initialValue: value,
+    decoration: InputDecoration(labelText: label, helperText: helper),
+    onChanged: (text) =>
+        ref.read(provedorParametrosSulco.notifier).definirNomeCultura(text),
   );
 }
 

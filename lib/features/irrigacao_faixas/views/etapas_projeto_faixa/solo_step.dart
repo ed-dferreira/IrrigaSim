@@ -89,21 +89,21 @@ List<Widget> soloStep(
     },
   ),
   fields.number('rugosidadeN', 'Rugosidade de Manning n', p.rugosidadeN, ''),
-  IrrigationLabeledField(
-    label: 'Textura para consulta Marr (opcional)',
-    child: DropdownButtonFormField<TexturaSolo>(
-      isExpanded: true,
-      initialValue: p.textura,
-      items: TexturaSolo.values
-          .map((v) => DropdownMenuItem(value: v, child: Text(v.displayName)))
-          .toList(),
-      onChanged: (v) {
-        if (v != null) {
-          fields.controller.setTextura(v);
-          fields.unconfirm();
-        }
-      },
+  DropdownButtonFormField<TexturaSolo>(
+    isExpanded: true,
+    initialValue: p.textura,
+    decoration: const InputDecoration(
+      labelText: 'Textura para consulta Marr (opcional)',
     ),
+    items: TexturaSolo.values
+        .map((v) => DropdownMenuItem(value: v, child: Text(v.displayName)))
+        .toList(),
+    onChanged: (v) {
+      if (v != null) {
+        fields.controller.setTextura(v);
+        fields.unconfirm();
+      }
+    },
   ),
   if (p.textura != null) ...[
     for (final row in const TabelasReferenciaFaixa().sugestoesMarr(
